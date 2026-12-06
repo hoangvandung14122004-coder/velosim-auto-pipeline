@@ -1,0 +1,163 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  generateMathRaceJob,
+  loadHistory,
+  pickNextMatchup,
+  recordPlannedJobInHistory,
+} from "../src/planner/ideaGenerator.js";
+import {
+  MATH_MATCHUPS,
+  calibratePlateHPs,
+  evaluateExpr,
+} from "../src/planner/mathMatchups.js";
+import { MathRaceJobSchema } from "../src/planner/schemas.js";
+import { formatSeoPackMarkdown } from "../src/planner/seoEngine.js";
+import { validateSimulationDryRun } from "../src/renderer/dryRunValidator.js";
+
+describe("Math Matchups & Evaluators", () => {
+  it("evaluates 3^n and n! accurately", () => {
+    expect(evaluateExpr("pow_3_n", 1)).toBe(3);
+    expect(evaluateExpr("pow_3_n", 9)).toBe(19683);
+    expect(evaluateExpr("factorial_n", 1)).toBe(1);
+    expect(evaluateExpr("factorial_n", 6)).toBe(720);
+    expect(evaluateExpr("factorial_n", 9)).toBe(362880);
+  });
+
+  it("has at least 20 curated matchups with monotonic plate HPs", () => {
+    expect(MATH_MATCHUPS.length).toBeGreaterThanOrEqual(20);
+    for (const m of MATH_MATCHUPS) {
+      const hps = calibratePlateHPs(m);
+      expect(hps).toHaveLength(9);
+      for (let i = 1; i < hps.length; i++) {
+        expect(hps[i]).toBeGreaterThanOrEqual(hps[i - 1]);
+      }
+    }
+  });
+});
+
+describe("Planner & History Deduplication", () => {
+  it("generates valid schema jobs and rotates unused matchups", async () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vnd-plan-"));
+    fs.mkdirSync(path.join(tmpRoot, "config"), { recursive: true });
+    fs.mkdirSync(path.join(tmpRoot, "data"), { recursive: true });
+    fs.copyFileSync(
+      path.join(process.cwd(), "config", "brand.json"),
+      path.join(tmpRoot, "config", "brand.json")
+    );
+    fs.writeFileSync(
+      path.join(tmpRoot, "data", "history.json"),
+      JSON.stringify({ usedMatchupIds: [], jobs: [] }),
+      "utf8"
+    );
+
+    const job1 = await generateMathRaceJob({ rootDir: tmpRoot });
+    expect(() => MathRaceJobSchema.parse(job1)).not.toThrow();
+    expect(job1.matchupId).toBe(MATH_MATCHUPS[0].id);
+
+    recordPlannedJobInHistory(tmpRoot, job1, {
+      winner: "right",
+      durationSec: 22.5,
+    });
+
+    const job2 = await generateMathRaceJob({ rootDir: tmpRoot });
+    expect(job2.matchupId).toBe(MATH_MATCHUPS[1].id);
+    expect(job2.palette.id).not.toBe(job1.palette.id);
+
+    recordPlannedJobInHistory(tmpRoot, job2, {
+      winner: "left",
+      durationSec: 21.0,
+    });
+
+    const hist = loadHistory(tmpRoot);
+    expect(hist.usedMatchupIds).toEqual([
+      MATH_MATCHUPS[0].id,
+      MATH_MATCHUPS[1].id,
+    ]);
+
+    const cycleWrap = pickNextMatchup({
+      usedMatchupIds: MATH_MATCHUPS.map((m) => m.id),
+      jobs: Array.from({ length: MATH_MATCHUPS.length }, (_, i) => ({
+        jobId: `job-${i}`,
+        matchupId: MATH_MATCHUPS[i].id,
+        createdAt: new Date().toISOString(),
+      })),
+    });
+    expect(cycleWrap.matchup.id).toBe(MATH_MATCHUPS[0].id);
+  });
+});
+
+describe("Deterministic Simulation Dry-Run QA", () => {
+  it("passes dry-run QA for 3n-vs-n-factorial with right winning", async () => {
+    const job = await generateMathRaceJob({
+      rootDir: process.cwd(),
+      matchupId: "3n-vs-n-factorial",
+      width: 720,
+      height: 1280,
+      fps: 30,
+    });
+    const qa = validateSimulationDryRun(job);
+    expect(qa.valid).toBe(true);
+    expect(qa.winner).toBe("right");
+    expect(qa.durationSec).toBeGreaterThanOrEqual(15);
+    expect(qa.durationSec).toBeLessThanOrEqual(45);
+    expect(qa.audioEvents.length).toBeGreaterThan(20);
+  });
+
+  it("passes dry-run QA across all curated matchups", async () => {
+    for (const m of MATH_MATCHUPS) {
+      const job = await generateMathRaceJob({
+        rootDir: process.cwd(),
+        matchupId: m.id,
+        width: 720,
+        height: 1280,
+        fps: 30,
+      });
+      const qa = validateSimulationDryRun(job);
+      expect(qa.valid, `Matchup ${m.id} failed QA: ${qa.reason}`).toBe(true);
+    }
+  });
+});
+
+describe("Platform SEO Engine", () => {
+  it("produces compliant SEO titles, tags, hashtags, and altText across all matchups", async () => {
+    for (const m of MATH_MATCHUPS) {
+      const job = await generateMathRaceJob({
+        rootDir: process.cwd(),
+        matchupId: m.id,
+      });
+      const { youtube, tiktok, instagram, facebook, pinterest } = job.captions;
+
+      expect(youtube.title.length).toBeLessThanOrEqual(70);
+      expect((youtube.tags ?? []).length).toBeGreaterThanOrEqual(10);
+      expect(youtube.pinnedComment?.length).toBeGreaterThan(10);
+
+      expect(tiktok.title.length).toBeLessThanOrEqual(100);
+      expect(tiktok.hashtags.length).toBeLessThanOrEqual(6);
+
+      expect(instagram.hashtags.length).toBeLessThanOrEqual(8);
+      expect(facebook.hashtags.length).toBeLessThanOrEqual(5);
+
+      expect(pinterest.title.length).toBeLessThanOrEqual(95);
+      expect(pinterest.hashtags).toHaveLength(0);
+      expect(pinterest.description).not.toContain("#");
+      expect((pinterest.altText ?? "").length).toBeGreaterThanOrEqual(40);
+    }
+  });
+
+  it("formats a complete 5-platform seo_pack.md markdown", async () => {
+    const job = await generateMathRaceJob({
+      rootDir: process.cwd(),
+      matchupId: "3n-vs-n-factorial",
+    });
+    const md = formatSeoPackMarkdown(job);
+    expect(md).toContain("## 1. YouTube Shorts");
+    expect(md).toContain("## 2. TikTok");
+    expect(md).toContain("## 3. Instagram Reels");
+    expect(md).toContain("## 4. Facebook Reels");
+    expect(md).toContain("## 5. Pinterest Video Pin");
+    expect(md).toContain("Level 7");
+  });
+});

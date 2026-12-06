@@ -1,0 +1,14 @@
+{
+  "channelName": "VeloSim",
+  "handle": "@velosim",
+  "seriesTag": "VELOSIM | FUNCTION RACE",
+  "language": "en",
+  "defaultWidth": 1080,
+  "defaultHeight": 1920,
+  "defaultFps": 30,
+  "safeZone": {
+    "topPx": 180,
+    "bottomPx": 260,
+    "sidePx": 64
+  }
+}

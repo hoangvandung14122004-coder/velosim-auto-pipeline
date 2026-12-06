@@ -1,0 +1,30 @@
+{
+  "name": "vnd-math-video-pipeline",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "plan": "tsx src/cli.ts plan",
+    "render": "tsx src/cli.ts render",
+    "publish": "tsx src/cli.ts publish",
+    "pipeline:one": "tsx src/cli.ts run-one",
+    "auth:youtube": "tsx src/auth/youtubeAuth.ts",
+    "check:publish": "tsx src/auth/checkConfig.ts"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "three": "^0.174.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/three": "^0.174.0",
+    "playwright": "^1.51.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2",
+    "vitest": "^3.0.9"
+  }
+}

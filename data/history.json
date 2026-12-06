@@ -1,0 +1,15 @@
+{
+  "usedMatchupIds": [
+    "3n-vs-n-factorial"
+  ],
+  "jobs": [
+    {
+      "jobId": "20261206-001-3n-vs-n-factorial",
+      "matchupId": "3n-vs-n-factorial",
+      "createdAt": "2026-12-06T09:18:40.299Z",
+      "winner": "right",
+      "durationSec": 19.4,
+      "publishedPlatforms": []
+    }
+  ]
+}

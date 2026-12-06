@@ -1,0 +1,104 @@
+name: Daily VeloSim Video Pipeline
+
+on:
+  schedule:
+    # Runs every day at 14:00 UTC (21:00 Vietnam time)
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+    inputs:
+      matchup:
+        description: "Optional specific matchup ID (leave empty for auto next)"
+        required: false
+        default: ""
+      dry_run_publish:
+        description: "Dry run publish without calling external social APIs"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  generate-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium & system deps
+        run: npx playwright install --with-deps chromium
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Generate, render, and auto-publish video
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
+          R2_PUBLIC_BASE_URL: ${{ secrets.R2_PUBLIC_BASE_URL }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+          TIKTOK_PRIVACY_LEVEL: ${{ secrets.TIKTOK_PRIVACY_LEVEL }}
+          PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
+          PINTEREST_BOARD_ID: ${{ secrets.PINTEREST_BOARD_ID }}
+        run: |
+          ARGS=""
+          if [ -n "${{ github.event.inputs.matchup }}" ]; then
+            ARGS="$ARGS --matchup ${{ github.event.inputs.matchup }}"
+          fi
+          if [ "${{ github.event.inputs.dry_run_publish }}" = "true" ]; then
+            ARGS="$ARGS --dry-run-publish"
+          else
+            ARGS="$ARGS --publish"
+          fi
+          npm run pipeline:one -- $ARGS
+
+      - name: Upload video & metadata artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: velosim-video-${{ github.run_number }}
+          path: |
+            output/*/final.mp4
+            output/*/thumbnail.jpg
+            output/*/job.json
+            output/*/seo_pack.md
+            output/*/publish_report.json
+          retention-days: 14
+
+      - name: Commit updated history.json
+        run: |
+          git config user.name "velosim-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/history.json
+          if ! git diff --staged --quiet; then
+            git commit -m "chore: record published video #${{ github.run_number }}"
+            git push
+          fi
