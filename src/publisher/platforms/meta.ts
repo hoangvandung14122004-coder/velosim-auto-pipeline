@@ -185,7 +185,9 @@ export async function publishToFacebook(
     youtubeFunnelUrl || job.youtubeUrl || "https://www.youtube.com/@velosim";
   const commentText =
     job.captions.facebook.pinnedComment ||
-    `Which side are you on: ${job.left.label} or ${job.right.label}? ▶ Watch full HD & subscribe on YouTube: ${funnelUrl}`;
+    (job.left && job.right
+      ? `Which side are you on: ${job.left.label} or ${job.right.label}? ▶ Watch full HD & subscribe on YouTube: ${funnelUrl}`
+      : `${job.hook} ▶ Watch full HD & subscribe on YouTube: ${funnelUrl}`);
   try {
     await fetch(`${GRAPH_BASE}/${video_id}/comments`, {
       method: "POST",

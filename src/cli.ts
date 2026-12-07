@@ -20,8 +20,9 @@ import { syncRemoteHistory } from "./planner/historySync.js";
 import {
   generateMathRaceJob,
   recordPlannedJobInHistory,
+  resolveTemplateAlias,
 } from "./planner/ideaGenerator.js";
-import type { MathRaceJob } from "./planner/schemas.js";
+import type { MathRaceJob, TemplateId } from "./planner/schemas.js";
 import { formatSeoPackMarkdown } from "./planner/seoEngine.js";
 import { publishJobOutputs } from "./publisher/index.js";
 import { renderMathRaceVideo } from "./renderer/videoRenderer.js";
@@ -38,14 +39,24 @@ function hasFlag(args: string[], name: string): boolean {
   return args.includes(`--${name}`);
 }
 
+function describeJobSubject(job: MathRaceJob): string {
+  if (job.left && job.right) {
+    return `${job.left.formulaText} vs ${job.right.formulaText}`;
+  }
+  return `[${job.template}] ${job.title}`;
+}
+
 async function cmdPlan(args: string[], rootDir: string): Promise<MathRaceJob> {
   const matchupId = getFlag(args, "matchup");
+  const template = resolveTemplateAlias(getFlag(args, "template"));
   const widthStr = getFlag(args, "width");
   const heightStr = getFlag(args, "height");
   const fpsStr = getFlag(args, "fps");
 
   const job = await generateMathRaceJob({
     rootDir,
+    template,
+    autoRotateTemplates: hasFlag(args, "auto-rotate"),
     matchupId,
     width: widthStr ? Number(widthStr) : undefined,
     height: heightStr ? Number(heightStr) : undefined,
@@ -61,7 +72,8 @@ async function cmdPlan(args: string[], rootDir: string): Promise<MathRaceJob> {
   fs.writeFileSync(seoPackPath, formatSeoPackMarkdown(job), "utf8");
 
   console.log(`[Planner] Created job ${job.jobId}`);
-  console.log(`  Matchup:  ${job.left.formulaText} vs ${job.right.formulaText}`);
+  console.log(`  Template: ${job.template}`);
+  console.log(`  Subject:  ${describeJobSubject(job)}`);
   console.log(`  Output:   ${jobPath}`);
   console.log(`  SEO Pack: ${seoPackPath}`);
   return job;
@@ -98,11 +110,11 @@ async function main() {
     console.log(
       [
         "Usage:",
-        "  tsx src/cli.ts v [--matchup <id>] [--dry-run-publish] [--golden] [--allow-repeat]",
+        "  tsx src/cli.ts v [--template <math|pop|reveal>] [--matchup <id>] [--dry-run-publish] [--golden] [--allow-repeat]",
         "  tsx src/cli.ts schedule-info",
         "  tsx src/cli.ts cloud-status [--request-id <id>]",
-        "  tsx src/cli.ts cloud-worker [--matchup <id>] [--dry-run-publish] [--force-local]",
-        "  tsx src/cli.ts plan [--matchup <id>] [--width <w>] [--height <h>] [--fps <fps>]",
+        "  tsx src/cli.ts cloud-worker [--template <math|pop|reveal>] [--matchup <id>] [--dry-run-publish] [--force-local]",
+        "  tsx src/cli.ts plan [--template <math|pop|reveal>] [--auto-rotate] [--matchup <id>] [--width <w>] [--height <h>] [--fps <fps>]",
         "  tsx src/cli.ts render <path/to/job.json> [--force-local]",
         "  tsx src/cli.ts publish <path/to/jobDir> [--dry-run]",
         "  tsx src/cli.ts run-one [--matchup <id>] [--width <w>] [--height <h>] [--fps <fps>] [--publish] [--dry-run-publish] [--force-local]",
@@ -135,6 +147,11 @@ async function main() {
   }
 
   if (command === "v") {
+    const templateArg = getFlag(args, "template");
+    const template = resolveTemplateAlias(templateArg);
+    if (templateArg && !template) {
+      throw new Error(`Unknown template "${templateArg}". Use: math | pop | reveal`);
+    }
     const matchupId = getFlag(args, "matchup");
     const dryRunPublish = hasFlag(args, "dry-run-publish") || hasFlag(args, "dry-run");
     const allowRepeat = hasFlag(args, "allow-repeat");
@@ -142,6 +159,7 @@ async function main() {
 
     if (isGolden) {
       const queued = await enqueueGoldenHourPipeline(rootDir, {
+        template,
         matchupId,
         dryRunPublish,
         allowRepeat,
@@ -149,7 +167,8 @@ async function main() {
 
       console.log("\n=== /v Golden Hour Queued (0% Local CPU/GPU) ===");
       console.log(`  Queue ID:      ${queued.item.queueId}`);
-      console.log(`  Matchup:       ${queued.item.matchupId}`);
+      console.log(`  Template:      ${queued.item.template ?? "auto"}`);
+      console.log(`  Scenario:      ${queued.item.matchupId}`);
       console.log(`  Golden Slot:   ${queued.item.slotLabel}`);
       console.log(`  Target VN:     ${queued.item.targetPublishVn}`);
       console.log(`  Target UTC:    ${queued.item.targetPublishUtc}`);
@@ -159,6 +178,7 @@ async function main() {
     }
 
     const dispatched = await dispatchCloudPipeline(rootDir, {
+      template,
       matchupId,
       dryRunPublish,
       allowRepeat,
@@ -166,7 +186,8 @@ async function main() {
 
     console.log("\n=== /v Cloud Dispatch Complete (0% Local CPU/GPU) ===");
     console.log(`  Request ID:   ${dispatched.requestId}`);
-    console.log(`  Matchup:      ${dispatched.matchupId}`);
+    console.log(`  Template:     ${dispatched.template ?? "auto"}`);
+    console.log(`  Scenario:     ${dispatched.matchupId}`);
     console.log(
       `  Mode:         ${dispatched.dryRunPublish ? "Cloud Dry-Run (No Social Post)" : "Cloud Render & Publish (0% local CPU/GPU)"}`
     );
@@ -219,17 +240,20 @@ async function main() {
     const runUrl = repo ? `https://github.com/${repo}/actions/runs/${runId}` : undefined;
 
     let requestId = `worker-${runId}`;
+    let template: TemplateId | undefined = resolveTemplateAlias(getFlag(args, "template"));
     let matchupId = getFlag(args, "matchup");
     let dryRunPublish = hasFlag(args, "dry-run-publish") || hasFlag(args, "dry-run");
     let allowRepeat = hasFlag(args, "allow-repeat");
 
     if (eventName === "workflow_dispatch") {
+      template = resolveTemplateAlias(process.env.INPUT_TEMPLATE) || template;
       matchupId = process.env.INPUT_MATCHUP?.trim() || matchupId;
       dryRunPublish = process.env.INPUT_DRY_RUN === "true" || dryRunPublish;
       requestId = `manual-${runId}`;
     } else if (eventName === "schedule") {
       const queued = popNextGoldenQueueItem(rootDir);
       if (queued) {
+        template = queued.template || template;
         matchupId = queued.matchupId;
         dryRunPublish = queued.dryRunPublish;
         requestId = queued.queueId;
@@ -246,6 +270,7 @@ async function main() {
       if (fs.existsSync(triggerPath)) {
         const trigger = JSON.parse(fs.readFileSync(triggerPath, "utf8")) as CloudTriggerPayload;
         requestId = trigger.requestId || requestId;
+        template = template || trigger.template;
         matchupId = matchupId || trigger.matchupId;
         dryRunPublish = dryRunPublish || Boolean(trigger.dryRunPublish);
         allowRepeat = allowRepeat || Boolean(trigger.allowRepeat);
@@ -254,11 +279,13 @@ async function main() {
 
     const syncInfo = await syncRemoteHistory(rootDir);
     console.log(
-      `[HistorySync] Verified ${syncInfo.totalUsed} previously used matchups (newly synced: ${syncInfo.addedIds.length}).`
+      `[HistorySync] Verified ${syncInfo.totalUsed} previously used scenarios (newly synced: ${syncInfo.addedIds.length}).`
     );
 
     const job = await generateMathRaceJob({
       rootDir,
+      template,
+      autoRotateTemplates: true,
       matchupId,
       forbidRepeat: !allowRepeat,
     });
@@ -270,7 +297,7 @@ async function main() {
     fs.writeFileSync(jobPath, JSON.stringify(job, null, 2) + "\n", "utf8");
     fs.writeFileSync(seoPackPath, formatSeoPackMarkdown(job), "utf8");
 
-    console.log(`[CloudWorker] Planned ${job.jobId}: ${job.left.formulaText} vs ${job.right.formulaText}`);
+    console.log(`[CloudWorker] Planned ${job.jobId}: ${describeJobSubject(job)}`);
     const { renderRes } = await cmdRender(jobPath, rootDir);
     const report = await publishJobOutputs(renderRes.jobDir, dryRunPublish);
 
@@ -298,9 +325,10 @@ async function main() {
       completedAt: new Date().toISOString(),
       ...(runUrl ? { runUrl } : {}),
       jobId: job.jobId,
+      template: job.template,
       matchupId: job.matchupId,
       title: job.title,
-      formulaVs: `${job.left.formulaText} vs ${job.right.formulaText}`,
+      formulaVs: describeJobSubject(job),
       winner: renderRes.winner,
       durationSec: renderRes.durationSec,
       dryRun: dryRunPublish,

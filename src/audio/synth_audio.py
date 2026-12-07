@@ -129,6 +129,185 @@ def add_win_fanfare(
         )
 
 
+def add_bubble_pop(
+    left_buf: list[float],
+    right_buf: list[float],
+    start_sample: int,
+    freq: float,
+    amp: float,
+    pan: float,
+) -> None:
+    total = len(left_buf)
+    n_samples = int(0.065 * SAMPLE_RATE)
+    angle = (pan + 1.0) * 0.25 * math.pi
+    g_l = math.cos(angle)
+    g_r = math.sin(angle)
+    two_pi = 2.0 * math.pi
+    inv_sr = 1.0 / SAMPLE_RATE
+
+    for i in range(n_samples):
+        idx = start_sample + i
+        if idx >= total:
+            break
+        t = i * inv_sr
+        prog = i / max(1, n_samples)
+        sweep_freq = freq * (0.95 + 0.85 * prog)
+        env = math.sin(math.pi * min(1.0, prog * 1.15)) * math.exp(-t * 36.0)
+        val = math.sin(two_pi * sweep_freq * t) * env * amp
+        left_buf[idx] += val * g_l
+        right_buf[idx] += val * g_r
+
+
+def add_gear_tick(
+    left_buf: list[float],
+    right_buf: list[float],
+    start_sample: int,
+    amp: float,
+    pan: float,
+    rng: random.Random,
+) -> None:
+    total = len(left_buf)
+    n_samples = int(0.025 * SAMPLE_RATE)
+    angle = (pan + 1.0) * 0.25 * math.pi
+    g_l = math.cos(angle)
+    g_r = math.sin(angle)
+    two_pi = 2.0 * math.pi
+    inv_sr = 1.0 / SAMPLE_RATE
+
+    for i in range(n_samples):
+        idx = start_sample + i
+        if idx >= total:
+            break
+        t = i * inv_sr
+        click = (
+            0.55 * math.sin(two_pi * 1250.0 * t)
+            + 0.45 * (rng.random() * 2.0 - 1.0)
+        ) * math.exp(-t * 145.0)
+        val = click * amp * 0.45
+        left_buf[idx] += val * g_l
+        right_buf[idx] += val * g_r
+
+
+def add_ring_shatter(
+    left_buf: list[float],
+    right_buf: list[float],
+    start_sample: int,
+    freq: float,
+    amp: float,
+    rng: random.Random,
+) -> None:
+    total = len(left_buf)
+    n_samples = int(0.75 * SAMPLE_RATE)
+    two_pi = 2.0 * math.pi
+    inv_sr = 1.0 / SAMPLE_RATE
+
+    for i in range(n_samples):
+        idx = start_sample + i
+        if idx >= total:
+            break
+        t = i * inv_sr
+        sub = 0.65 * math.sin(two_pi * (85.0 * math.exp(-t * 8.0) + 32.0) * t) * math.exp(-t * 7.5)
+        metal = (
+            0.32 * math.sin(two_pi * freq * 1.41 * t) * math.exp(-t * 6.5)
+            + 0.25 * math.sin(two_pi * freq * 2.83 * t) * math.exp(-t * 9.0)
+        )
+        burst = 0.35 * (rng.random() * 2.0 - 1.0) * math.exp(-t * 14.0)
+        val = (sub + metal + burst) * amp
+        left_buf[idx] += val * 0.72
+        right_buf[idx] += val * 0.72
+
+
+def add_felt_piano(
+    left_buf: list[float],
+    right_buf: list[float],
+    start_sample: int,
+    freq: float,
+    amp: float,
+    pan: float,
+    dur_sec: float = 1.8,
+) -> None:
+    total = len(left_buf)
+    n_samples = int(dur_sec * SAMPLE_RATE)
+    attack_samples = int(0.025 * SAMPLE_RATE)
+    angle = (pan + 1.0) * 0.25 * math.pi
+    g_l = math.cos(angle)
+    g_r = math.sin(angle)
+    two_pi = 2.0 * math.pi
+    inv_sr = 1.0 / SAMPLE_RATE
+
+    for i in range(n_samples):
+        idx = start_sample + i
+        if idx >= total:
+            break
+        t = i * inv_sr
+        env = math.exp(-t * 2.3)
+        if i < attack_samples:
+            env *= i / max(1, attack_samples)
+        sig = (
+            0.76 * math.sin(two_pi * freq * t)
+            + 0.18 * math.sin(two_pi * (freq * 2.0) * t) * math.exp(-t * 4.2)
+            + 0.06 * math.sin(two_pi * (freq * 3.0) * t) * math.exp(-t * 7.5)
+        )
+        val = sig * env * amp
+        left_buf[idx] += val * g_l
+        right_buf[idx] += val * g_r
+
+
+def add_brick_crumble(
+    left_buf: list[float],
+    right_buf: list[float],
+    start_sample: int,
+    amp: float,
+    pan: float,
+    rng: random.Random,
+) -> None:
+    total = len(left_buf)
+    n_samples = int(0.24 * SAMPLE_RATE)
+    angle = (pan + 1.0) * 0.25 * math.pi
+    g_l = math.cos(angle)
+    g_r = math.sin(angle)
+    two_pi = 2.0 * math.pi
+    inv_sr = 1.0 / SAMPLE_RATE
+
+    # 10 micro stone clacks across 240ms
+    for grain in range(10):
+        offset = int(grain * 0.022 * SAMPLE_RATE + rng.random() * 400)
+        f_stone = 260.0 + rng.random() * 520.0
+        g_len = int(0.045 * SAMPLE_RATE)
+        g_amp = amp * (0.4 + rng.random() * 0.6) * (1.0 - grain * 0.06)
+        for j in range(g_len):
+            idx = start_sample + offset + j
+            if idx >= total:
+                break
+            t = j * inv_sr
+            tone = (
+                0.55 * math.sin(two_pi * f_stone * t)
+                + 0.45 * (rng.random() * 2.0 - 1.0)
+            ) * math.exp(-t * 75.0)
+            val = tone * g_amp * 0.5
+            left_buf[idx] += val * g_l
+            right_buf[idx] += val * g_r
+
+
+def add_reveal_chord(
+    left_buf: list[float],
+    right_buf: list[float],
+    start_sample: int,
+    scale: list[float],
+) -> None:
+    chord = [scale[0] * 0.5, scale[2], scale[4], scale[7]]
+    for idx_n, freq in enumerate(chord):
+        add_felt_piano(
+            left_buf,
+            right_buf,
+            start_sample + int(idx_n * 0.07 * SAMPLE_RATE),
+            freq=freq,
+            amp=0.36,
+            pan=-0.25 + idx_n * 0.16,
+            dur_sec=2.0,
+        )
+
+
 def write_stereo_wav(wav_path: str, left_buf: list[float], right_buf: list[float]) -> None:
     pcm = array.array("h")
     for l_val, r_val in zip(left_buf, right_buf):
@@ -199,6 +378,53 @@ def main() -> None:
             )
         elif ev_type == "win":
             add_win_fanfare(left_buf, right_buf, start_sample, scale)
+        elif ev_type == "pop":
+            add_bubble_pop(
+                left_buf,
+                right_buf,
+                start_sample,
+                freq=freq * 1.25,
+                amp=0.25 + 0.20 * intensity,
+                pan=pan,
+            )
+        elif ev_type == "gear":
+            add_gear_tick(
+                left_buf,
+                right_buf,
+                start_sample,
+                amp=0.18 + 0.18 * intensity,
+                pan=pan,
+                rng=rng,
+            )
+        elif ev_type == "shatter":
+            add_ring_shatter(
+                left_buf,
+                right_buf,
+                start_sample,
+                freq=freq,
+                amp=0.65,
+                rng=rng,
+            )
+        elif ev_type == "piano":
+            add_felt_piano(
+                left_buf,
+                right_buf,
+                start_sample,
+                freq=freq * 0.5,
+                amp=0.28 + 0.14 * intensity,
+                pan=pan,
+            )
+        elif ev_type in ("crumble", "clatter"):
+            add_brick_crumble(
+                left_buf,
+                right_buf,
+                start_sample,
+                amp=0.30 + 0.25 * intensity,
+                pan=pan,
+                rng=rng,
+            )
+        elif ev_type == "reveal":
+            add_reveal_chord(left_buf, right_buf, start_sample, scale)
 
     wav_path = os.path.join(os.path.dirname(final_video_path), "audio_raw.wav")
     write_stereo_wav(wav_path, left_buf, right_buf)

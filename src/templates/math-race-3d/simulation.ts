@@ -45,8 +45,19 @@ export interface Shockwave {
 
 export interface AudioEvent {
   time: number;
-  type: "hit" | "break" | "powerup" | "win";
-  side: SideId;
+  type:
+    | "hit"
+    | "break"
+    | "powerup"
+    | "win"
+    | "pop"
+    | "gear"
+    | "shatter"
+    | "piano"
+    | "crumble"
+    | "clatter"
+    | "reveal";
+  side: SideId | "center";
   level: number;
   intensity: number;
   pan: number;
@@ -127,14 +138,23 @@ export class MathRaceSimulation {
 
   private rng: () => number;
   private postWinHoldSec = 2.3;
+  private leftSide: MatchupSide;
+  private rightSide: MatchupSide;
+  private plateHPs: number[];
 
   constructor(job: MathRaceJob) {
+    if (!job.left || !job.right || !job.plateHPs) {
+      throw new Error(`Job ${job.jobId} missing math-race-3d left/right/plateHPs`);
+    }
     this.job = job;
+    this.leftSide = job.left;
+    this.rightSide = job.right;
+    this.plateHPs = job.plateHPs;
     this.dt = 1 / job.targetFps;
     this.rng = createRng(hashString(job.jobId + "::" + job.matchupId));
 
-    this.left = this.createShaft("left", LEFT_SHAFT_X, job.left);
-    this.right = this.createShaft("right", RIGHT_SHAFT_X, job.right);
+    this.left = this.createShaft("left", LEFT_SHAFT_X, this.leftSide);
+    this.right = this.createShaft("right", RIGHT_SHAFT_X, this.rightSide);
     this.cameraY = this.computeTargetCameraY();
   }
 
@@ -143,7 +163,7 @@ export class MathRaceSimulation {
     centerX: number,
     config: MatchupSide
   ): ShaftState {
-    const plates: PlateState[] = this.job.plateHPs.map((hp, index) => ({
+    const plates: PlateState[] = this.plateHPs.map((hp, index) => ({
       index,
       y: PLATE_Y_START - index * PLATE_Y_STEP,
       maxHp: hp,
@@ -233,8 +253,8 @@ export class MathRaceSimulation {
 
     for (let s = 0; s < substeps; s++) {
       this.time += subDt;
-      this.stepShaft(this.left, this.job.left, subDt, frameEvents);
-      this.stepShaft(this.right, this.job.right, subDt, frameEvents);
+      this.stepShaft(this.left, this.leftSide, subDt, frameEvents);
+      this.stepShaft(this.right, this.rightSide, subDt, frameEvents);
       this.stepShards(subDt);
       this.stepShockwaves(subDt);
     }

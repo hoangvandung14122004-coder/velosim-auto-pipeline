@@ -2,7 +2,15 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { syncRemoteHistory } from "../planner/historySync.js";
-import { loadHistory, pickNextMatchup } from "../planner/ideaGenerator.js";
+import {
+  inferTemplateFromMatchupId,
+  loadHistory,
+  pickNextMatchup,
+  pickNextPhysicsPopScenario,
+  pickNextTemplate,
+  pickNextWreckingRevealScenario,
+} from "../planner/ideaGenerator.js";
+import type { TemplateId } from "../planner/schemas.js";
 import {
   getNextGoldenSlotUtc,
   loadGoldenHours,
@@ -13,6 +21,7 @@ import {
 
 export interface CloudTriggerPayload {
   requestId: string;
+  template?: TemplateId;
   matchupId: string;
   dryRunPublish: boolean;
   allowRepeat?: boolean;
@@ -26,10 +35,11 @@ export interface CloudPublishReport {
   runUrl?: string;
   reason?: string;
   jobId?: string;
+  template?: TemplateId;
   matchupId?: string;
   title?: string;
   formulaVs?: string;
-  winner?: "left" | "right";
+  winner?: string;
   durationSec?: number;
   dryRun?: boolean;
   youtubeFunnelUrl?: string;
@@ -54,105 +64,89 @@ export function assertCloudOrForceLocal(args: string[], actionName: string): voi
   );
 }
 
+function pickScenarioForCloud(
+  rootDir: string,
+  options: {
+    template?: TemplateId;
+    matchupId?: string;
+    allowRepeat?: boolean;
+    extraUsedIds?: string[];
+    extraReservedTemplates?: TemplateId[];
+  }
+): { template: TemplateId; matchupId: string } {
+  const history = loadHistory(rootDir);
+  const forbidRepeat = !options.allowRepeat;
+  const inferred = options.matchupId
+    ? inferTemplateFromMatchupId(options.matchupId)
+    : undefined;
+  const targetTemplate: TemplateId =
+    options.template ??
+    inferred ??
+    pickNextTemplate(history, options.extraReservedTemplates);
+
+  if (targetTemplate === "physics-pop") {
+    const { scenario } = pickNextPhysicsPopScenario(history, options.matchupId, {
+      forbidRepeat,
+      extraUsedIds: options.extraUsedIds,
+    });
+    return { template: "physics-pop", matchupId: scenario.id };
+  }
+  if (targetTemplate === "wrecking-reveal-3d") {
+    const { scenario } = pickNextWreckingRevealScenario(history, options.matchupId, {
+      forbidRepeat,
+      extraUsedIds: options.extraUsedIds,
+    });
+    return { template: "wrecking-reveal-3d", matchupId: scenario.id };
+  }
+  const { matchup } = pickNextMatchup(history, options.matchupId, {
+    forbidRepeat,
+    extraUsedIds: options.extraUsedIds,
+  });
+  return { template: "math-race-3d", matchupId: matchup.id };
+}
+
 export function buildCloudTriggerPayload(
   rootDir: string,
-  options: { matchupId?: string; dryRunPublish?: boolean; allowRepeat?: boolean } = {}
+  options: {
+    template?: TemplateId;
+    matchupId?: string;
+    dryRunPublish?: boolean;
+    allowRepeat?: boolean;
+  } = {}
 ): CloudTriggerPayload {
-  const history = loadHistory(rootDir);
   const queue = loadGoldenQueue(rootDir);
-  const { matchup } = pickNextMatchup(history, options.matchupId, {
-    forbidRepeat: !options.allowRepeat,
+  const reservedTemplates = queue
+    .map((q) => q.template)
+    .filter((t): t is TemplateId => Boolean(t));
+  const { template, matchupId } = pickScenarioForCloud(rootDir, {
+    template: options.template,
+    matchupId: options.matchupId,
+    allowRepeat: options.allowRepeat,
     extraUsedIds: queue.map((q) => q.matchupId),
+    extraReservedTemplates: reservedTemplates,
   });
 
   const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
-  const requestId = `${stamp}-${matchup.id}`;
+  const requestId = `${stamp}-${matchupId}`;
 
   return {
     requestId,
-    matchupId: matchup.id,
+    template,
+    matchupId,
     dryRunPublish: Boolean(options.dryRunPublish),
     ...(options.allowRepeat ? { allowRepeat: true } : {}),
     requestedAt: new Date().toISOString(),
   };
 }
 
-export async function enqueueGoldenHourPipeline(
-  rootDir: string,
-  options: { matchupId?: string; dryRunPublish?: boolean; allowRepeat?: boolean } = {}
-): Promise<{ item: GoldenQueueItem; queueLength: number }> {
-  try {
-    execFileSync("git", ["pull", "--rebase", "--autostash", "origin", "main"], {
-      cwd: rootDir,
-      stdio: "inherit",
-      timeout: 20000,
-    });
-  } catch (err) {
-    console.warn(
-      `[GoldenQueue] git pull warning: ${err instanceof Error ? err.message : String(err)}`
-    );
-  }
-
-  await syncRemoteHistory(rootDir);
-  const history = loadHistory(rootDir);
-  const queue = loadGoldenQueue(rootDir);
-  const { matchup } = pickNextMatchup(history, options.matchupId, {
-    forbidRepeat: !options.allowRepeat,
-    extraUsedIds: queue.map((q) => q.matchupId),
-  });
-
-  const afterDate =
-    queue.length > 0
-      ? new Date(queue[queue.length - 1].targetPublishUtc)
-      : new Date();
-  const slots = loadGoldenHours(rootDir);
-  const nextSlot = getNextGoldenSlotUtc(afterDate, slots);
-
-  const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
-  const item: GoldenQueueItem = {
-    queueId: `golden-${stamp}-${matchup.id}`,
-    matchupId: matchup.id,
-    dryRunPublish: Boolean(options.dryRunPublish),
-    targetPublishUtc: nextSlot.publishAt.toISOString(),
-    targetPublishVn: nextSlot.vnFormatted,
-    slotLabel: nextSlot.slot.label,
-    queuedAt: new Date().toISOString(),
-  };
-
-  queue.push(item);
-  saveGoldenQueue(rootDir, queue);
-
-  execFileSync("git", ["add", "data/golden_queue.json", "data/history.json"], {
-    cwd: rootDir,
-    stdio: "inherit",
-  });
-  execFileSync(
-    "git",
-    [
-      "commit",
-      "-m",
-      `chore(schedule): queue ${matchup.id} for golden hour ${nextSlot.vnFormatted}`,
-    ],
-    {
-      cwd: rootDir,
-      stdio: "inherit",
-    }
-  );
-  execFileSync("git", ["push", "origin", "main"], {
-    cwd: rootDir,
-    stdio: "inherit",
-    timeout: 20000,
-  });
-
-  return {
-    item,
-    queueLength: queue.length,
-  };
-}
-
 export async function dispatchCloudPipeline(
   rootDir: string,
-  options: { matchupId?: string; dryRunPublish?: boolean; allowRepeat?: boolean } = {}
+  options: {
+    template?: TemplateId;
+    matchupId?: string;
+    dryRunPublish?: boolean;
+    allowRepeat?: boolean;
+  } = {}
 ): Promise<CloudTriggerPayload & { actionsUrl: string }> {
   try {
     execFileSync("git", ["pull", "--rebase", "--autostash", "origin", "main"], {
@@ -194,6 +188,90 @@ export async function dispatchCloudPipeline(
   return {
     ...payload,
     actionsUrl: "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions",
+  };
+}
+
+export async function enqueueGoldenHourPipeline(
+  rootDir: string,
+  options: {
+    template?: TemplateId;
+    matchupId?: string;
+    dryRunPublish?: boolean;
+    allowRepeat?: boolean;
+  } = {}
+): Promise<{ item: GoldenQueueItem; queueLength: number }> {
+  try {
+    execFileSync("git", ["pull", "--rebase", "--autostash", "origin", "main"], {
+      cwd: rootDir,
+      stdio: "inherit",
+      timeout: 20000,
+    });
+  } catch (err) {
+    console.warn(
+      `[GoldenQueue] git pull warning: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+
+  await syncRemoteHistory(rootDir);
+  const queue = loadGoldenQueue(rootDir);
+  const reservedTemplates = queue
+    .map((q) => q.template)
+    .filter((t): t is TemplateId => Boolean(t));
+  const { template, matchupId } = pickScenarioForCloud(rootDir, {
+    template: options.template,
+    matchupId: options.matchupId,
+    allowRepeat: options.allowRepeat,
+    extraUsedIds: queue.map((q) => q.matchupId),
+    extraReservedTemplates: reservedTemplates,
+  });
+
+  const afterDate =
+    queue.length > 0
+      ? new Date(queue[queue.length - 1].targetPublishUtc)
+      : new Date();
+  const slots = loadGoldenHours(rootDir);
+  const nextSlot = getNextGoldenSlotUtc(afterDate, slots);
+
+  const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+  const item: GoldenQueueItem = {
+    queueId: `golden-${stamp}-${matchupId}`,
+    template,
+    matchupId,
+    dryRunPublish: Boolean(options.dryRunPublish),
+    targetPublishUtc: nextSlot.publishAt.toISOString(),
+    targetPublishVn: nextSlot.vnFormatted,
+    slotLabel: nextSlot.slot.label,
+    queuedAt: new Date().toISOString(),
+  };
+
+  queue.push(item);
+  saveGoldenQueue(rootDir, queue);
+
+  execFileSync("git", ["add", "data/golden_queue.json", "data/history.json"], {
+    cwd: rootDir,
+    stdio: "inherit",
+  });
+  execFileSync(
+    "git",
+    [
+      "commit",
+      "-m",
+      `chore(schedule): queue ${matchupId} for golden hour ${nextSlot.vnFormatted}`,
+    ],
+    {
+      cwd: rootDir,
+      stdio: "inherit",
+    }
+  );
+  execFileSync("git", ["push", "origin", "main"], {
+    cwd: rootDir,
+    stdio: "inherit",
+    timeout: 20000,
+  });
+
+  return {
+    item,
+    queueLength: queue.length,
   };
 }
 

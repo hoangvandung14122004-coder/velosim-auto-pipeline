@@ -15,7 +15,7 @@ export interface RenderResult {
   thumbnailPath: string;
   durationSec: number;
   totalFrames: number;
-  winner: "left" | "right";
+  winner: string;
 }
 
 function getMimeType(filePath: string): string {

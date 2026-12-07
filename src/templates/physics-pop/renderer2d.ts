@@ -1,0 +1,336 @@
+import type { MathRaceJob } from "../../planner/schemas.js";
+import type { AudioEvent } from "../math-race-3d/simulation.js";
+import { PhysicsPopSimulation } from "./simulation.js";
+
+export class PhysicsPopSceneController {
+  private ctx!: CanvasRenderingContext2D;
+  private canvas!: HTMLCanvasElement;
+  private sim!: PhysicsPopSimulation;
+  private job!: MathRaceJob;
+
+  public init(job: MathRaceJob): void {
+    this.job = job;
+    this.sim = new PhysicsPopSimulation(job);
+
+    this.canvas = document.getElementById("canvas-2d") as HTMLCanvasElement;
+    this.canvas.width = job.width;
+    this.canvas.height = job.height;
+    this.ctx = this.canvas.getContext("2d")!;
+
+    this.draw();
+  }
+
+  public renderFrame(frameIndex: number): {
+    done: boolean;
+    time: number;
+    winner: string | null;
+    audioEvents: AudioEvent[];
+  } {
+    let frameEvents: AudioEvent[] = [];
+    while (this.sim.frame <= frameIndex && !this.sim.done) {
+      frameEvents = this.sim.step();
+    }
+
+    this.draw();
+
+    return {
+      done: this.sim.done,
+      time: this.sim.time,
+      winner: this.sim.shattered ? "shatter" : null,
+      audioEvents: frameEvents,
+    };
+  }
+
+  private draw(): void {
+    const ctx = this.ctx;
+    const w = this.job.width;
+    const h = this.job.height;
+    const cx = w * 0.5;
+    const cy = h * 0.55;
+    const scale = w * 0.42;
+
+    // 1. Studio black background with rising pressure aura
+    ctx.fillStyle = "#03050a";
+    ctx.fillRect(0, 0, w, h);
+
+    if (this.sim.stress > 0.3) {
+      const auraAlpha = this.sim.shattered ? 0.25 : (this.sim.stress - 0.3) * 0.28;
+      const grad = ctx.createRadialGradient(cx, cy, scale * 0.2, cx, cy, scale * 1.25);
+      grad.addColorStop(
+        0,
+        this.sim.shattered
+          ? `rgba(239, 68, 68, ${auraAlpha})`
+          : `rgba(56, 189, 248, ${auraAlpha * 0.7})`
+      );
+      grad.addColorStop(1, "rgba(3, 5, 10, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // 2. Outer chamber / gears / rings / polygon
+    if (!this.sim.shattered) {
+      const cfg = this.sim.config;
+      if (cfg.variant === "planetary-gear" || cfg.variant === "pendulum-mixer") {
+        this.drawToothedOuterRing(ctx, scale, this.sim.outerAngle, cfg.outerTeeth);
+        for (const gear of this.sim.innerGears) {
+          this.drawSunGear(
+            ctx,
+            gear.x * scale,
+            gear.y * scale,
+            gear.r * scale,
+            gear.angle,
+            gear.teeth
+          );
+        }
+      } else if (cfg.variant === "escape-rings") {
+        this.drawSmoothOuterRing(ctx, scale, cfg.metalColorHex);
+        for (const ring of this.sim.escapeRings) {
+          if (!ring.intact) continue;
+          ctx.beginPath();
+          ctx.arc(
+            0,
+            0,
+            ring.radius * scale,
+            ring.angle + ring.gapWidth * 0.5,
+            ring.angle + Math.PI * 2 - ring.gapWidth * 0.5
+          );
+          ctx.strokeStyle = ring.color;
+          ctx.lineWidth = Math.max(5, scale * 0.025);
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+      } else if (cfg.variant === "shrinking-polygon") {
+        this.drawPolygonChamber(
+          ctx,
+          0.91 * this.sim.polygonScale * scale,
+          cfg.polygonSides,
+          this.sim.polygonAngle,
+          cfg.metalColorHex,
+          cfg.accentHex
+        );
+      }
+    } else {
+      // Flying broken metallic shards
+      for (const sh of this.sim.shards) {
+        ctx.save();
+        ctx.translate(sh.x * scale, sh.y * scale);
+        ctx.rotate(sh.angle);
+        ctx.beginPath();
+        ctx.arc(0, 0, sh.outerR * scale * 0.28, -sh.arcSpan * 0.5, sh.arcSpan * 0.5);
+        ctx.strokeStyle = sh.color;
+        ctx.lineWidth = Math.max(8, scale * 0.065);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 3. Expanding pop rings
+    for (const pr of this.sim.popRings) {
+      ctx.beginPath();
+      ctx.arc(pr.x * scale, pr.y * scale, pr.r * scale, 0, Math.PI * 2);
+      ctx.strokeStyle = pr.color;
+      ctx.globalAlpha = Math.max(0, pr.alpha);
+      ctx.lineWidth = Math.max(1.5, scale * 0.005);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // 4. Balls
+    for (const b of this.sim.balls) {
+      const bx = b.x * scale;
+      const by = b.y * scale;
+      const br = Math.max(2.5, b.r * scale);
+      ctx.beginPath();
+      ctx.arc(bx, by, br, 0, Math.PI * 2);
+      ctx.fillStyle = b.color;
+      ctx.fill();
+
+      // Subtle glossy highlight
+      ctx.beginPath();
+      ctx.arc(bx - br * 0.28, by - br * 0.28, br * 0.28, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+      ctx.fill();
+    }
+
+    // 5. Sparks
+    for (const sp of this.sim.sparks) {
+      ctx.beginPath();
+      ctx.arc(sp.x * scale, sp.y * scale, Math.max(2, scale * 0.011), 0, Math.PI * 2);
+      ctx.fillStyle = sp.color;
+      ctx.globalAlpha = Math.max(0, sp.life);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+
+    // 6. Sync Physics-Pop HUD values
+    const countEl = document.getElementById("pop-ball-count");
+    if (countEl) countEl.textContent = this.sim.balls.length.toLocaleString("en-US");
+
+    const pressureEl = document.getElementById("pop-pressure-pct");
+    if (pressureEl) {
+      const pct = Math.min(100, Math.round(this.sim.stress * 100));
+      pressureEl.textContent = this.sim.shattered ? "SHATTERED!" : `${pct}%`;
+      pressureEl.style.color =
+        this.sim.shattered || pct >= 85 ? "#f87171" : "#38bdf8";
+    }
+  }
+
+  private drawSmoothOuterRing(
+    ctx: CanvasRenderingContext2D,
+    scale: number,
+    metalHex: string
+  ): void {
+    const grad = ctx.createLinearGradient(-scale, -scale, scale, scale);
+    grad.addColorStop(0, "#f8fafc");
+    grad.addColorStop(0.5, metalHex);
+    grad.addColorStop(1, "#475569");
+    ctx.beginPath();
+    ctx.arc(0, 0, 0.91 * scale, 0, Math.PI * 2);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = Math.max(10, scale * 0.052);
+    ctx.stroke();
+  }
+
+  private drawToothedOuterRing(
+    ctx: CanvasRenderingContext2D,
+    scale: number,
+    angle: number,
+    teeth: number
+  ): void {
+    ctx.save();
+    ctx.rotate(angle);
+
+    const outerR = 0.99 * scale;
+    const innerR = 0.905 * scale;
+    const toothTipR = 0.872 * scale;
+
+    const grad = ctx.createLinearGradient(-outerR, -outerR, outerR, outerR);
+    grad.addColorStop(0, "#e2e8f0");
+    grad.addColorStop(0.5, "#94a3b8");
+    grad.addColorStop(1, "#475569");
+
+    // Outer metallic ring band
+    ctx.beginPath();
+    ctx.arc(0, 0, (outerR + innerR) * 0.5, 0, Math.PI * 2);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = outerR - innerR;
+    ctx.stroke();
+
+    // Inner gear teeth facing inward
+    ctx.fillStyle = "#cbd5e1";
+    const step = (Math.PI * 2) / teeth;
+    for (let i = 0; i < teeth; i++) {
+      const a0 = i * step;
+      const a1 = a0 + step * 0.24;
+      const a2 = a0 + step * 0.42;
+      const a3 = a0 + step * 0.66;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a0) * innerR, Math.sin(a0) * innerR);
+      ctx.lineTo(Math.cos(a1) * toothTipR, Math.sin(a1) * toothTipR);
+      ctx.lineTo(Math.cos(a2) * toothTipR, Math.sin(a2) * toothTipR);
+      ctx.lineTo(Math.cos(a3) * innerR, Math.sin(a3) * innerR);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  private drawSunGear(
+    ctx: CanvasRenderingContext2D,
+    x: number,
+    y: number,
+    r: number,
+    angle: number,
+    teeth: number
+  ): void {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+
+    const rootR = r * 0.86;
+    const tipR = r * 1.02;
+    const step = (Math.PI * 2) / teeth;
+
+    ctx.beginPath();
+    for (let i = 0; i < teeth; i++) {
+      const a0 = i * step;
+      const a1 = a0 + step * 0.2;
+      const a2 = a0 + step * 0.5;
+      const a3 = a0 + step * 0.7;
+      if (i === 0) ctx.moveTo(Math.cos(a0) * rootR, Math.sin(a0) * rootR);
+      else ctx.lineTo(Math.cos(a0) * rootR, Math.sin(a0) * rootR);
+      ctx.lineTo(Math.cos(a1) * tipR, Math.sin(a1) * tipR);
+      ctx.lineTo(Math.cos(a2) * tipR, Math.sin(a2) * tipR);
+      ctx.lineTo(Math.cos(a3) * rootR, Math.sin(a3) * rootR);
+    }
+    ctx.closePath();
+
+    const grad = ctx.createRadialGradient(-r * 0.2, -r * 0.2, r * 0.1, 0, 0, tipR);
+    grad.addColorStop(0, "#f1f5f9");
+    grad.addColorStop(0.7, "#94a3b8");
+    grad.addColorStop(1, "#475569");
+    ctx.fillStyle = grad;
+    ctx.fill();
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Inner bearing axle details
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+    ctx.fillStyle = "#1e293b";
+    ctx.fill();
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.16, 0, Math.PI * 2);
+    ctx.fillStyle = "#94a3b8";
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  private drawPolygonChamber(
+    ctx: CanvasRenderingContext2D,
+    radius: number,
+    sides: number,
+    angle: number,
+    metalHex: string,
+    accentHex: string
+  ): void {
+    ctx.save();
+    ctx.rotate(angle);
+
+    ctx.beginPath();
+    for (let i = 0; i < sides; i++) {
+      const a = (i * Math.PI * 2) / sides;
+      const px = Math.cos(a) * radius;
+      const py = Math.sin(a) * radius;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = metalHex;
+    ctx.lineWidth = Math.max(8, radius * 0.045);
+    ctx.stroke();
+
+    // Corner glowing bumper bolts
+    for (let i = 0; i < sides; i++) {
+      const a = (i * Math.PI * 2) / sides;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * radius, Math.sin(a) * radius, Math.max(5, radius * 0.028), 0, Math.PI * 2);
+      ctx.fillStyle = accentHex;
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+}

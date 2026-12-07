@@ -1,5 +1,12 @@
 import { z } from "zod";
 
+export const TemplateIdSchema = z.enum([
+  "math-race-3d",
+  "physics-pop",
+  "wrecking-reveal-3d",
+]);
+export type TemplateId = z.infer<typeof TemplateIdSchema>;
+
 export const ExprTypeSchema = z.enum([
   "const_1",
   "linear_n",
@@ -36,6 +43,42 @@ export const MatchupSideSchema = z.object({
 
 export type MatchupSide = z.infer<typeof MatchupSideSchema>;
 
+export const PhysicsPopConfigSchema = z.object({
+  variant: z.enum([
+    "planetary-gear",
+    "escape-rings",
+    "shrinking-polygon",
+    "pendulum-mixer",
+  ]),
+  variantLabel: z.string().min(1),
+  multiplyFactor: z.number().min(2).max(4),
+  maxVisualBalls: z.number().int().min(350).max(1400),
+  breakThreshold: z.number().int().min(300).max(1300),
+  outerTeeth: z.number().int().min(24).max(80),
+  innerTeeth: z.number().int().min(10).max(32),
+  ringCount: z.number().int().min(3).max(6),
+  polygonSides: z.number().int().min(5).max(8),
+  ballPalette: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).min(4),
+  metalColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  accentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+});
+
+export type PhysicsPopConfig = z.infer<typeof PhysicsPopConfigSchema>;
+
+export const WreckingRevealConfigSchema = z.object({
+  artworkId: z.string().min(1),
+  revealName: z.string().min(1),
+  categoryHint: z.string().min(1),
+  gridCols: z.number().int().min(24).max(44),
+  gridRows: z.number().int().min(30).max(54),
+  totalSwings: z.number().int().min(6).max(9),
+  wallColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  wallAccentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  ballColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+});
+
+export type WreckingRevealConfig = z.infer<typeof WreckingRevealConfigSchema>;
+
 export const PlatformCaptionSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
@@ -65,45 +108,75 @@ export const PalettePresetSchema = z.object({
 
 export type PalettePreset = z.infer<typeof PalettePresetSchema>;
 
-export const MathRaceJobSchema = z.object({
-  jobId: z.string().min(1),
-  createdAt: z.string().min(1),
-  template: z.literal("math-race-3d"),
-  matchupId: z.string().min(1),
-  channelName: z.string().min(1).optional(),
-  seriesTag: z.string().min(1),
-  handle: z.string().min(1),
-  youtubeUrl: z.string().url().optional(),
-  watermarkText: z.string().min(1).optional(),
-  title: z.string().min(1),
-  hook: z.string().min(1),
-  left: MatchupSideSchema,
-  right: MatchupSideSchema,
-  plateHPs: z.array(z.number().positive()).length(9),
-  palette: PalettePresetSchema,
-  musicalScale: MusicalScaleSchema,
-  targetFps: z.number().int().min(24).max(60),
-  width: z.number().int().min(360).max(2160),
-  height: z.number().int().min(640).max(3840),
-  captions: z.object({
-    youtube: PlatformCaptionSchema,
-    tiktok: PlatformCaptionSchema,
-    instagram: PlatformCaptionSchema,
-    facebook: PlatformCaptionSchema,
-    pinterest: PlatformCaptionSchema,
-  }),
-});
+export const MathRaceJobSchema = z
+  .object({
+    jobId: z.string().min(1),
+    createdAt: z.string().min(1),
+    template: TemplateIdSchema,
+    matchupId: z.string().min(1),
+    channelName: z.string().min(1).optional(),
+    seriesTag: z.string().min(1),
+    handle: z.string().min(1),
+    youtubeUrl: z.string().url().optional(),
+    watermarkText: z.string().min(1).optional(),
+    title: z.string().min(1),
+    hook: z.string().min(1),
+    left: MatchupSideSchema.optional(),
+    right: MatchupSideSchema.optional(),
+    plateHPs: z.array(z.number().positive()).length(9).optional(),
+    physicsPopConfig: PhysicsPopConfigSchema.optional(),
+    wreckingRevealConfig: WreckingRevealConfigSchema.optional(),
+    palette: PalettePresetSchema,
+    musicalScale: MusicalScaleSchema,
+    targetFps: z.number().int().min(24).max(60),
+    width: z.number().int().min(360).max(2160),
+    height: z.number().int().min(640).max(3840),
+    captions: z.object({
+      youtube: PlatformCaptionSchema,
+      tiktok: PlatformCaptionSchema,
+      instagram: PlatformCaptionSchema,
+      facebook: PlatformCaptionSchema,
+      pinterest: PlatformCaptionSchema,
+    }),
+  })
+  .superRefine((val, ctx) => {
+    if (val.template === "math-race-3d") {
+      if (!val.left || !val.right || !val.plateHPs) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "math-race-3d jobs require left, right, and plateHPs",
+        });
+      }
+    } else if (val.template === "physics-pop") {
+      if (!val.physicsPopConfig) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "physics-pop jobs require physicsPopConfig",
+        });
+      }
+    } else if (val.template === "wrecking-reveal-3d") {
+      if (!val.wreckingRevealConfig) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "wrecking-reveal-3d jobs require wreckingRevealConfig",
+        });
+      }
+    }
+  });
 
 export type MathRaceJob = z.infer<typeof MathRaceJobSchema>;
+export const VideoJobSchema = MathRaceJobSchema;
+export type VideoJob = MathRaceJob;
 
 export interface HistoryRecord {
   usedMatchupIds: string[];
   jobs: Array<{
     jobId: string;
     matchupId: string;
+    template?: TemplateId;
     signature?: string;
     createdAt: string;
-    winner?: "left" | "right";
+    winner?: string;
     durationSec?: number;
     publishedPlatforms?: string[];
     youtubeUrl?: string;

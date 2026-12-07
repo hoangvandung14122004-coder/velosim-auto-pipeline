@@ -1,6 +1,8 @@
 import * as THREE from "three";
-import type { MathRaceJob } from "../../planner/schemas.js";
+import type { MathRaceJob, MatchupSide } from "../../planner/schemas.js";
 import velosimLogoUrl from "./velosim-logo.png";
+import { PhysicsPopSceneController } from "../physics-pop/renderer2d.js";
+import { WreckingRevealSceneController } from "../wrecking-reveal-3d/renderer3d.js";
 import {
   FINISH_FLOOR_Y,
   LEFT_SHAFT_X,
@@ -22,7 +24,7 @@ interface SceneController {
   renderFrame: (frameIndex: number) => {
     done: boolean;
     time: number;
-    winner: SideId | null;
+    winner: string | null;
     audioEvents: AudioEvent[];
   };
 }
@@ -33,7 +35,7 @@ declare global {
     __renderFrame: (frameIndex: number) => {
       done: boolean;
       time: number;
-      winner: SideId | null;
+      winner: string | null;
       audioEvents: AudioEvent[];
     };
   }
@@ -45,6 +47,8 @@ class MathRaceSceneController implements SceneController {
   private camera!: THREE.PerspectiveCamera;
   private sim!: MathRaceSimulation;
   private job!: MathRaceJob;
+  private leftSide!: MatchupSide;
+  private rightSide!: MatchupSide;
 
   private leftPlateMeshes: THREE.Mesh[] = [];
   private rightPlateMeshes: THREE.Mesh[] = [];
@@ -63,7 +67,12 @@ class MathRaceSceneController implements SceneController {
   private dummy = new THREE.Object3D();
 
   public init(job: MathRaceJob): void {
+    if (!job.left || !job.right) {
+      throw new Error(`Job ${job.jobId} missing math-race-3d left/right config`);
+    }
     this.job = job;
+    this.leftSide = job.left;
+    this.rightSide = job.right;
     this.sim = new MathRaceSimulation(job);
 
     const canvas = document.getElementById("webgl-canvas") as HTMLCanvasElement;
@@ -109,11 +118,11 @@ class MathRaceSceneController implements SceneController {
     dirTop.position.set(3, 14, 14);
     this.scene.add(dirTop);
 
-    const leftLight = new THREE.PointLight(job.left.glowHex, 3.5, 30);
+    const leftLight = new THREE.PointLight(this.leftSide.glowHex, 3.5, 30);
     leftLight.position.set(LEFT_SHAFT_X - 2.5, -8, 5);
     this.scene.add(leftLight);
 
-    const rightLight = new THREE.PointLight(job.right.glowHex, 3.5, 30);
+    const rightLight = new THREE.PointLight(this.rightSide.glowHex, 3.5, 30);
     rightLight.position.set(RIGHT_SHAFT_X + 2.5, -8, 5);
     this.scene.add(rightLight);
   }
@@ -137,8 +146,8 @@ class MathRaceSceneController implements SceneController {
 
     // Subtle glowing floor pads under each shaft
     for (const [x, color] of [
-      [LEFT_SHAFT_X, job.left.glowHex],
-      [RIGHT_SHAFT_X, job.right.glowHex],
+      [LEFT_SHAFT_X, this.leftSide.glowHex],
+      [RIGHT_SHAFT_X, this.rightSide.glowHex],
     ] as const) {
       const padGeo = new THREE.PlaneGeometry(
         SHAFT_HALF_WIDTH * 2,
@@ -213,8 +222,8 @@ class MathRaceSceneController implements SceneController {
       const y = PLATE_Y_START - i * PLATE_Y_STEP;
 
       const leftMat = new THREE.MeshStandardMaterial({
-        color: job.left.colorHex,
-        emissive: job.left.glowHex,
+        color: this.leftSide.colorHex,
+        emissive: this.leftSide.glowHex,
         emissiveIntensity: 0.22,
         roughness: 0.25,
         metalness: 0.35,
@@ -228,13 +237,13 @@ class MathRaceSceneController implements SceneController {
 
       const leftBadge = document.createElement("div");
       leftBadge.className = "plate-hp-badge";
-      leftBadge.style.borderColor = job.left.colorHex;
+      leftBadge.style.borderColor = this.leftSide.colorHex;
       labelsLayer.appendChild(leftBadge);
       this.plateLabelEls.left.push(leftBadge);
 
       const rightMat = new THREE.MeshStandardMaterial({
-        color: job.right.colorHex,
-        emissive: job.right.glowHex,
+        color: this.rightSide.colorHex,
+        emissive: this.rightSide.glowHex,
         emissiveIntensity: 0.22,
         roughness: 0.25,
         metalness: 0.35,
@@ -248,7 +257,7 @@ class MathRaceSceneController implements SceneController {
 
       const rightBadge = document.createElement("div");
       rightBadge.className = "plate-hp-badge";
-      rightBadge.style.borderColor = job.right.colorHex;
+      rightBadge.style.borderColor = this.rightSide.colorHex;
       labelsLayer.appendChild(rightBadge);
       this.plateLabelEls.right.push(rightBadge);
     }
@@ -256,8 +265,8 @@ class MathRaceSceneController implements SceneController {
     // Instanced balls (left & right)
     const sphereGeo = new THREE.SphereGeometry(1, 18, 14);
     const leftBallMat = new THREE.MeshStandardMaterial({
-      color: job.left.accentHex,
-      emissive: job.left.glowHex,
+      color: this.leftSide.accentHex,
+      emissive: this.leftSide.glowHex,
       emissiveIntensity: 0.65,
       roughness: 0.2,
       metalness: 0.25,
@@ -272,8 +281,8 @@ class MathRaceSceneController implements SceneController {
     this.scene.add(this.leftBallInstanced);
 
     const rightBallMat = new THREE.MeshStandardMaterial({
-      color: job.right.accentHex,
-      emissive: job.right.glowHex,
+      color: this.rightSide.accentHex,
+      emissive: this.rightSide.glowHex,
       emissiveIntensity: 0.72,
       roughness: 0.18,
       metalness: 0.35,
@@ -293,7 +302,7 @@ class MathRaceSceneController implements SceneController {
     for (let r = 0; r < 3; r++) {
       const torusGeo = new THREE.TorusGeometry(0.36 + r * 0.13, 0.024, 10, 40);
       const torusMat = new THREE.MeshBasicMaterial({
-        color: job.right.accentHex,
+        color: this.rightSide.accentHex,
         transparent: true,
         opacity: 0.85,
       });
@@ -373,20 +382,20 @@ class MathRaceSceneController implements SceneController {
     }
 
     (document.getElementById("hud-left-sub") as HTMLElement).textContent =
-      job.left.subtitle;
+      this.leftSide.subtitle;
     const leftFormula = document.getElementById(
       "hud-left-formula"
     ) as HTMLElement;
-    leftFormula.innerHTML = job.left.formulaHtml;
-    leftFormula.style.color = job.left.accentHex;
+    leftFormula.innerHTML = this.leftSide.formulaHtml;
+    leftFormula.style.color = this.leftSide.accentHex;
 
     (document.getElementById("hud-right-sub") as HTMLElement).textContent =
-      job.right.subtitle;
+      this.rightSide.subtitle;
     const rightFormula = document.getElementById(
       "hud-right-formula"
     ) as HTMLElement;
-    rightFormula.innerHTML = job.right.formulaHtml;
-    rightFormula.style.color = job.right.accentHex;
+    rightFormula.innerHTML = this.rightSide.formulaHtml;
+    rightFormula.style.color = this.rightSide.accentHex;
 
     const topHeader = document.querySelector(".top-header") as HTMLElement | null;
     if (topHeader) {
@@ -497,8 +506,8 @@ class MathRaceSceneController implements SceneController {
     // Shatter shards
     const shardCount = Math.min(400, this.sim.shards.length);
     this.shardInstanced.count = shardCount;
-    const leftCol = new THREE.Color(this.job.left.colorHex);
-    const rightCol = new THREE.Color(this.job.right.colorHex);
+    const leftCol = new THREE.Color(this.leftSide.colorHex);
+    const rightCol = new THREE.Color(this.rightSide.colorHex);
     for (let i = 0; i < shardCount; i++) {
       const s = this.sim.shards[i];
       this.dummy.position.set(s.x, s.y, s.z);
@@ -529,7 +538,7 @@ class MathRaceSceneController implements SceneController {
         mesh.scale.setScalar(0.35 + t * sw.maxRadius);
         const mat = mesh.material as THREE.MeshBasicMaterial;
         mat.color.set(
-          sw.side === "left" ? this.job.left.accentHex : this.job.right.accentHex
+          sw.side === "left" ? this.leftSide.accentHex : this.rightSide.accentHex
         );
         mat.opacity = Math.max(0, (1 - t) * 0.9);
       } else {
@@ -622,7 +631,109 @@ class MathRaceSceneController implements SceneController {
   }
 }
 
-const controller = new MathRaceSceneController();
-window.__initScene = (job: MathRaceJob) => controller.init(job);
-window.__renderFrame = (frameIndex: number) =>
-  controller.renderFrame(frameIndex);
+let activeController: SceneController = new MathRaceSceneController();
+let activeJob: MathRaceJob | null = null;
+
+function setupSharedBranding(job: MathRaceJob): void {
+  const channelName = job.channelName ?? "VeloSim";
+  const hudBrandLogo = document.getElementById("hud-brand-logo") as HTMLImageElement | null;
+  const wmFloatingLogo = document.getElementById("wm-floating-logo") as HTMLImageElement | null;
+  const finishBrandLogo = document.getElementById("finish-brand-logo") as HTMLImageElement | null;
+  const bottomBrandLogo = document.getElementById("bottom-brand-logo") as HTMLImageElement | null;
+  if (hudBrandLogo) hudBrandLogo.src = velosimLogoUrl;
+  if (wmFloatingLogo) wmFloatingLogo.src = velosimLogoUrl;
+  if (finishBrandLogo) finishBrandLogo.src = velosimLogoUrl;
+  if (bottomBrandLogo) bottomBrandLogo.src = velosimLogoUrl;
+
+  const seriesEl = document.getElementById("hud-series");
+  if (seriesEl) seriesEl.textContent = job.seriesTag;
+
+  const titleEl = document.getElementById("hud-title");
+  if (titleEl) {
+    titleEl.textContent = job.title;
+    titleEl.style.display = job.template === "wrecking-reveal-3d" ? "none" : "block";
+  }
+
+  const handleEl = document.getElementById("hud-handle");
+  if (handleEl) handleEl.textContent = `${job.handle} • Full HD on YouTube`;
+
+  const ytPill = document.getElementById("hud-yt-pill");
+  if (ytPill) ytPill.textContent = `▶ YouTube ${job.handle}`;
+
+  const wmBrand = document.getElementById("wm-floating-brand");
+  if (wmBrand) wmBrand.textContent = channelName.toUpperCase();
+
+  const wmSub = document.getElementById("wm-floating-sub");
+  if (wmSub) wmSub.textContent = `YouTube ${job.handle}`;
+
+  const bottomName = document.getElementById("bottom-brand-name");
+  if (bottomName) bottomName.textContent = channelName;
+  const bottomSub = document.getElementById("bottom-brand-sub");
+  if (bottomSub) bottomSub.textContent = `${job.handle} • YouTube Shorts`;
+
+  const patternLayer = document.getElementById("antitheft-pattern-layer");
+  if (patternLayer) {
+    patternLayer.innerHTML = "";
+    for (let i = 0; i < 20; i++) {
+      const tag = document.createElement("span");
+      tag.className = "antitheft-micro-tag";
+      tag.textContent = `${channelName} • ${job.handle}`;
+      patternLayer.appendChild(tag);
+    }
+  }
+
+  const webglCanvas = document.getElementById("webgl-canvas") as HTMLCanvasElement | null;
+  const canvas2d = document.getElementById("canvas-2d") as HTMLCanvasElement | null;
+  const mathHud = document.getElementById("hud-math-race");
+  const popHud = document.getElementById("hud-physics-pop");
+  const revealHud = document.getElementById("hud-wrecking-reveal");
+  const finishOverlay = document.getElementById("finish-overlay");
+  const bottomBar = document.getElementById("bottom-brand-bar");
+  const winnerBadge = document.getElementById("winner-badge");
+  const plateLayer = document.getElementById("plate-labels-layer");
+
+  const isMath = job.template === "math-race-3d";
+  const isPop = job.template === "physics-pop";
+  const isReveal = job.template === "wrecking-reveal-3d";
+
+  if (webglCanvas) webglCanvas.style.display = isPop ? "none" : "block";
+  if (canvas2d) canvas2d.style.display = isPop ? "block" : "none";
+  if (mathHud) mathHud.style.display = isMath ? "block" : "none";
+  if (popHud) popHud.style.display = isPop ? "flex" : "none";
+  if (revealHud) revealHud.style.display = isReveal ? "flex" : "none";
+  if (finishOverlay) finishOverlay.style.display = isMath ? "block" : "none";
+  if (bottomBar) bottomBar.style.display = isMath ? "none" : "inline-flex";
+  if (winnerBadge) winnerBadge.style.display = isMath ? "block" : "none";
+  if (plateLayer) plateLayer.style.display = isMath ? "block" : "none";
+}
+
+function updateFloatingWatermark(time: number, job: MathRaceJob): void {
+  const wmEl = document.getElementById("antitheft-floating-watermark") as HTMLDivElement | null;
+  if (!wmEl) return;
+  const normX = 0.5 + 0.14 * Math.sin(time * 0.55);
+  const normY = 0.56 + 0.14 * Math.cos(time * 0.37);
+  wmEl.style.left = `${(normX * job.width).toFixed(1)}px`;
+  wmEl.style.top = `${(normY * job.height).toFixed(1)}px`;
+}
+
+window.__initScene = (job: MathRaceJob) => {
+  activeJob = job;
+  setupSharedBranding(job);
+  if (job.template === "physics-pop") {
+    activeController = new PhysicsPopSceneController();
+  } else if (job.template === "wrecking-reveal-3d") {
+    activeController = new WreckingRevealSceneController();
+  } else {
+    activeController = new MathRaceSceneController();
+  }
+  activeController.init(job);
+  updateFloatingWatermark(0, job);
+};
+
+window.__renderFrame = (frameIndex: number) => {
+  const res = activeController.renderFrame(frameIndex);
+  if (activeJob) {
+    updateFloatingWatermark(res.time, activeJob);
+  }
+  return res;
+};

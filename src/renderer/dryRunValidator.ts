@@ -2,23 +2,21 @@ import type { MathRaceJob } from "../planner/schemas.js";
 import {
   MathRaceSimulation,
   type AudioEvent,
-  type SideId,
 } from "../templates/math-race-3d/simulation.js";
+import { PhysicsPopSimulation } from "../templates/physics-pop/simulation.js";
+import { WreckingRevealSimulation } from "../templates/wrecking-reveal-3d/simulation.js";
 
 export interface DryRunResult {
   valid: boolean;
   durationSec: number;
   totalFrames: number;
-  winner: SideId | null;
+  winner: string | null;
   peakActionFrame: number;
   audioEvents: AudioEvent[];
   reason?: string;
 }
 
-export function validateSimulationDryRun(
-  job: MathRaceJob,
-  maxSeconds = 55
-): DryRunResult {
+function validateMathRaceDryRun(job: MathRaceJob, maxSeconds: number): DryRunResult {
   const sim = new MathRaceSimulation(job);
   const maxFrames = Math.ceil(maxSeconds * job.targetFps);
 
@@ -100,4 +98,136 @@ export function validateSimulationDryRun(
     peakActionFrame,
     audioEvents: sim.audioEvents,
   };
+}
+
+function validatePhysicsPopDryRun(job: MathRaceJob, maxSeconds: number): DryRunResult {
+  const sim = new PhysicsPopSimulation(job);
+  const maxFrames = Math.ceil(maxSeconds * job.targetFps);
+  let peakActionFrame = Math.floor(job.targetFps * 12);
+
+  for (let f = 0; f < maxFrames; f++) {
+    sim.step();
+
+    for (const ball of sim.balls) {
+      if (Number.isNaN(ball.x) || Number.isNaN(ball.y)) {
+        return {
+          valid: false,
+          durationSec: sim.time,
+          totalFrames: sim.frame,
+          winner: null,
+          peakActionFrame,
+          audioEvents: sim.audioEvents,
+          reason: "NaN ball coordinate detected in physics-pop",
+        };
+      }
+    }
+
+    if (!sim.shattered && sim.stress >= 0.88) {
+      peakActionFrame = f;
+    }
+
+    if (sim.done) {
+      break;
+    }
+  }
+
+  if (!sim.shattered) {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: null,
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: `Chamber did not shatter within ${maxSeconds}s`,
+    };
+  }
+
+  if (sim.time < 14 || sim.time > 48) {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: "shatter",
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: `Physics-pop duration out of range (${sim.time.toFixed(1)}s)`,
+    };
+  }
+
+  return {
+    valid: true,
+    durationSec: Number(sim.time.toFixed(3)),
+    totalFrames: sim.frame,
+    winner: "shatter",
+    peakActionFrame,
+    audioEvents: sim.audioEvents,
+  };
+}
+
+function validateWreckingRevealDryRun(job: MathRaceJob, maxSeconds: number): DryRunResult {
+  const sim = new WreckingRevealSimulation(job);
+  const maxFrames = Math.ceil(maxSeconds * job.targetFps);
+  let peakActionFrame = Math.floor(job.targetFps * 10);
+  let pickedThumb = false;
+
+  for (let f = 0; f < maxFrames; f++) {
+    sim.step();
+
+    // Capture thumbnail at 55-75% showing mid-swing so it hooks curiosity without spoiling the full picture!
+    if (!pickedThumb && sim.percentShowing >= 55 && sim.percentShowing <= 78) {
+      peakActionFrame = f;
+      pickedThumb = true;
+    }
+
+    if (sim.done) {
+      break;
+    }
+  }
+
+  if (sim.percentShowing < 100) {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: null,
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: `Wall only ${sim.percentShowing}% cleared within ${maxSeconds}s`,
+    };
+  }
+
+  if (sim.time < 16 || sim.time > 52) {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: "revealed",
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: `Wrecking-reveal duration out of range (${sim.time.toFixed(1)}s)`,
+    };
+  }
+
+  return {
+    valid: true,
+    durationSec: Number(sim.time.toFixed(3)),
+    totalFrames: sim.frame,
+    winner: "revealed",
+    peakActionFrame,
+    audioEvents: sim.audioEvents,
+  };
+}
+
+export function validateSimulationDryRun(
+  job: MathRaceJob,
+  maxSeconds = 55
+): DryRunResult {
+  if (job.template === "physics-pop") {
+    return validatePhysicsPopDryRun(job, maxSeconds);
+  }
+  if (job.template === "wrecking-reveal-3d") {
+    return validateWreckingRevealDryRun(job, maxSeconds);
+  }
+  return validateMathRaceDryRun(job, maxSeconds);
 }

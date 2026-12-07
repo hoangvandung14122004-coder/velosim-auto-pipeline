@@ -22,8 +22,10 @@ import {
   calibratePlateHPs,
   evaluateExpr,
 } from "../src/planner/mathMatchups.js";
+import { PHYSICS_POP_SCENARIOS } from "../src/planner/physicsPopScenarios.js";
 import { MathRaceJobSchema } from "../src/planner/schemas.js";
 import { formatSeoPackMarkdown } from "../src/planner/seoEngine.js";
+import { WRECKING_REVEAL_SCENARIOS } from "../src/planner/wreckingRevealScenarios.js";
 import { validateSimulationDryRun } from "../src/renderer/dryRunValidator.js";
 
 describe("Math Matchups & Evaluators", () => {
@@ -289,5 +291,100 @@ describe("Cloud Dispatch & Local Render Guard", () => {
     const popped = popNextGoldenQueueItem(tmpRoot);
     expect(popped?.matchupId).toBe(MATH_MATCHUPS[1].id);
     expect(popNextGoldenQueueItem(tmpRoot)).toBeNull();
+  });
+});
+
+describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
+  it("passes dry-run QA and SEO checks across all 4 physics-pop variants", async () => {
+    const representativeIds = [
+      "pop-planetary-candy-crunch",
+      "pop-rings-5layer-neon",
+      "pop-hex-overpressure",
+      "pop-mixer-dual-turbine",
+    ];
+    for (const id of representativeIds) {
+      const job = await generateMathRaceJob({
+        rootDir: process.cwd(),
+        template: "physics-pop",
+        matchupId: id,
+        width: 720,
+        height: 1280,
+        fps: 30,
+        allowRepeat: true,
+      });
+      const qa = validateSimulationDryRun(job);
+      expect(qa.valid, `physics-pop ${id} failed QA: ${qa.reason}`).toBe(true);
+      expect(qa.winner).toBe("shatter");
+      expect(qa.durationSec).toBeGreaterThanOrEqual(14);
+      expect(qa.durationSec).toBeLessThanOrEqual(48);
+      expect(job.captions.youtube.title.length).toBeLessThanOrEqual(70);
+      expect(job.captions.pinterest.description).not.toContain("#");
+    }
+    expect(PHYSICS_POP_SCENARIOS.length).toBeGreaterThanOrEqual(20);
+  });
+
+  it("passes dry-run QA and spoiler-free SEO checks for wrecking-reveal-3d", async () => {
+    const sampleIds = ["reveal-lighthouse-coast", "reveal-space-rocket", "reveal-saturn-rings"];
+    for (const id of sampleIds) {
+      const job = await generateMathRaceJob({
+        rootDir: process.cwd(),
+        template: "wrecking-reveal-3d",
+        matchupId: id,
+        width: 720,
+        height: 1280,
+        fps: 30,
+        allowRepeat: true,
+      });
+      const qa = validateSimulationDryRun(job);
+      expect(qa.valid, `wrecking-reveal ${id} failed QA: ${qa.reason}`).toBe(true);
+      expect(qa.winner).toBe("revealed");
+      expect(qa.durationSec).toBeGreaterThanOrEqual(16);
+      expect(qa.durationSec).toBeLessThanOrEqual(52);
+
+      // Spoiler-free verification: revealName must never appear in titles/captions
+      const revealName = job.wreckingRevealConfig!.revealName.toLowerCase();
+      expect(job.captions.youtube.title.toLowerCase()).not.toContain(revealName);
+      expect(job.captions.tiktok.description.toLowerCase()).not.toContain(revealName);
+      expect(job.captions.instagram.description.toLowerCase()).not.toContain(revealName);
+      expect(job.captions.facebook.description.toLowerCase()).not.toContain(revealName);
+      expect(job.captions.pinterest.description.toLowerCase()).not.toContain(revealName);
+      expect(job.captions.pinterest.description).not.toContain("#");
+    }
+    expect(WRECKING_REVEAL_SCENARIOS.length).toBeGreaterThanOrEqual(20);
+  });
+
+  it("auto-rotates cleanly across all 3 genres without repeats", async () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vnd-rotate-"));
+    fs.mkdirSync(path.join(tmpRoot, "config"), { recursive: true });
+    fs.mkdirSync(path.join(tmpRoot, "data"), { recursive: true });
+    fs.copyFileSync(
+      path.join(process.cwd(), "config", "brand.json"),
+      path.join(tmpRoot, "config", "brand.json")
+    );
+    fs.writeFileSync(
+      path.join(tmpRoot, "data", "history.json"),
+      JSON.stringify({ usedMatchupIds: [], jobs: [] }),
+      "utf8"
+    );
+
+    const templates: string[] = [];
+    const ids: string[] = [];
+    for (let i = 0; i < 4; i++) {
+      const job = await generateMathRaceJob({
+        rootDir: tmpRoot,
+        autoRotateTemplates: true,
+      });
+      templates.push(job.template);
+      ids.push(job.matchupId);
+      recordPlannedJobInHistory(tmpRoot, job);
+    }
+
+    expect(templates).toEqual([
+      "math-race-3d",
+      "physics-pop",
+      "wrecking-reveal-3d",
+      "math-race-3d",
+    ]);
+    expect(new Set(ids).size).toBe(4);
   });
 });

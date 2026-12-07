@@ -8,8 +8,12 @@ on:
     - cron: "48 13 * * *"
   workflow_dispatch:
     inputs:
+      template:
+        description: "Optional template (math-race-3d, physics-pop, wrecking-reveal-3d; leave empty for auto rotation)"
+        required: false
+        default: ""
       matchup:
-        description: "Optional specific matchup ID (leave empty for auto next)"
+        description: "Optional specific scenario/matchup ID (leave empty for auto next)"
         required: false
         default: ""
       dry_run_publish:
@@ -68,6 +72,7 @@ jobs:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          INPUT_TEMPLATE: ${{ github.event.inputs.template }}
           INPUT_MATCHUP: ${{ github.event.inputs.matchup }}
           INPUT_DRY_RUN: ${{ github.event.inputs.dry_run_publish }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
