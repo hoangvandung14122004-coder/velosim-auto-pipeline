@@ -9,7 +9,10 @@ import {
   getMatchupSignature,
   type MatchupTemplate,
 } from "./mathMatchups.js";
-import { scanLocalOutputUsedIds } from "./historySync.js";
+import {
+  loadReservedGoldenQueueIds,
+  scanLocalOutputUsedIds,
+} from "./historySync.js";
 import {
   MathRaceJobSchema,
   type HistoryRecord,
@@ -218,7 +221,10 @@ export async function generateMathRaceJob(
   const rootDir = options.rootDir ?? process.cwd();
   const brand = loadBrandConfig(rootDir);
   const history = loadHistory(rootDir);
-  const extraUsedIds = scanLocalOutputUsedIds(rootDir);
+  const extraUsedIds = [
+    ...scanLocalOutputUsedIds(rootDir),
+    ...(options.matchupId ? [] : loadReservedGoldenQueueIds(rootDir)),
+  ];
   const forbidRepeat = options.allowRepeat ? false : (options.forbidRepeat ?? true);
   const { matchup, cycleIndex } = pickNextMatchup(history, options.matchupId, {
     forbidRepeat,

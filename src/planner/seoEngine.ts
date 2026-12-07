@@ -126,7 +126,7 @@ function buildYouTubeSeo(
     hashtags,
     tags,
     pinnedComment: `Be honest: which side did you pick before Level 5 — ${matchup.left.formulaText} or ${matchup.right.formulaText}? Subscribe & comment tomorrow's matchup!`,
-    recommendedPostUtc: "14:00 UTC",
+    recommendedPostUtc: "01:00 UTC (08:00 VN) & 14:00 UTC (21:00 VN)",
   };
 }
 
@@ -163,7 +163,7 @@ function buildTikTokSeo(
     description,
     hashtags,
     pinnedComment: `Team ${matchup.left.formulaText} or Team ${matchup.right.formulaText}? Full HD library & tomorrow's vote on YouTube (${handle}) — link in bio!`,
-    recommendedPostUtc: "15:00 UTC",
+    recommendedPostUtc: "01:00 UTC (08:00 VN) & 14:00 UTC (21:00 VN)",
   };
 }
 
@@ -204,7 +204,7 @@ function buildInstagramSeo(
     description,
     hashtags,
     pinnedComment: `Did you expect that ending? Comment your guess & watch the full HD archive on YouTube (${handle}) — link in bio!`,
-    recommendedPostUtc: "14:30 UTC",
+    recommendedPostUtc: "01:00 UTC (08:00 VN) & 14:00 UTC (21:00 VN)",
   };
 }
 
@@ -237,7 +237,7 @@ function buildFacebookSeo(
     description,
     hashtags,
     pinnedComment: `Which side are you on: ${matchup.left.label} or ${matchup.right.label}? Watch full HD on YouTube: ${youtubeUrl}`,
-    recommendedPostUtc: "14:00 UTC",
+    recommendedPostUtc: "01:00 UTC (08:00 VN) & 14:00 UTC (21:00 VN)",
   };
 }
 
@@ -275,7 +275,7 @@ function buildPinterestSeo(
     description,
     hashtags: [],
     altText,
-    recommendedPostUtc: "17:00 UTC",
+    recommendedPostUtc: "01:00 UTC (08:00 VN) & 14:00 UTC (21:00 VN)",
   };
 }
 

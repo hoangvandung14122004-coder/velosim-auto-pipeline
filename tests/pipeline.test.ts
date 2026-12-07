@@ -7,6 +7,11 @@ import {
   buildCloudTriggerPayload,
 } from "../src/cloud/cloudTrigger.js";
 import {
+  getNextGoldenSlotUtc,
+  popNextGoldenQueueItem,
+  saveGoldenQueue,
+} from "../src/cloud/goldenSchedule.js";
+import {
   generateMathRaceJob,
   loadHistory,
   pickNextMatchup,
@@ -239,5 +244,50 @@ describe("Cloud Dispatch & Local Render Guard", () => {
     expect(() =>
       buildCloudTriggerPayload(tmpRoot, { matchupId: MATH_MATCHUPS[0].id })
     ).toThrow(/already used/);
+  });
+
+  it("computes the next Golden Hour slot (08:00 & 21:00 VN) with 12-min pre-render lead", () => {
+    const slotMorning = getNextGoldenSlotUtc(new Date("2026-12-07T00:10:00.000Z"));
+    expect(slotMorning.publishAt.toISOString()).toBe("2026-12-07T01:00:00.000Z");
+
+    // 00:50 UTC is past the 00:48 pre-render cron, so it skips to 14:00 UTC (21:00 VN)
+    const slotNight = getNextGoldenSlotUtc(new Date("2026-12-07T00:50:00.000Z"));
+    expect(slotNight.publishAt.toISOString()).toBe("2026-12-07T14:00:00.000Z");
+
+    const slotNextMorning = getNextGoldenSlotUtc(new Date("2026-12-07T15:00:00.000Z"));
+    expect(slotNextMorning.publishAt.toISOString()).toBe("2026-12-08T01:00:00.000Z");
+  });
+
+  it("reserves queued Golden Hour matchups from immediate /v and pops FIFO", () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vnd-golden-"));
+    fs.mkdirSync(path.join(tmpRoot, "data"), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpRoot, "data", "history.json"),
+      JSON.stringify({
+        usedMatchupIds: [MATH_MATCHUPS[0].id],
+        jobs: [],
+      }),
+      "utf8"
+    );
+
+    saveGoldenQueue(tmpRoot, [
+      {
+        queueId: "golden-test-1",
+        matchupId: MATH_MATCHUPS[1].id,
+        dryRunPublish: false,
+        targetPublishUtc: "2026-12-07T14:00:00.000Z",
+        targetPublishVn: "2026-12-07 21:00 (Giờ VN)",
+        slotLabel: "21:00 VN",
+        queuedAt: new Date().toISOString(),
+      },
+    ]);
+
+    // Immediate /v should skip MATH_MATCHUPS[1] because it is reserved in golden_queue.json
+    const immediate = buildCloudTriggerPayload(tmpRoot);
+    expect(immediate.matchupId).toBe(MATH_MATCHUPS[2].id);
+
+    const popped = popNextGoldenQueueItem(tmpRoot);
+    expect(popped?.matchupId).toBe(MATH_MATCHUPS[1].id);
+    expect(popNextGoldenQueueItem(tmpRoot)).toBeNull();
   });
 });

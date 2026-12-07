@@ -6,9 +6,16 @@ import {
   assertCloudOrForceLocal,
   checkCloudRunStatus,
   dispatchCloudPipeline,
+  enqueueGoldenHourPipeline,
   type CloudPublishReport,
   type CloudTriggerPayload,
 } from "./cloud/cloudTrigger.js";
+import {
+  getNextGoldenSlotUtc,
+  loadGoldenHours,
+  loadGoldenQueue,
+  popNextGoldenQueueItem,
+} from "./cloud/goldenSchedule.js";
 import { syncRemoteHistory } from "./planner/historySync.js";
 import {
   generateMathRaceJob,
@@ -91,7 +98,8 @@ async function main() {
     console.log(
       [
         "Usage:",
-        "  tsx src/cli.ts v [--matchup <id>] [--dry-run-publish] [--allow-repeat]",
+        "  tsx src/cli.ts v [--matchup <id>] [--dry-run-publish] [--golden] [--allow-repeat]",
+        "  tsx src/cli.ts schedule-info",
         "  tsx src/cli.ts cloud-status [--request-id <id>]",
         "  tsx src/cli.ts cloud-worker [--matchup <id>] [--dry-run-publish] [--force-local]",
         "  tsx src/cli.ts plan [--matchup <id>] [--width <w>] [--height <h>] [--fps <fps>]",
@@ -130,6 +138,25 @@ async function main() {
     const matchupId = getFlag(args, "matchup");
     const dryRunPublish = hasFlag(args, "dry-run-publish") || hasFlag(args, "dry-run");
     const allowRepeat = hasFlag(args, "allow-repeat");
+    const isGolden = hasFlag(args, "golden") || hasFlag(args, "schedule");
+
+    if (isGolden) {
+      const queued = await enqueueGoldenHourPipeline(rootDir, {
+        matchupId,
+        dryRunPublish,
+        allowRepeat,
+      });
+
+      console.log("\n=== /v Golden Hour Queued (0% Local CPU/GPU) ===");
+      console.log(`  Queue ID:      ${queued.item.queueId}`);
+      console.log(`  Matchup:       ${queued.item.matchupId}`);
+      console.log(`  Golden Slot:   ${queued.item.slotLabel}`);
+      console.log(`  Target VN:     ${queued.item.targetPublishVn}`);
+      console.log(`  Target UTC:    ${queued.item.targetPublishUtc}`);
+      console.log(`  Queue Size:    ${queued.queueLength}`);
+      console.log("  Info:          GitHub Cloud will auto-render ~12 min before & publish right on schedule.");
+      return;
+    }
 
     const dispatched = await dispatchCloudPipeline(rootDir, {
       matchupId,
@@ -145,6 +172,34 @@ async function main() {
     );
     console.log(`  Actions URL:  ${dispatched.actionsUrl}`);
     console.log(`  Check status: npm run v:status -- --request-id ${dispatched.requestId}`);
+    return;
+  }
+
+  if (command === "schedule-info") {
+    const goldenHours = loadGoldenHours(rootDir);
+    const nextSlot = getNextGoldenSlotUtc(new Date(), goldenHours);
+    const queue = loadGoldenQueue(rootDir);
+    const diffMin = Math.max(
+      0,
+      Math.round((nextSlot.publishAt.getTime() - Date.now()) / 60000)
+    );
+
+    console.log("\n=== VeloSim Automated Golden Hour Schedule (Cloud) ===");
+    for (const slot of goldenHours) {
+      console.log(`  - ${slot.label} [cron: ${slot.cronUtc}]`);
+    }
+    console.log(`\n  Next Golden Hour: ${nextSlot.vnFormatted} (còn ~${diffMin} phút)`);
+    console.log(`  Slot Details:     ${nextSlot.slot.label}`);
+    if (queue.length === 0) {
+      console.log("  Golden Queue:     (Trống — Cloud sẽ tự chọn kèo toán mới tiếp theo)");
+    } else {
+      console.log(`  Golden Queue (${queue.length}):`);
+      for (const item of queue) {
+        console.log(
+          `    • ${item.targetPublishVn} | ${item.matchupId}${item.dryRunPublish ? " [dry-run]" : ""} (${item.queueId})`
+        );
+      }
+    }
     return;
   }
 
@@ -173,9 +228,19 @@ async function main() {
       dryRunPublish = process.env.INPUT_DRY_RUN === "true" || dryRunPublish;
       requestId = `manual-${runId}`;
     } else if (eventName === "schedule") {
-      matchupId = undefined;
-      dryRunPublish = false;
-      requestId = `cron-${runId}`;
+      const queued = popNextGoldenQueueItem(rootDir);
+      if (queued) {
+        matchupId = queued.matchupId;
+        dryRunPublish = queued.dryRunPublish;
+        requestId = queued.queueId;
+        console.log(
+          `[CloudWorker] Popped queued Golden Hour job ${queued.queueId} (${queued.matchupId})`
+        );
+      } else {
+        matchupId = undefined;
+        dryRunPublish = false;
+        requestId = `cron-${runId}`;
+      }
     } else {
       const triggerPath = path.join(rootDir, "data", "cloud_trigger.json");
       if (fs.existsSync(triggerPath)) {

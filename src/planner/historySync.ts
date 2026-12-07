@@ -28,6 +28,24 @@ export function scanLocalOutputUsedIds(rootDir: string): string[] {
   return Array.from(ids);
 }
 
+export function loadReservedGoldenQueueIds(rootDir: string): string[] {
+  const queuePath = path.join(rootDir, "data", "golden_queue.json");
+  if (!fs.existsSync(queuePath)) {
+    return [];
+  }
+  try {
+    const parsed = JSON.parse(fs.readFileSync(queuePath, "utf8")) as Array<{
+      matchupId?: string;
+    }>;
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item) => item.matchupId?.trim())
+      .filter((id): id is string => Boolean(id));
+  } catch {
+    return [];
+  }
+}
+
 export async function syncRemoteHistory(
   rootDir: string
 ): Promise<{ addedIds: string[]; totalUsed: number }> {

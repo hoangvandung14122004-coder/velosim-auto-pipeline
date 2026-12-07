@@ -3,6 +3,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { syncRemoteHistory } from "../planner/historySync.js";
 import { loadHistory, pickNextMatchup } from "../planner/ideaGenerator.js";
+import {
+  getNextGoldenSlotUtc,
+  loadGoldenHours,
+  loadGoldenQueue,
+  saveGoldenQueue,
+  type GoldenQueueItem,
+} from "./goldenSchedule.js";
 
 export interface CloudTriggerPayload {
   requestId: string;
@@ -52,8 +59,10 @@ export function buildCloudTriggerPayload(
   options: { matchupId?: string; dryRunPublish?: boolean; allowRepeat?: boolean } = {}
 ): CloudTriggerPayload {
   const history = loadHistory(rootDir);
+  const queue = loadGoldenQueue(rootDir);
   const { matchup } = pickNextMatchup(history, options.matchupId, {
     forbidRepeat: !options.allowRepeat,
+    extraUsedIds: queue.map((q) => q.matchupId),
   });
 
   const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
@@ -65,6 +74,79 @@ export function buildCloudTriggerPayload(
     dryRunPublish: Boolean(options.dryRunPublish),
     ...(options.allowRepeat ? { allowRepeat: true } : {}),
     requestedAt: new Date().toISOString(),
+  };
+}
+
+export async function enqueueGoldenHourPipeline(
+  rootDir: string,
+  options: { matchupId?: string; dryRunPublish?: boolean; allowRepeat?: boolean } = {}
+): Promise<{ item: GoldenQueueItem; queueLength: number }> {
+  try {
+    execFileSync("git", ["pull", "--rebase", "--autostash", "origin", "main"], {
+      cwd: rootDir,
+      stdio: "inherit",
+      timeout: 20000,
+    });
+  } catch (err) {
+    console.warn(
+      `[GoldenQueue] git pull warning: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+
+  await syncRemoteHistory(rootDir);
+  const history = loadHistory(rootDir);
+  const queue = loadGoldenQueue(rootDir);
+  const { matchup } = pickNextMatchup(history, options.matchupId, {
+    forbidRepeat: !options.allowRepeat,
+    extraUsedIds: queue.map((q) => q.matchupId),
+  });
+
+  const afterDate =
+    queue.length > 0
+      ? new Date(queue[queue.length - 1].targetPublishUtc)
+      : new Date();
+  const slots = loadGoldenHours(rootDir);
+  const nextSlot = getNextGoldenSlotUtc(afterDate, slots);
+
+  const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+  const item: GoldenQueueItem = {
+    queueId: `golden-${stamp}-${matchup.id}`,
+    matchupId: matchup.id,
+    dryRunPublish: Boolean(options.dryRunPublish),
+    targetPublishUtc: nextSlot.publishAt.toISOString(),
+    targetPublishVn: nextSlot.vnFormatted,
+    slotLabel: nextSlot.slot.label,
+    queuedAt: new Date().toISOString(),
+  };
+
+  queue.push(item);
+  saveGoldenQueue(rootDir, queue);
+
+  execFileSync("git", ["add", "data/golden_queue.json", "data/history.json"], {
+    cwd: rootDir,
+    stdio: "inherit",
+  });
+  execFileSync(
+    "git",
+    [
+      "commit",
+      "-m",
+      `chore(schedule): queue ${matchup.id} for golden hour ${nextSlot.vnFormatted}`,
+    ],
+    {
+      cwd: rootDir,
+      stdio: "inherit",
+    }
+  );
+  execFileSync("git", ["push", "origin", "main"], {
+    cwd: rootDir,
+    stdio: "inherit",
+    timeout: 20000,
+  });
+
+  return {
+    item,
+    queueLength: queue.length,
   };
 }
 

@@ -2,8 +2,10 @@ name: Daily VeloSim Video Pipeline
 
 on:
   schedule:
-    # Runs every day at 14:00 UTC (21:00 Vietnam time)
-    - cron: "0 14 * * *"
+    # Golden Hour 1: Starts 00:48 UTC (07:48 VN) -> Publishes LIVE ~01:00 UTC (08:00 Sáng VN / 20:00 EST US Prime)
+    - cron: "48 0 * * *"
+    # Golden Hour 2: Starts 13:48 UTC (20:48 VN) -> Publishes LIVE ~14:00 UTC (21:00 Tối VN / EU Afternoon & US Morning)
+    - cron: "48 13 * * *"
   workflow_dispatch:
     inputs:
       matchup:
@@ -136,6 +138,9 @@ jobs:
           git add data/history.json
           if [ -f data/last_publish_report.json ]; then
             git add data/last_publish_report.json
+          fi
+          if [ -f data/golden_queue.json ]; then
+            git add data/golden_queue.json
           fi
           if ! git diff --staged --quiet; then
             git commit -m "chore: record cloud video run #${{ github.run_number }}"

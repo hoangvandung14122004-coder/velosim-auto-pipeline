@@ -7,6 +7,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "v": "tsx src/cli.ts v",
+    "v:golden": "tsx src/cli.ts v --golden",
+    "v:schedule": "tsx src/cli.ts schedule-info",
     "v:status": "tsx src/cli.ts cloud-status",
     "cloud:worker": "tsx src/cli.ts cloud-worker",
     "plan": "tsx src/cli.ts plan",

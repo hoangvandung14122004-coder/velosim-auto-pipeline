@@ -12,5 +12,23 @@
     "topPx": 180,
     "bottomPx": 260,
     "sidePx": 64
-  }
+  },
+  "goldenHours": [
+    {
+      "id": "us-prime-vn-morning",
+      "label": "08:00 VN (01:00 UTC • 20:00 EST US Prime)",
+      "utcHour": 1,
+      "utcMinute": 0,
+      "vnTime": "08:00",
+      "cronUtc": "48 0 * * *"
+    },
+    {
+      "id": "global-peak-vn-night",
+      "label": "21:00 VN (14:00 UTC • EU Afternoon & US Morning)",
+      "utcHour": 14,
+      "utcMinute": 0,
+      "vnTime": "21:00",
+      "cronUtc": "48 13 * * *"
+    }
+  ]
 }
