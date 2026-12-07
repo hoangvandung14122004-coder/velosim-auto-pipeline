@@ -83,7 +83,13 @@ async function cmdRender(jobPath: string, rootDir: string) {
   const absJobPath = path.resolve(rootDir, jobPath);
   const job = JSON.parse(fs.readFileSync(absJobPath, "utf8")) as MathRaceJob;
 
-  console.log(`[Renderer] Rendering ${job.jobId} (${job.width}x${job.height} @ ${job.targetFps}fps)...`);
+  const outW = job.outputWidth ?? job.width;
+  const outH = job.outputHeight ?? job.height;
+  const resDesc =
+    outW !== job.width || outH !== job.height
+      ? `${job.width}x${job.height} -> ${outW}x${outH}`
+      : `${job.width}x${job.height}`;
+  console.log(`[Renderer] Rendering ${job.jobId} (${resDesc} @ ${job.targetFps}fps)...`);
   const renderRes = await renderMathRaceVideo(job, rootDir);
   console.log(
     `[Renderer] Silent video done in ${renderRes.totalFrames} frames (${renderRes.durationSec}s), winner=${renderRes.winner}`

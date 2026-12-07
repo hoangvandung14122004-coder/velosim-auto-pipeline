@@ -7,15 +7,18 @@ export class PhysicsPopSceneController {
   private canvas!: HTMLCanvasElement;
   private sim!: PhysicsPopSimulation;
   private job!: MathRaceJob;
+  private readonly dpr = 1.5;
 
   public init(job: MathRaceJob): void {
     this.job = job;
     this.sim = new PhysicsPopSimulation(job);
 
     this.canvas = document.getElementById("canvas-2d") as HTMLCanvasElement;
-    this.canvas.width = job.width;
-    this.canvas.height = job.height;
+    this.canvas.width = Math.round(job.width * this.dpr);
+    this.canvas.height = Math.round(job.height * this.dpr);
     this.ctx = this.canvas.getContext("2d")!;
+    this.ctx.imageSmoothingEnabled = true;
+    this.ctx.imageSmoothingQuality = "high";
 
     this.draw();
   }
@@ -43,6 +46,7 @@ export class PhysicsPopSceneController {
 
   private draw(): void {
     const ctx = this.ctx;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const w = this.job.width;
     const h = this.job.height;
     const cx = w * 0.5;
@@ -147,11 +151,19 @@ export class PhysicsPopSceneController {
       ctx.arc(bx, by, br, 0, Math.PI * 2);
       ctx.fillStyle = b.color;
       ctx.fill();
+      ctx.lineWidth = Math.max(0.8, br * 0.12);
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.28)";
+      ctx.stroke();
 
-      // Subtle glossy highlight
+      // Primary glossy specular highlight + soft secondary shine
       ctx.beginPath();
-      ctx.arc(bx - br * 0.28, by - br * 0.28, br * 0.28, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+      ctx.arc(bx - br * 0.28, by - br * 0.28, br * 0.3, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.58)";
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(bx + br * 0.22, by + br * 0.26, br * 0.14, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
       ctx.fill();
     }
 

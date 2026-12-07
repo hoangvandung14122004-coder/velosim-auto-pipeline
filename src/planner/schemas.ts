@@ -131,6 +131,21 @@ export const MathRaceJobSchema = z
     targetFps: z.number().int().min(24).max(60),
     width: z.number().int().min(360).max(2160),
     height: z.number().int().min(640).max(3840),
+    outputWidth: z.number().int().min(360).max(2160).optional(),
+    outputHeight: z.number().int().min(640).max(3840).optional(),
+    videoCrf: z.number().int().min(10).max(28).optional(),
+    videoPreset: z
+      .enum([
+        "ultrafast",
+        "superfast",
+        "veryfast",
+        "faster",
+        "fast",
+        "medium",
+        "slow",
+        "slower",
+      ])
+      .optional(),
     captions: z.object({
       youtube: PlatformCaptionSchema,
       tiktok: PlatformCaptionSchema,

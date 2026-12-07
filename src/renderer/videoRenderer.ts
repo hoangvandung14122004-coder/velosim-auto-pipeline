@@ -130,26 +130,48 @@ export async function renderMathRaceVideo(
       );
     });
 
+    const outWidth = job.outputWidth ?? job.width;
+    const outHeight = job.outputHeight ?? job.height;
+    const crf = String(job.videoCrf ?? 15);
+    const preset = job.videoPreset ?? "medium";
+    const needsUpscale = outWidth !== job.width || outHeight !== job.height;
+    const vf = needsUpscale
+      ? `scale=${outWidth}:${outHeight}:flags=lanczos+accurate_rnd+full_chroma_int,format=yuv420p`
+      : "format=yuv420p";
+    const h264Level = outWidth * outHeight > 1920 * 1080 ? "5.1" : "4.2";
+
     const ffmpegArgs = [
       "-y",
       "-f",
       "image2pipe",
       "-vcodec",
-      "mjpeg",
+      "png",
       "-framerate",
       String(job.targetFps),
       "-i",
       "pipe:0",
       "-vf",
-      "format=yuv420p",
+      vf,
       "-c:v",
       "libx264",
+      "-profile:v",
+      "high",
+      "-level:v",
+      h264Level,
       "-pix_fmt",
       "yuv420p",
       "-crf",
-      "18",
+      crf,
       "-preset",
-      "fast",
+      preset,
+      "-color_range",
+      "tv",
+      "-colorspace",
+      "bt709",
+      "-color_primaries",
+      "bt709",
+      "-color_trc",
+      "bt709",
       "-movflags",
       "+faststart",
       silentVideoPath,
@@ -180,16 +202,19 @@ export async function renderMathRaceVideo(
         collectedAudioEvents.push(...stepRes.audioEvents);
       }
 
-      const jpgBuf = await page.screenshot({
-        type: "jpeg",
-        quality: 92,
+      const pngBuf = await page.screenshot({
+        type: "png",
       });
 
       if (f === qa.peakActionFrame) {
-        fs.writeFileSync(thumbnailPath, jpgBuf);
+        const thumbBuf = await page.screenshot({
+          type: "jpeg",
+          quality: 96,
+        });
+        fs.writeFileSync(thumbnailPath, thumbBuf);
       }
 
-      const canContinue = ffmpeg.stdin.write(jpgBuf);
+      const canContinue = ffmpeg.stdin.write(pngBuf);
       if (!canContinue) {
         await new Promise<void>((resolve) => ffmpeg.stdin.once("drain", resolve));
       }
@@ -203,7 +228,7 @@ export async function renderMathRaceVideo(
     await ffmpegDone;
 
     if (!fs.existsSync(thumbnailPath)) {
-      const fallbackBuf = await page.screenshot({ type: "jpeg", quality: 92 });
+      const fallbackBuf = await page.screenshot({ type: "jpeg", quality: 96 });
       fs.writeFileSync(thumbnailPath, fallbackBuf);
     }
 

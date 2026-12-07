@@ -7,7 +7,11 @@
   "watermarkText": "YouTube: VeloSim • @velosim",
   "defaultWidth": 1080,
   "defaultHeight": 1920,
-  "defaultFps": 30,
+  "defaultFps": 60,
+  "outputWidth": 1440,
+  "outputHeight": 2560,
+  "videoCrf": 15,
+  "videoPreset": "medium",
   "safeZone": {
     "topPx": 180,
     "bottomPx": 260,

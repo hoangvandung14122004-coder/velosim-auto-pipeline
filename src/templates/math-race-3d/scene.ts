@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { MathRaceJob, MatchupSide } from "../../planner/schemas.js";
 import velosimLogoUrl from "./velosim-logo.png";
 import { PhysicsPopSceneController } from "../physics-pop/renderer2d.js";
@@ -88,10 +89,17 @@ class MathRaceSceneController implements SceneController {
     });
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(width, height, false);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.65;
+    pmrem.dispose();
     this.scene.background = new THREE.Color(job.palette.bgTop);
     this.scene.fog = new THREE.Fog(job.palette.bgBottom, 26, 60);
 
@@ -116,6 +124,16 @@ class MathRaceSceneController implements SceneController {
 
     const dirTop = new THREE.DirectionalLight("#ffffff", 1.9);
     dirTop.position.set(3, 14, 14);
+    dirTop.castShadow = true;
+    dirTop.shadow.mapSize.set(1024, 1024);
+    dirTop.shadow.camera.near = 1;
+    dirTop.shadow.camera.far = 45;
+    dirTop.shadow.camera.left = -6;
+    dirTop.shadow.camera.right = 6;
+    dirTop.shadow.camera.top = 12;
+    dirTop.shadow.camera.bottom = -22;
+    dirTop.shadow.bias = -0.0008;
+    dirTop.shadow.normalBias = 0.02;
     this.scene.add(dirTop);
 
     const leftLight = new THREE.PointLight(this.leftSide.glowHex, 3.5, 30);
@@ -142,6 +160,7 @@ class MathRaceSceneController implements SceneController {
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(0, FINISH_FLOOR_Y - 0.05, 0);
+    floor.receiveShadow = true;
     this.scene.add(floor);
 
     // Subtle glowing floor pads under each shaft
@@ -165,7 +184,7 @@ class MathRaceSceneController implements SceneController {
       this.scene.add(pad);
 
       // Build 4 sleek vertical corner rails per shaft
-      const railGeo = new THREE.CylinderGeometry(0.032, 0.032, shaftHeight, 8);
+      const railGeo = new THREE.CylinderGeometry(0.032, 0.032, shaftHeight, 14);
       const railMat = new THREE.MeshStandardMaterial({
         color: "#94a3b8",
         metalness: 0.85,
@@ -232,6 +251,8 @@ class MathRaceSceneController implements SceneController {
       });
       const leftMesh = new THREE.Mesh(plateGeo, leftMat);
       leftMesh.position.set(LEFT_SHAFT_X, y, 0);
+      leftMesh.castShadow = true;
+      leftMesh.receiveShadow = true;
       this.scene.add(leftMesh);
       this.leftPlateMeshes.push(leftMesh);
 
@@ -252,6 +273,8 @@ class MathRaceSceneController implements SceneController {
       });
       const rightMesh = new THREE.Mesh(plateGeo, rightMat);
       rightMesh.position.set(RIGHT_SHAFT_X, y, 0);
+      rightMesh.castShadow = true;
+      rightMesh.receiveShadow = true;
       this.scene.add(rightMesh);
       this.rightPlateMeshes.push(rightMesh);
 
@@ -263,7 +286,7 @@ class MathRaceSceneController implements SceneController {
     }
 
     // Instanced balls (left & right)
-    const sphereGeo = new THREE.SphereGeometry(1, 18, 14);
+    const sphereGeo = new THREE.SphereGeometry(1, 24, 18);
     const leftBallMat = new THREE.MeshStandardMaterial({
       color: this.leftSide.accentHex,
       emissive: this.leftSide.glowHex,
@@ -278,6 +301,7 @@ class MathRaceSceneController implements SceneController {
     );
     this.leftBallInstanced.count = 0;
     this.leftBallInstanced.frustumCulled = false;
+    this.leftBallInstanced.castShadow = true;
     this.scene.add(this.leftBallInstanced);
 
     const rightBallMat = new THREE.MeshStandardMaterial({
@@ -294,13 +318,14 @@ class MathRaceSceneController implements SceneController {
     );
     this.rightBallInstanced.count = 0;
     this.rightBallInstanced.frustumCulled = false;
+    this.rightBallInstanced.castShadow = true;
     this.scene.add(this.rightBallInstanced);
 
     // Orbital energy rings for single-ball Titan mode
     this.orbitalGroup = new THREE.Group();
     this.orbitalRings = [];
     for (let r = 0; r < 3; r++) {
-      const torusGeo = new THREE.TorusGeometry(0.36 + r * 0.13, 0.024, 10, 40);
+      const torusGeo = new THREE.TorusGeometry(0.36 + r * 0.13, 0.024, 14, 56);
       const torusMat = new THREE.MeshBasicMaterial({
         color: this.rightSide.accentHex,
         transparent: true,

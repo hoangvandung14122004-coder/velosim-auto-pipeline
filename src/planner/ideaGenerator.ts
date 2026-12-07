@@ -46,6 +46,18 @@ export interface BrandConfig {
   defaultWidth: number;
   defaultHeight: number;
   defaultFps: number;
+  outputWidth?: number;
+  outputHeight?: number;
+  videoCrf?: number;
+  videoPreset?:
+    | "ultrafast"
+    | "superfast"
+    | "veryfast"
+    | "faster"
+    | "fast"
+    | "medium"
+    | "slow"
+    | "slower";
 }
 
 export interface PlanOptions {
@@ -403,6 +415,23 @@ export async function generateMathRaceJob(
     "https://www.youtube.com/@velosim";
   const watermarkText =
     brand.watermarkText || `YouTube: ${brand.channelName} • ${brand.handle}`;
+  const renderWidth = options.width ?? brand.defaultWidth;
+  const renderHeight = options.height ?? brand.defaultHeight;
+  const outputWidth = options.width
+    ? renderWidth
+    : (brand.outputWidth ?? renderWidth);
+  const outputHeight = options.height
+    ? renderHeight
+    : (brand.outputHeight ?? renderHeight);
+  const sharedVideoFields = {
+    targetFps: options.fps ?? brand.defaultFps,
+    width: renderWidth,
+    height: renderHeight,
+    outputWidth,
+    outputHeight,
+    videoCrf: brand.videoCrf,
+    videoPreset: brand.videoPreset,
+  };
 
   let rawJob: MathRaceJob;
 
@@ -429,9 +458,7 @@ export async function generateMathRaceJob(
       physicsPopConfig: scenario.config,
       palette,
       musicalScale,
-      targetFps: options.fps ?? brand.defaultFps,
-      width: options.width ?? brand.defaultWidth,
-      height: options.height ?? brand.defaultHeight,
+      ...sharedVideoFields,
       captions: buildPhysicsPopSeoCaptions(scenario, brand.handle, {
         channelName: brand.channelName,
         youtubeUrl,
@@ -460,9 +487,7 @@ export async function generateMathRaceJob(
       wreckingRevealConfig: scenario.config,
       palette,
       musicalScale,
-      targetFps: options.fps ?? brand.defaultFps,
-      width: options.width ?? brand.defaultWidth,
-      height: options.height ?? brand.defaultHeight,
+      ...sharedVideoFields,
       captions: buildWreckingRevealSeoCaptions(scenario, brand.handle, {
         channelName: brand.channelName,
         youtubeUrl,
@@ -504,9 +529,7 @@ export async function generateMathRaceJob(
       plateHPs,
       palette,
       musicalScale,
-      targetFps: options.fps ?? brand.defaultFps,
-      width: options.width ?? brand.defaultWidth,
-      height: options.height ?? brand.defaultHeight,
+      ...sharedVideoFields,
       captions: buildPlatformSeoCaptions(matchup, brand.handle, {
         channelName: brand.channelName,
         youtubeUrl,

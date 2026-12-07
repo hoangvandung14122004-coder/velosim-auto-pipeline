@@ -387,4 +387,40 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
     ]);
     expect(new Set(ids).size).toBe(4);
   });
+
+  it("defaults to 60fps 2K output and passes 60fps dry-run QA across all 3 templates", async () => {
+    const defaultJob = await generateMathRaceJob({
+      rootDir: process.cwd(),
+      matchupId: "3n-vs-n-factorial",
+      allowRepeat: true,
+    });
+    expect(defaultJob.targetFps).toBe(60);
+    expect(defaultJob.width).toBe(1080);
+    expect(defaultJob.height).toBe(1920);
+    expect(defaultJob.outputWidth).toBe(1440);
+    expect(defaultJob.outputHeight).toBe(2560);
+    expect(defaultJob.videoCrf).toBe(15);
+    expect(defaultJob.videoPreset).toBe("medium");
+
+    const samples: Array<{
+      template: "math-race-3d" | "physics-pop" | "wrecking-reveal-3d";
+      matchupId: string;
+    }> = [
+      { template: "math-race-3d", matchupId: "3n-vs-n-factorial" },
+      { template: "physics-pop", matchupId: "pop-planetary-candy-crunch" },
+      { template: "wrecking-reveal-3d", matchupId: "reveal-lighthouse-coast" },
+    ];
+
+    for (const s of samples) {
+      const job = await generateMathRaceJob({
+        rootDir: process.cwd(),
+        template: s.template,
+        matchupId: s.matchupId,
+        fps: 60,
+        allowRepeat: true,
+      });
+      const qa = validateSimulationDryRun(job);
+      expect(qa.valid, `60fps QA failed for ${s.template}: ${qa.reason}`).toBe(true);
+    }
+  });
 });

@@ -546,7 +546,7 @@ export function formatSeoPackMarkdown(job: MathRaceJob): string {
     ``,
     `- **Subject:** ${subject}`,
     `- **Hook:** ${job.hook}`,
-    `- **Video File:** \`final.mp4\` (${job.width}x${job.height} @ ${job.targetFps}fps)`,
+    `- **Video File:** \`final.mp4\` (${job.outputWidth ?? job.width}x${job.outputHeight ?? job.height} @ ${job.targetFps}fps)`,
     `- **Thumbnail:** \`thumbnail.jpg\``,
     ``,
     `---`,

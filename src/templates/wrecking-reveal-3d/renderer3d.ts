@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { MathRaceJob } from "../../planner/schemas.js";
 import type { AudioEvent } from "../math-race-3d/simulation.js";
 import {
@@ -37,10 +38,17 @@ export class WreckingRevealSceneController {
     });
     this.renderer.setPixelRatio(1);
     this.renderer.setSize(job.width, job.height, false);
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.75;
+    pmrem.dispose();
     this.scene.background = new THREE.Color("#101114");
     this.scene.fog = new THREE.Fog("#101114", 24, 52);
 
@@ -60,6 +68,16 @@ export class WreckingRevealSceneController {
 
     const key = new THREE.DirectionalLight("#fff7ed", 2.1);
     key.position.set(6, 12, 12);
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.camera.near = 1;
+    key.shadow.camera.far = 35;
+    key.shadow.camera.left = -7;
+    key.shadow.camera.right = 7;
+    key.shadow.camera.top = 9;
+    key.shadow.camera.bottom = -7;
+    key.shadow.bias = -0.0008;
+    key.shadow.normalBias = 0.02;
     this.scene.add(key);
 
     const rim = new THREE.DirectionalLight("#93c5fd", 0.7);
@@ -80,6 +98,7 @@ export class WreckingRevealSceneController {
     const floor = new THREE.Mesh(floorGeo, floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(0, FLOOR_Y, 0);
+    floor.receiveShadow = true;
     this.scene.add(floor);
 
     // Back mosaic artwork tiles (slightly behind the brick wall)
@@ -96,6 +115,7 @@ export class WreckingRevealSceneController {
     });
     this.artworkInstanced = new THREE.InstancedMesh(tileGeo, tileMat, count);
     this.artworkInstanced.frustumCulled = false;
+    this.artworkInstanced.receiveShadow = true;
 
     const tileW = WALL_WIDTH / cfg.gridCols;
     const tileH = WALL_HEIGHT / cfg.gridRows;
@@ -137,6 +157,8 @@ export class WreckingRevealSceneController {
     });
     this.brickInstanced = new THREE.InstancedMesh(brickGeo, brickMat, count);
     this.brickInstanced.frustumCulled = false;
+    this.brickInstanced.castShadow = true;
+    this.brickInstanced.receiveShadow = true;
 
     const baseBrickColor = new THREE.Color(cfg.wallColorHex);
     for (let i = 0; i < this.sim.bricks.length; i++) {
@@ -150,13 +172,15 @@ export class WreckingRevealSceneController {
     this.scene.add(this.brickInstanced);
 
     // Glossy obsidian metallic wrecking ball
-    const ballGeo = new THREE.SphereGeometry(this.sim.ballRadius, 28, 22);
+    const ballGeo = new THREE.SphereGeometry(this.sim.ballRadius, 40, 32);
     const ballMat = new THREE.MeshStandardMaterial({
       color: cfg.ballColorHex,
       roughness: 0.14,
       metalness: 0.88,
     });
     this.ballMesh = new THREE.Mesh(ballGeo, ballMat);
+    this.ballMesh.castShadow = true;
+    this.ballMesh.receiveShadow = true;
     this.scene.add(this.ballMesh);
 
     // Steel pendulum cable

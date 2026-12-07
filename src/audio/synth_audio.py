@@ -447,7 +447,7 @@ def main() -> None:
         "-c:a",
         "aac",
         "-b:a",
-        "192k",
+        "256k",
         "-ar",
         str(SAMPLE_RATE),
         "-shortest",
