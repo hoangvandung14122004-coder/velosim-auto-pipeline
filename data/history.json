@@ -2,7 +2,8 @@
   "usedMatchupIds": [
     "3n-vs-n-factorial",
     "2n-vs-n3",
-    "4n-vs-n-factorial"
+    "4n-vs-n-factorial",
+    "2n-vs-n4"
   ],
   "jobs": [
     {
@@ -32,6 +33,18 @@
       "publishedPlatforms": [
         "youtube",
         "instagram"
+      ]
+    },
+    {
+      "jobId": "20261207-004-2n-vs-n4",
+      "matchupId": "2n-vs-n4",
+      "createdAt": "2026-12-07T02:01:56.003Z",
+      "winner": "right",
+      "durationSec": 22.767,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
       ]
     }
   ]
