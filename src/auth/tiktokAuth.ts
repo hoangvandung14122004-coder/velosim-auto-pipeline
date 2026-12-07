@@ -1,11 +1,10 @@
 import "dotenv/config";
 import crypto from "node:crypto";
 import fs from "node:fs";
-import http from "node:http";
 import path from "node:path";
+import readline from "node:readline/promises";
 
-const PORT = 3457;
-const REDIRECT_URI = `http://127.0.0.1:${PORT}/callback`;
+const REDIRECT_URI = "https://hoangvandung14122004-coder.github.io/velosim-site/";
 const SCOPES = "user.info.basic,video.publish,video.upload";
 
 function upsertEnvVar(envPath: string, key: string, value: string): void {
@@ -37,6 +36,19 @@ function upsertEnvVar(envPath: string, key: string, value: string): void {
   fs.writeFileSync(envPath, updated.join("\n").replace(/\n+$/, "\n"), "utf8");
 }
 
+function extractAuthCode(input: string): string {
+  const trimmed = input.trim();
+  if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+    const parsed = new URL(trimmed);
+    const code = parsed.searchParams.get("code");
+    if (!code) {
+      throw new Error("No ?code= parameter found in the pasted redirect URL.");
+    }
+    return code;
+  }
+  return decodeURIComponent(trimmed);
+}
+
 async function main(): Promise<void> {
   const clientKey = process.env.TIKTOK_CLIENT_KEY?.trim();
   const clientSecret = process.env.TIKTOK_CLIENT_SECRET?.trim();
@@ -46,56 +58,34 @@ async function main(): Promise<void> {
     return;
   }
 
-  const state = crypto.randomBytes(16).toString("hex");
-  const authUrl = new URL("https://www.tiktok.com/v2/auth/authorize/");
-  authUrl.searchParams.set("client_key", clientKey);
-  authUrl.searchParams.set("scope", SCOPES);
-  authUrl.searchParams.set("response_type", "code");
-  authUrl.searchParams.set("redirect_uri", REDIRECT_URI);
-  authUrl.searchParams.set("state", state);
+  const codeFlagIdx = process.argv.indexOf("--code");
+  let rawCodeOrUrl =
+    codeFlagIdx !== -1 && process.argv[codeFlagIdx + 1]
+      ? process.argv[codeFlagIdx + 1]
+      : "";
 
-  console.log("\n[VeloSim TikTok OAuth]");
-  console.log("1. Open this URL in your browser and authorize your VeloSim TikTok account:");
-  console.log(`\n${authUrl.toString()}\n`);
-  console.log(`2. Waiting for callback on ${REDIRECT_URI} ...`);
+  if (!rawCodeOrUrl) {
+    const state = crypto.randomBytes(16).toString("hex");
+    const authUrl = new URL("https://www.tiktok.com/v2/auth/authorize/");
+    authUrl.searchParams.set("client_key", clientKey);
+    authUrl.searchParams.set("scope", SCOPES);
+    authUrl.searchParams.set("response_type", "code");
+    authUrl.searchParams.set("redirect_uri", REDIRECT_URI);
+    authUrl.searchParams.set("state", state);
 
-  const code = await new Promise<string>((resolve, reject) => {
-    const server = http.createServer((req, res) => {
-      const reqUrl = new URL(req.url ?? "/", `http://127.0.0.1:${PORT}`);
-      if (reqUrl.pathname !== "/callback") {
-        res.writeHead(404);
-        res.end("Not found");
-        return;
-      }
-
-      const errParam = reqUrl.searchParams.get("error");
-      if (errParam) {
-        const desc = reqUrl.searchParams.get("error_description") || errParam;
-        res.writeHead(400, { "Content-Type": "text/html; charset=utf-8" });
-        res.end(`<h3>TikTok authorization failed: ${desc}</h3>`);
-        server.close();
-        reject(new Error(`TikTok OAuth error: ${desc}`));
-        return;
-      }
-
-      const authCode = reqUrl.searchParams.get("code");
-      if (!authCode) {
-        res.writeHead(400, { "Content-Type": "text/html; charset=utf-8" });
-        res.end("<h3>Missing authorization code.</h3>");
-        return;
-      }
-
-      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
-      res.end(
-        "<h2>VeloSim TikTok OAuth complete!</h2><p>You can close this tab and return to your terminal.</p>"
-      );
-      server.close();
-      resolve(authCode);
+    console.log("\n[VeloSim TikTok OAuth]");
+    console.log("1. Open this URL in your browser and authorize your VeloSim TikTok account:");
+    console.log(`\n${authUrl.toString()}\n`);
+    console.log("2. After approving, your browser redirects to velosim-site/?code=...");
+    const rl = readline.createInterface({
+      input: process.stdin,
+      output: process.stdout,
     });
+    rawCodeOrUrl = await rl.question("   Paste the full redirected URL (or code) here: ");
+    rl.close();
+  }
 
-    server.on("error", reject);
-    server.listen(PORT, "127.0.0.1");
-  });
+  const code = extractAuthCode(rawCodeOrUrl);
 
   const tokenRes = await fetch("https://open.tiktokapis.com/v2/oauth/token/", {
     method: "POST",
