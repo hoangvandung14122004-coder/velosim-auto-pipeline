@@ -5,7 +5,8 @@
     "4n-vs-n-factorial",
     "2n-vs-n4",
     "n3-vs-n-factorial",
-    "pop-planetary-candy-crunch"
+    "pop-planetary-candy-crunch",
+    "reveal-lighthouse-coast"
   ],
   "jobs": [
     {
@@ -77,6 +78,22 @@
         "facebook"
       ],
       "youtubeUrl": "https://youtube.com/shorts/GpIdFqanvrY"
+    },
+    {
+      "jobId": "20261207-007-reveal-lighthouse-coast",
+      "matchupId": "reveal-lighthouse-coast",
+      "template": "wrecking-reveal-3d",
+      "signature": "wrecking-reveal-3d:reveal-lighthouse-coast",
+      "createdAt": "2026-12-07T11:30:32.290Z",
+      "winner": "revealed",
+      "durationSec": 26.867,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/rUTttj9waiU"
     }
   ]
 }
