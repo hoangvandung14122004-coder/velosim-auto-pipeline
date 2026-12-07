@@ -118,8 +118,19 @@ export async function publishToFacebook(
     return {
       platform: "facebook",
       status: "failed",
-      reason: "Facebook Reels file_url upload requires Cloudflare R2 public URL",
+      reason: "Facebook Reels file_url upload requires a public video URL (GH_MEDIA_TOKEN or Cloudflare R2)",
     };
+  }
+
+  let pageToken = token;
+  const pageTokenRes = await fetch(
+    `${GRAPH_BASE}/${pageId}?fields=access_token&access_token=${encodeURIComponent(token)}`
+  );
+  if (pageTokenRes.ok) {
+    const pageTokenData = (await pageTokenRes.json()) as { access_token?: string };
+    if (pageTokenData.access_token) {
+      pageToken = pageTokenData.access_token;
+    }
   }
 
   const initRes = await fetch(`${GRAPH_BASE}/${pageId}/video_reels`, {
@@ -127,7 +138,7 @@ export async function publishToFacebook(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       upload_phase: "start",
-      access_token: token,
+      access_token: pageToken,
     }),
   });
 
@@ -143,7 +154,7 @@ export async function publishToFacebook(
   const uploadRes = await fetch(upload_url, {
     method: "POST",
     headers: {
-      Authorization: `OAuth ${token}`,
+      Authorization: `OAuth ${pageToken}`,
       file_url: publicVideoUrl,
     },
   });
@@ -160,7 +171,7 @@ export async function publishToFacebook(
       video_id,
       video_state: "PUBLISHED",
       description: job.captions.facebook.description,
-      access_token: token,
+      access_token: pageToken,
     }),
   });
 
