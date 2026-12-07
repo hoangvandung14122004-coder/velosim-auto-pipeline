@@ -1,0 +1,51 @@
+{
+  "requestId": "20261207111317-pop-planetary-candy-crunch",
+  "status": "completed",
+  "completedAt": "2026-12-07T11:17:32.359Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/47807906135",
+  "jobId": "20261207-006-pop-planetary-candy-crunch",
+  "template": "physics-pop",
+  "matchupId": "pop-planetary-candy-crunch",
+  "title": "Planetary Gear Overload",
+  "formulaVs": "[physics-pop] Planetary Gear Overload",
+  "winner": "shatter",
+  "durationSec": 26.9,
+  "dryRun": false,
+  "youtubeFunnelUrl": "https://youtube.com/shorts/GpIdFqanvrY",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261207-006-pop-planetary-candy-crunch-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261207-006-pop-planetary-candy-crunch-thumbnail.jpg",
+  "results": [
+    {
+      "platform": "youtube",
+      "status": "published",
+      "id": "GpIdFqanvrY",
+      "url": "https://youtube.com/shorts/GpIdFqanvrY"
+    },
+    {
+      "platform": "instagram",
+      "status": "published",
+      "id": "18587585551075276"
+    },
+    {
+      "platform": "facebook",
+      "status": "published",
+      "id": "1464588029180541"
+    },
+    {
+      "platform": "tiktok",
+      "status": "failed",
+      "reason": "TikTok init failed (403): {\"error\":{\"code\":\"unaudited_client_can_only_post_to_private_accounts\",\"message\":\"Please review our integration guidelines at https://developers.tiktok.com/doc/content-sharing-guidelines/\",\"log_id\":\"202612071917322698BD21385C5530ADEB\"}}"
+    },
+    {
+      "platform": "pinterest",
+      "status": "skipped",
+      "reason": "Missing PINTEREST_ACCESS_TOKEN or PINTEREST_BOARD_ID"
+    }
+  ],
+  "pinnedComments": {
+    "youtube": "At what ball count did you think it would shatter? Subscribe & comment your next physics experiment idea!",
+    "tiktok": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!",
+    "instagram": "At what % pressure did you know it was over? Full HD archive on YouTube (@velosim) — link in bio!",
+    "facebook": "How many balls did it take before breaking? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+  }
+}
