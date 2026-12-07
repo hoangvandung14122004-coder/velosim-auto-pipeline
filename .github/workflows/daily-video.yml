@@ -15,9 +15,18 @@ on:
         type: boolean
         required: false
         default: false
+  push:
+    branches:
+      - main
+    paths:
+      - "data/cloud_trigger.json"
 
 permissions:
   contents: write
+
+concurrency:
+  group: velosim-cloud-pipeline
+  cancel-in-progress: false
 
 jobs:
   generate-and-publish:
@@ -51,8 +60,14 @@ jobs:
       - name: Run unit tests
         run: npm test
 
-      - name: Generate, render, and auto-publish video
+      - name: Generate, render, and auto-publish video on Cloud
+        id: worker
         env:
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          INPUT_MATCHUP: ${{ github.event.inputs.matchup }}
+          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run_publish }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GH_MEDIA_TOKEN: ${{ secrets.GH_MEDIA_TOKEN }}
           GH_MEDIA_REPO: hoangvandung14122004-coder/velosim-site
@@ -74,19 +89,10 @@ jobs:
           TIKTOK_PRIVACY_LEVEL: ${{ secrets.TIKTOK_PRIVACY_LEVEL }}
           PINTEREST_ACCESS_TOKEN: ${{ secrets.PINTEREST_ACCESS_TOKEN }}
           PINTEREST_BOARD_ID: ${{ secrets.PINTEREST_BOARD_ID }}
-        run: |
-          ARGS=""
-          if [ -n "${{ github.event.inputs.matchup }}" ]; then
-            ARGS="$ARGS --matchup ${{ github.event.inputs.matchup }}"
-          fi
-          if [ "${{ github.event.inputs.dry_run_publish }}" = "true" ]; then
-            ARGS="$ARGS --dry-run-publish"
-          else
-            ARGS="$ARGS --publish"
-          fi
-          npm run pipeline:one -- $ARGS
+        run: npm run cloud:worker
 
       - name: Upload video & metadata artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: velosim-video-${{ github.run_number }}
@@ -98,12 +104,41 @@ jobs:
             output/*/publish_report.json
           retention-days: 14
 
-      - name: Commit updated history.json
+      - name: Record & push cloud run report and history
+        if: always()
+        env:
+          WORKER_OUTCOME: ${{ steps.worker.outcome }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
+          if [ "$WORKER_OUTCOME" != "success" ]; then
+            node -e '
+              const fs = require("node:fs");
+              let requestId = "run-" + process.env.GITHUB_RUN_ID;
+              if (fs.existsSync("data/cloud_trigger.json")) {
+                try {
+                  const t = JSON.parse(fs.readFileSync("data/cloud_trigger.json", "utf8"));
+                  if (t.requestId) requestId = t.requestId;
+                } catch {}
+              }
+              const report = {
+                requestId,
+                status: "failed",
+                completedAt: new Date().toISOString(),
+                runUrl: "https://github.com/" + process.env.GITHUB_REPOSITORY + "/actions/runs/" + process.env.GITHUB_RUN_ID,
+                reason: "Cloud worker step failed — inspect GitHub Actions run logs."
+              };
+              fs.writeFileSync("data/last_publish_report.json", JSON.stringify(report, null, 2) + "\n");
+            '
+          fi
           git config user.name "velosim-bot"
           git config user.email "actions@users.noreply.github.com"
           git add data/history.json
+          if [ -f data/last_publish_report.json ]; then
+            git add data/last_publish_report.json
+          fi
           if ! git diff --staged --quiet; then
-            git commit -m "chore: record published video #${{ github.run_number }}"
-            git push
+            git commit -m "chore: record cloud video run #${{ github.run_number }}"
+            git pull --rebase origin main
+            git push origin main
           fi

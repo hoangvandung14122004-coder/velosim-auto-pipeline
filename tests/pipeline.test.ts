@@ -3,6 +3,10 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  assertCloudOrForceLocal,
+  buildCloudTriggerPayload,
+} from "../src/cloud/cloudTrigger.js";
+import {
   generateMathRaceJob,
   loadHistory,
   pickNextMatchup,
@@ -197,5 +201,43 @@ describe("Platform SEO Engine", () => {
     expect(md).toContain("## 4. Facebook Reels");
     expect(md).toContain("## 5. Pinterest Video Pin");
     expect(md).toContain("Level 7");
+  });
+});
+
+describe("Cloud Dispatch & Local Render Guard", () => {
+  it("blocks local rendering unless GITHUB_ACTIONS=true or --force-local", () => {
+    const prevEnv = process.env.GITHUB_ACTIONS;
+    delete process.env.GITHUB_ACTIONS;
+    try {
+      expect(() => assertCloudOrForceLocal([], "render")).toThrow(/LocalRenderGuard/);
+      expect(() => assertCloudOrForceLocal(["--force-local"], "render")).not.toThrow();
+      process.env.GITHUB_ACTIONS = "true";
+      expect(() => assertCloudOrForceLocal([], "cloud-worker")).not.toThrow();
+    } finally {
+      if (prevEnv === undefined) delete process.env.GITHUB_ACTIONS;
+      else process.env.GITHUB_ACTIONS = prevEnv;
+    }
+  });
+
+  it("builds non-repeating cloud trigger payloads and rejects used matchups", () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vnd-cloud-"));
+    fs.mkdirSync(path.join(tmpRoot, "data"), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpRoot, "data", "history.json"),
+      JSON.stringify({
+        usedMatchupIds: [MATH_MATCHUPS[0].id],
+        jobs: [],
+      }),
+      "utf8"
+    );
+
+    const payload = buildCloudTriggerPayload(tmpRoot, { dryRunPublish: true });
+    expect(payload.matchupId).toBe(MATH_MATCHUPS[1].id);
+    expect(payload.dryRunPublish).toBe(true);
+    expect(payload.requestId).toContain(MATH_MATCHUPS[1].id);
+
+    expect(() =>
+      buildCloudTriggerPayload(tmpRoot, { matchupId: MATH_MATCHUPS[0].id })
+    ).toThrow(/already used/);
   });
 });

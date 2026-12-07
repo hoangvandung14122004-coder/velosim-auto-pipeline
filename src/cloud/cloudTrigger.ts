@@ -1,0 +1,165 @@
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { syncRemoteHistory } from "../planner/historySync.js";
+import { loadHistory, pickNextMatchup } from "../planner/ideaGenerator.js";
+
+export interface CloudTriggerPayload {
+  requestId: string;
+  matchupId: string;
+  dryRunPublish: boolean;
+  allowRepeat?: boolean;
+  requestedAt: string;
+}
+
+export interface CloudPublishReport {
+  requestId: string;
+  status: "completed" | "failed";
+  completedAt: string;
+  runUrl?: string;
+  reason?: string;
+  jobId?: string;
+  matchupId?: string;
+  title?: string;
+  formulaVs?: string;
+  winner?: "left" | "right";
+  durationSec?: number;
+  dryRun?: boolean;
+  youtubeFunnelUrl?: string;
+  publicVideoUrl?: string | null;
+  publicThumbUrl?: string | null;
+  results?: Array<{
+    platform: string;
+    status: string;
+    id?: string;
+    url?: string;
+    reason?: string;
+  }>;
+  pinnedComments?: Record<string, string | undefined>;
+}
+
+export function assertCloudOrForceLocal(args: string[], actionName: string): void {
+  if (process.env.GITHUB_ACTIONS === "true" || args.includes("--force-local")) {
+    return;
+  }
+  throw new Error(
+    `[LocalRenderGuard] Blocked "${actionName}" on local machine to protect your CPU/GPU. Use "npm run v" (or /v) to render & publish 100% on GitHub Cloud.`
+  );
+}
+
+export function buildCloudTriggerPayload(
+  rootDir: string,
+  options: { matchupId?: string; dryRunPublish?: boolean; allowRepeat?: boolean } = {}
+): CloudTriggerPayload {
+  const history = loadHistory(rootDir);
+  const { matchup } = pickNextMatchup(history, options.matchupId, {
+    forbidRepeat: !options.allowRepeat,
+  });
+
+  const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+  const requestId = `${stamp}-${matchup.id}`;
+
+  return {
+    requestId,
+    matchupId: matchup.id,
+    dryRunPublish: Boolean(options.dryRunPublish),
+    ...(options.allowRepeat ? { allowRepeat: true } : {}),
+    requestedAt: new Date().toISOString(),
+  };
+}
+
+export async function dispatchCloudPipeline(
+  rootDir: string,
+  options: { matchupId?: string; dryRunPublish?: boolean; allowRepeat?: boolean } = {}
+): Promise<CloudTriggerPayload & { actionsUrl: string }> {
+  try {
+    execFileSync("git", ["pull", "--rebase", "--autostash", "origin", "main"], {
+      cwd: rootDir,
+      stdio: "inherit",
+      timeout: 20000,
+    });
+  } catch (err) {
+    console.warn(
+      `[CloudDispatch] git pull warning: ${err instanceof Error ? err.message : String(err)}`
+    );
+  }
+
+  await syncRemoteHistory(rootDir);
+  const payload = buildCloudTriggerPayload(rootDir, options);
+
+  const triggerPath = path.join(rootDir, "data", "cloud_trigger.json");
+  fs.mkdirSync(path.dirname(triggerPath), { recursive: true });
+  fs.writeFileSync(triggerPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
+
+  execFileSync("git", ["add", "data/cloud_trigger.json", "data/history.json"], {
+    cwd: rootDir,
+    stdio: "inherit",
+  });
+  execFileSync(
+    "git",
+    ["commit", "-m", `chore(cloud): trigger /v ${payload.matchupId} [${payload.requestId}]`],
+    {
+      cwd: rootDir,
+      stdio: "inherit",
+    }
+  );
+  execFileSync("git", ["push", "origin", "main"], {
+    cwd: rootDir,
+    stdio: "inherit",
+    timeout: 20000,
+  });
+
+  return {
+    ...payload,
+    actionsUrl: "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions",
+  };
+}
+
+export function checkCloudRunStatus(
+  rootDir: string,
+  requestId?: string
+): { state: "pending" | "completed" | "failed"; report?: CloudPublishReport } {
+  execFileSync("git", ["fetch", "origin", "main", "--quiet"], {
+    cwd: rootDir,
+    timeout: 15000,
+    stdio: "ignore",
+  });
+
+  let raw: string;
+  try {
+    raw = execFileSync("git", ["show", "origin/main:data/last_publish_report.json"], {
+      cwd: rootDir,
+      encoding: "utf8",
+      timeout: 5000,
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+  } catch {
+    return { state: "pending" };
+  }
+
+  let report: CloudPublishReport;
+  try {
+    report = JSON.parse(raw) as CloudPublishReport;
+  } catch {
+    return { state: "pending" };
+  }
+
+  if (requestId && report.requestId !== requestId) {
+    return { state: "pending" };
+  }
+
+  try {
+    execFileSync("git", ["pull", "--rebase", "--autostash", "origin", "main"], {
+      cwd: rootDir,
+      stdio: "ignore",
+      timeout: 15000,
+    });
+  } catch {
+    // Non-fatal if local working tree cannot rebase right now
+  }
+
+  return {
+    state: report.status,
+    report,
+  };
+}

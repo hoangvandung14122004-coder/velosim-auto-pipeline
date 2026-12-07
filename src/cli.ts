@@ -2,6 +2,13 @@ import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
 import { synthesizeAndMuxAudio } from "./audio/muxAudio.js";
+import {
+  assertCloudOrForceLocal,
+  checkCloudRunStatus,
+  dispatchCloudPipeline,
+  type CloudPublishReport,
+  type CloudTriggerPayload,
+} from "./cloud/cloudTrigger.js";
 import { syncRemoteHistory } from "./planner/historySync.js";
 import {
   generateMathRaceJob,
@@ -9,7 +16,7 @@ import {
 } from "./planner/ideaGenerator.js";
 import type { MathRaceJob } from "./planner/schemas.js";
 import { formatSeoPackMarkdown } from "./planner/seoEngine.js";
-import { publishJobOutputs, type PublishReport } from "./publisher/index.js";
+import { publishJobOutputs } from "./publisher/index.js";
 import { renderMathRaceVideo } from "./renderer/videoRenderer.js";
 
 function getFlag(args: string[], name: string): string | undefined {
@@ -84,11 +91,13 @@ async function main() {
     console.log(
       [
         "Usage:",
-        "  tsx src/cli.ts v [--matchup <id>] [--width <w>] [--height <h>] [--fps <fps>] [--dry-run-publish] [--no-publish] [--no-sync]",
+        "  tsx src/cli.ts v [--matchup <id>] [--dry-run-publish] [--allow-repeat]",
+        "  tsx src/cli.ts cloud-status [--request-id <id>]",
+        "  tsx src/cli.ts cloud-worker [--matchup <id>] [--dry-run-publish] [--force-local]",
         "  tsx src/cli.ts plan [--matchup <id>] [--width <w>] [--height <h>] [--fps <fps>]",
-        "  tsx src/cli.ts render <path/to/job.json>",
+        "  tsx src/cli.ts render <path/to/job.json> [--force-local]",
         "  tsx src/cli.ts publish <path/to/jobDir> [--dry-run]",
-        "  tsx src/cli.ts run-one [--matchup <id>] [--width <w>] [--height <h>] [--fps <fps>] [--publish] [--dry-run-publish]",
+        "  tsx src/cli.ts run-one [--matchup <id>] [--width <w>] [--height <h>] [--fps <fps>] [--publish] [--dry-run-publish] [--force-local]",
       ].join("\n")
     );
     return;
@@ -101,8 +110,9 @@ async function main() {
   }
 
   if (command === "render") {
+    assertCloudOrForceLocal(args, "render");
     const target = args[0];
-    if (!target) throw new Error("Missing path to job.json");
+    if (!target || target.startsWith("--")) throw new Error("Missing path to job.json");
     await cmdRender(target, rootDir);
     return;
   }
@@ -117,57 +127,138 @@ async function main() {
   }
 
   if (command === "v") {
-    if (!hasFlag(args, "no-sync")) {
-      const syncInfo = await syncRemoteHistory(rootDir);
+    const matchupId = getFlag(args, "matchup");
+    const dryRunPublish = hasFlag(args, "dry-run-publish") || hasFlag(args, "dry-run");
+    const allowRepeat = hasFlag(args, "allow-repeat");
+
+    const dispatched = await dispatchCloudPipeline(rootDir, {
+      matchupId,
+      dryRunPublish,
+      allowRepeat,
+    });
+
+    console.log("\n=== /v Cloud Dispatch Complete (0% Local CPU/GPU) ===");
+    console.log(`  Request ID:   ${dispatched.requestId}`);
+    console.log(`  Matchup:      ${dispatched.matchupId}`);
+    console.log(
+      `  Mode:         ${dispatched.dryRunPublish ? "Cloud Dry-Run (No Social Post)" : "Cloud Render & Publish (0% local CPU/GPU)"}`
+    );
+    console.log(`  Actions URL:  ${dispatched.actionsUrl}`);
+    console.log(`  Check status: npm run v:status -- --request-id ${dispatched.requestId}`);
+    return;
+  }
+
+  if (command === "cloud-status") {
+    const reqId = getFlag(args, "request-id");
+    const status = checkCloudRunStatus(rootDir, reqId);
+    console.log(JSON.stringify(status, null, 2));
+    return;
+  }
+
+  if (command === "cloud-worker") {
+    assertCloudOrForceLocal(args, "cloud-worker");
+
+    const eventName = process.env.GITHUB_EVENT_NAME?.trim();
+    const runId = process.env.GITHUB_RUN_ID?.trim() || String(Date.now());
+    const repo = process.env.GITHUB_REPOSITORY?.trim();
+    const runUrl = repo ? `https://github.com/${repo}/actions/runs/${runId}` : undefined;
+
+    let requestId = `worker-${runId}`;
+    let matchupId = getFlag(args, "matchup");
+    let dryRunPublish = hasFlag(args, "dry-run-publish") || hasFlag(args, "dry-run");
+    let allowRepeat = hasFlag(args, "allow-repeat");
+
+    if (eventName === "workflow_dispatch") {
+      matchupId = process.env.INPUT_MATCHUP?.trim() || matchupId;
+      dryRunPublish = process.env.INPUT_DRY_RUN === "true" || dryRunPublish;
+      requestId = `manual-${runId}`;
+    } else if (eventName === "schedule") {
+      matchupId = undefined;
+      dryRunPublish = false;
+      requestId = `cron-${runId}`;
+    } else {
+      const triggerPath = path.join(rootDir, "data", "cloud_trigger.json");
+      if (fs.existsSync(triggerPath)) {
+        const trigger = JSON.parse(fs.readFileSync(triggerPath, "utf8")) as CloudTriggerPayload;
+        requestId = trigger.requestId || requestId;
+        matchupId = matchupId || trigger.matchupId;
+        dryRunPublish = dryRunPublish || Boolean(trigger.dryRunPublish);
+        allowRepeat = allowRepeat || Boolean(trigger.allowRepeat);
+      }
+    }
+
+    const syncInfo = await syncRemoteHistory(rootDir);
+    console.log(
+      `[HistorySync] Verified ${syncInfo.totalUsed} previously used matchups (newly synced: ${syncInfo.addedIds.length}).`
+    );
+
+    const job = await generateMathRaceJob({
+      rootDir,
+      matchupId,
+      forbidRepeat: !allowRepeat,
+    });
+
+    const jobDir = path.join(rootDir, "output", job.jobId);
+    fs.mkdirSync(jobDir, { recursive: true });
+    const jobPath = path.join(jobDir, "job.json");
+    const seoPackPath = path.join(jobDir, "seo_pack.md");
+    fs.writeFileSync(jobPath, JSON.stringify(job, null, 2) + "\n", "utf8");
+    fs.writeFileSync(seoPackPath, formatSeoPackMarkdown(job), "utf8");
+
+    console.log(`[CloudWorker] Planned ${job.jobId}: ${job.left.formulaText} vs ${job.right.formulaText}`);
+    const { renderRes } = await cmdRender(jobPath, rootDir);
+    const report = await publishJobOutputs(renderRes.jobDir, dryRunPublish);
+
+    console.log("[Publisher] Results:");
+    for (const r of report.results) {
       console.log(
-        `[HistorySync] Verified ${syncInfo.totalUsed} previously used matchups (newly synced: ${syncInfo.addedIds.length}).`
+        `  - ${r.platform}: ${r.status}${r.url ? ` (${r.url})` : ""}${r.reason ? ` — ${r.reason}` : ""}`
       );
     }
 
-    const job = await cmdPlan(args, rootDir);
-    const jobDir = path.join(rootDir, "output", job.jobId);
-    const jobPath = path.join(jobDir, "job.json");
-    const { renderRes, finalVideoPath } = await cmdRender(jobPath, rootDir);
-
-    let publishedPlatforms: string[] = [];
-    let report: PublishReport | null = null;
-    const skipPublish = hasFlag(args, "no-publish");
-    const dryRunPublish = hasFlag(args, "dry-run-publish") || hasFlag(args, "dry-run");
-
-    if (!skipPublish) {
-      report = await publishJobOutputs(renderRes.jobDir, dryRunPublish);
-      console.log("[Publisher] Results:");
-      for (const r of report.results) {
-        console.log(
-          `  - ${r.platform}: ${r.status}${r.url ? ` (${r.url})` : ""}${r.reason ? ` — ${r.reason}` : ""}`
-        );
-      }
-      publishedPlatforms = report.results
-        .filter((r) => r.status === "published")
-        .map((r) => r.platform);
-    }
+    const publishedPlatforms = report.results
+      .filter((r) => r.status === "published")
+      .map((r) => r.platform);
 
     recordPlannedJobInHistory(rootDir, job, {
       winner: renderRes.winner,
       durationSec: renderRes.durationSec,
       publishedPlatforms,
-      youtubeUrl: report?.youtubeFunnelUrl,
+      youtubeUrl: report.youtubeFunnelUrl,
     });
 
-    console.log("\n=== /v Pipeline Complete ===");
-    console.log(`  Job ID:       ${job.jobId}`);
-    console.log(`  Matchup:      ${job.left.formulaText} vs ${job.right.formulaText} (${job.title})`);
-    console.log(`  Video:        ${finalVideoPath}`);
-    console.log(`  Thumbnail:    ${renderRes.thumbnailPath}`);
-    console.log(`  SEO Pack:     ${path.join(jobDir, "seo_pack.md")}`);
-    if (report) {
-      console.log(`  Publish JSON: ${path.join(jobDir, "publish_report.json")}`);
-      console.log(`  YouTube URL:  ${report.youtubeFunnelUrl}`);
-    }
+    const cloudReport: CloudPublishReport = {
+      requestId,
+      status: "completed",
+      completedAt: new Date().toISOString(),
+      ...(runUrl ? { runUrl } : {}),
+      jobId: job.jobId,
+      matchupId: job.matchupId,
+      title: job.title,
+      formulaVs: `${job.left.formulaText} vs ${job.right.formulaText}`,
+      winner: renderRes.winner,
+      durationSec: renderRes.durationSec,
+      dryRun: dryRunPublish,
+      youtubeFunnelUrl: report.youtubeFunnelUrl,
+      publicVideoUrl: report.publicVideoUrl,
+      publicThumbUrl: report.publicThumbUrl,
+      results: report.results,
+      pinnedComments: {
+        youtube: job.captions.youtube.pinnedComment,
+        tiktok: job.captions.tiktok.pinnedComment,
+        instagram: job.captions.instagram.pinnedComment,
+        facebook: job.captions.facebook.pinnedComment,
+      },
+    };
+
+    const lastReportPath = path.join(rootDir, "data", "last_publish_report.json");
+    fs.writeFileSync(lastReportPath, JSON.stringify(cloudReport, null, 2) + "\n", "utf8");
+    console.log(`[CloudWorker] Saved report to ${lastReportPath}`);
     return;
   }
 
   if (command === "run-one") {
+    assertCloudOrForceLocal(args, "run-one");
     const job = await cmdPlan(args, rootDir);
     const jobPath = path.join(rootDir, "output", job.jobId, "job.json");
     const { renderRes } = await cmdRender(jobPath, rootDir);

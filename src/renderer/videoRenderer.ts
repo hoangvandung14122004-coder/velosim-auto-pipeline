@@ -24,6 +24,9 @@ function getMimeType(filePath: string): string {
   if (ext === ".js" || ext === ".mjs") return "application/javascript; charset=utf-8";
   if (ext === ".css") return "text/css; charset=utf-8";
   if (ext === ".json") return "application/json; charset=utf-8";
+  if (ext === ".png") return "image/png";
+  if (ext === ".jpg" || ext === ".jpeg") return "image/jpeg";
+  if (ext === ".webp") return "image/webp";
   if (ext === ".svg") return "image/svg+xml";
   return "application/octet-stream";
 }
@@ -117,6 +120,15 @@ export async function renderMathRaceVideo(
     await page.goto(server.url, { waitUntil: "domcontentloaded" });
     await page.waitForFunction(() => typeof window.__initScene === "function");
     await page.evaluate((jobArg) => window.__initScene(jobArg), job);
+    await page.evaluate(async () => {
+      await Promise.all(
+        Array.from(document.images).map((img) =>
+          img.complete
+            ? Promise.resolve()
+            : img.decode().catch(() => undefined)
+        )
+      );
+    });
 
     const ffmpegArgs = [
       "-y",
