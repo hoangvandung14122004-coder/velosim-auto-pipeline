@@ -70,8 +70,11 @@ export const MathRaceJobSchema = z.object({
   createdAt: z.string().min(1),
   template: z.literal("math-race-3d"),
   matchupId: z.string().min(1),
+  channelName: z.string().min(1).optional(),
   seriesTag: z.string().min(1),
   handle: z.string().min(1),
+  youtubeUrl: z.string().url().optional(),
+  watermarkText: z.string().min(1).optional(),
   title: z.string().min(1),
   hook: z.string().min(1),
   left: MatchupSideSchema,
@@ -98,9 +101,11 @@ export interface HistoryRecord {
   jobs: Array<{
     jobId: string;
     matchupId: string;
+    signature?: string;
     createdAt: string;
     winner?: "left" | "right";
     durationSec?: number;
     publishedPlatforms?: string[];
+    youtubeUrl?: string;
   }>;
 }

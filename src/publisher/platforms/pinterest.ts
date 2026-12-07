@@ -10,7 +10,8 @@ export async function publishToPinterest(
   job: MathRaceJob,
   videoPath: string,
   coverImageUrl: string | null,
-  dryRun: boolean
+  dryRun: boolean,
+  destinationUrl?: string
 ): Promise<PlatformPublishResult> {
   const token = process.env.PINTEREST_ACCESS_TOKEN?.trim();
   const boardId = process.env.PINTEREST_BOARD_ID?.trim();
@@ -84,6 +85,7 @@ export async function publishToPinterest(
     board_id: boardId,
     title: job.captions.pinterest.title.slice(0, 100),
     description: job.captions.pinterest.description.slice(0, 500),
+    ...(destinationUrl ? { link: destinationUrl } : {}),
     ...(job.captions.pinterest.altText
       ? { alt_text: job.captions.pinterest.altText.slice(0, 500) }
       : {}),

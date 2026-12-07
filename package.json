@@ -6,6 +6,7 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "v": "tsx src/cli.ts v",
     "plan": "tsx src/cli.ts plan",
     "render": "tsx src/cli.ts render",
     "publish": "tsx src/cli.ts publish",

@@ -3,6 +3,8 @@
   "handle": "@velosim",
   "seriesTag": "VELOSIM | FUNCTION RACE",
   "language": "en",
+  "youtubeUrl": "https://www.youtube.com/@velosim",
+  "watermarkText": "YouTube: VeloSim • @velosim",
   "defaultWidth": 1080,
   "defaultHeight": 1920,
   "defaultFps": 30,

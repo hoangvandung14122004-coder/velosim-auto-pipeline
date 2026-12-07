@@ -67,7 +67,35 @@
         color: #93c5fd;
         font-weight: 700;
         opacity: 0.92;
+      }
+
+      .brand-header-row {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(6px, 1vw, 12px);
         margin-bottom: 0.45em;
+        flex-wrap: wrap;
+      }
+
+      .brand-header-logo {
+        width: clamp(22px, 3.2vw, 38px);
+        height: clamp(22px, 3.2vw, 38px);
+        object-fit: contain;
+        filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+      }
+
+      .yt-cta-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: rgba(239, 68, 68, 0.16);
+        border: 1px solid rgba(248, 113, 113, 0.45);
+        color: #fecaca;
+        font-size: clamp(9px, 1.35vw, 15px);
+        font-weight: 700;
+        letter-spacing: 0.04em;
       }
 
       .main-title {
@@ -164,9 +192,79 @@
         opacity: 0.9;
       }
 
+      #antitheft-pattern-layer {
+        position: absolute;
+        inset: 22% -10% 10% -10%;
+        z-index: 11;
+        pointer-events: none;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(5, 1fr);
+        align-items: center;
+        justify-items: center;
+        transform: rotate(-24deg);
+        opacity: 0.048;
+      }
+
+      .antitheft-micro-tag {
+        font-size: clamp(10px, 1.6vw, 18px);
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        color: #e2e8f0;
+        white-space: nowrap;
+        text-transform: uppercase;
+      }
+
+      #antitheft-floating-watermark {
+        position: absolute;
+        left: 50%;
+        top: 56%;
+        transform: translate(-50%, -50%);
+        z-index: 12;
+        pointer-events: none;
+        display: inline-flex;
+        align-items: center;
+        gap: clamp(8px, 1.1vw, 14px);
+        padding: clamp(5px, 0.7vw, 10px) clamp(10px, 1.4vw, 18px);
+        border-radius: 999px;
+        background: rgba(8, 16, 28, 0.34);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        opacity: 0.26;
+        filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.55));
+        white-space: nowrap;
+      }
+
+      #wm-floating-logo {
+        width: clamp(26px, 3.8vw, 44px);
+        height: clamp(26px, 3.8vw, 44px);
+        object-fit: contain;
+      }
+
+      .wm-floating-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        line-height: 1.08;
+      }
+
+      .wm-floating-brand {
+        font-size: clamp(11px, 1.7vw, 20px);
+        font-weight: 900;
+        letter-spacing: 0.12em;
+        color: #f8fafc;
+      }
+
+      .wm-floating-sub {
+        font-size: clamp(9px, 1.3vw, 15px);
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #bae6fd;
+      }
+
       #plate-labels-layer {
         position: absolute;
         inset: 0;
+        z-index: 16;
         pointer-events: none;
       }
 
@@ -188,6 +286,7 @@
       #finish-overlay {
         position: absolute;
         transform: translate(-50%, -50%);
+        z-index: 18;
         text-align: center;
         pointer-events: none;
       }
@@ -201,15 +300,26 @@
       }
 
       .watermark-text {
-        font-size: clamp(12px, 2.1vw, 24px);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: clamp(12px, 2.0vw, 22px);
         font-weight: 700;
-        color: rgba(203, 213, 225, 0.72);
-        margin-top: 2px;
+        color: rgba(226, 232, 240, 0.85);
+        margin-top: 3px;
+      }
+
+      .finish-mini-logo {
+        width: clamp(16px, 2.4vw, 28px);
+        height: clamp(16px, 2.4vw, 28px);
+        object-fit: contain;
       }
 
       #winner-badge {
         position: absolute;
         transform: translate(-50%, -50%) scale(0.7);
+        z-index: 25;
         opacity: 0;
         background: linear-gradient(135deg, #fffbeb 0%, #fde68a 100%);
         color: #0f172a;
@@ -228,15 +338,30 @@
   <body>
     <div id="app">
       <canvas id="webgl-canvas"></canvas>
+      <div id="antitheft-pattern-layer"></div>
+      <div id="antitheft-floating-watermark">
+        <img id="wm-floating-logo" alt="" />
+        <div class="wm-floating-meta">
+          <span class="wm-floating-brand" id="wm-floating-brand">VELOSIM</span>
+          <span class="wm-floating-sub" id="wm-floating-sub">YouTube @velosim</span>
+        </div>
+      </div>
       <div id="plate-labels-layer"></div>
       <div id="finish-overlay">
         <div class="finish-text">FINISH</div>
-        <div class="watermark-text" id="hud-handle">@velosim</div>
+        <div class="watermark-text">
+          <img id="finish-brand-logo" class="finish-mini-logo" alt="" />
+          <span id="hud-handle">@velosim • Full HD on YouTube</span>
+        </div>
       </div>
       <div id="winner-badge">WINNER</div>
       <div id="hud">
         <div class="top-header">
-          <div class="series-tag" id="hud-series">VELOSIM | FUNCTION RACE</div>
+          <div class="brand-header-row">
+            <img id="hud-brand-logo" class="brand-header-logo" alt="VeloSim" />
+            <div class="series-tag" id="hud-series">VELOSIM | FUNCTION RACE</div>
+            <span class="yt-cta-pill" id="hud-yt-pill">▶ YouTube @velosim</span>
+          </div>
           <div class="main-title" id="hud-title">Quantity vs Power</div>
 
           <div class="matchup-grid">

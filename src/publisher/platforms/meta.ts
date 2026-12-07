@@ -93,7 +93,8 @@ export async function publishToInstagram(
 export async function publishToFacebook(
   job: MathRaceJob,
   publicVideoUrl: string | null,
-  dryRun: boolean
+  dryRun: boolean,
+  youtubeFunnelUrl?: string
 ): Promise<PlatformPublishResult> {
   const token = process.env.META_ACCESS_TOKEN?.trim();
   const pageId = process.env.FB_PAGE_ID?.trim();
@@ -177,6 +178,26 @@ export async function publishToFacebook(
 
   if (!finishRes.ok) {
     throw new Error(`FB Reels finish failed (${finishRes.status}): ${await finishRes.text()}`);
+  }
+
+  // Best-effort funnel comment directing viewers to the live YouTube Short / Channel
+  const funnelUrl =
+    youtubeFunnelUrl || job.youtubeUrl || "https://www.youtube.com/@velosim";
+  const commentText =
+    job.captions.facebook.pinnedComment ||
+    `Which side are you on: ${job.left.label} or ${job.right.label}? ▶ Watch full HD & subscribe on YouTube: ${funnelUrl}`;
+  try {
+    await fetch(`${GRAPH_BASE}/${video_id}/comments`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: commentText,
+        access_token: pageToken,
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch {
+    // Non-fatal if Page comment permission is not granted
   }
 
   return {

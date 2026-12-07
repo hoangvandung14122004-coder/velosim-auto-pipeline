@@ -77,15 +77,43 @@ describe("Planner & History Deduplication", () => {
       MATH_MATCHUPS[1].id,
     ]);
 
-    const cycleWrap = pickNextMatchup({
-      usedMatchupIds: MATH_MATCHUPS.map((m) => m.id),
+    const allUsedIds = MATH_MATCHUPS.map((m) => m.id);
+    const proceduralPick = pickNextMatchup({
+      usedMatchupIds: allUsedIds,
       jobs: Array.from({ length: MATH_MATCHUPS.length }, (_, i) => ({
         jobId: `job-${i}`,
         matchupId: MATH_MATCHUPS[i].id,
         createdAt: new Date().toISOString(),
       })),
     });
-    expect(cycleWrap.matchup.id).toBe(MATH_MATCHUPS[0].id);
+    expect(allUsedIds).not.toContain(proceduralPick.matchup.id);
+    expect(proceduralPick.matchup.id).toMatch(/^proc-/);
+
+    expect(() =>
+      pickNextMatchup(
+        {
+          usedMatchupIds: [MATH_MATCHUPS[0].id],
+          jobs: [],
+        },
+        MATH_MATCHUPS[0].id,
+        { forbidRepeat: true }
+      )
+    ).toThrow(/already used/);
+
+    // Verify recordPlannedJobInHistory never resets usedMatchupIds
+    const fullHistoryDir = fs.mkdtempSync(path.join(os.tmpdir(), "vnd-full-"));
+    fs.mkdirSync(path.join(fullHistoryDir, "data"), { recursive: true });
+    fs.writeFileSync(
+      path.join(fullHistoryDir, "data", "history.json"),
+      JSON.stringify({ usedMatchupIds: allUsedIds, jobs: [] }),
+      "utf8"
+    );
+    const procJob = await generateMathRaceJob({ rootDir: tmpRoot, matchupId: MATH_MATCHUPS[2].id });
+    procJob.matchupId = proceduralPick.matchup.id;
+    recordPlannedJobInHistory(fullHistoryDir, procJob);
+    const updatedFull = loadHistory(fullHistoryDir);
+    expect(updatedFull.usedMatchupIds.length).toBe(allUsedIds.length + 1);
+    expect(updatedFull.usedMatchupIds).toContain(proceduralPick.matchup.id);
   });
 });
 
@@ -97,6 +125,7 @@ describe("Deterministic Simulation Dry-Run QA", () => {
       width: 720,
       height: 1280,
       fps: 30,
+      allowRepeat: true,
     });
     const qa = validateSimulationDryRun(job);
     expect(qa.valid).toBe(true);
@@ -114,6 +143,7 @@ describe("Deterministic Simulation Dry-Run QA", () => {
         width: 720,
         height: 1280,
         fps: 30,
+        allowRepeat: true,
       });
       const qa = validateSimulationDryRun(job);
       expect(qa.valid, `Matchup ${m.id} failed QA: ${qa.reason}`).toBe(true);
@@ -127,6 +157,7 @@ describe("Platform SEO Engine", () => {
       const job = await generateMathRaceJob({
         rootDir: process.cwd(),
         matchupId: m.id,
+        allowRepeat: true,
       });
       const { youtube, tiktok, instagram, facebook, pinterest } = job.captions;
 
@@ -136,13 +167,19 @@ describe("Platform SEO Engine", () => {
 
       expect(tiktok.title.length).toBeLessThanOrEqual(100);
       expect(tiktok.hashtags.length).toBeLessThanOrEqual(6);
+      expect(tiktok.description).toContain("YouTube");
 
       expect(instagram.hashtags.length).toBeLessThanOrEqual(8);
+      expect(instagram.description).toContain("YouTube");
+
       expect(facebook.hashtags.length).toBeLessThanOrEqual(5);
+      expect(facebook.description).toContain("YouTube");
+      expect(facebook.description).toContain("https://www.youtube.com/@velosim");
 
       expect(pinterest.title.length).toBeLessThanOrEqual(95);
       expect(pinterest.hashtags).toHaveLength(0);
       expect(pinterest.description).not.toContain("#");
+      expect(pinterest.description).toContain("YouTube");
       expect((pinterest.altText ?? "").length).toBeGreaterThanOrEqual(40);
     }
   });
@@ -151,6 +188,7 @@ describe("Platform SEO Engine", () => {
     const job = await generateMathRaceJob({
       rootDir: process.cwd(),
       matchupId: "3n-vs-n-factorial",
+      allowRepeat: true,
     });
     const md = formatSeoPackMarkdown(job);
     expect(md).toContain("## 1. YouTube Shorts");

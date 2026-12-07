@@ -627,3 +627,162 @@ export const MATH_MATCHUPS: MatchupTemplate[] = [
     },
   },
 ];
+
+export function getMatchupSignature(
+  m: Pick<MatchupTemplate, "left" | "right">
+): string {
+  return `${m.left.ballsExpr}:${m.left.powerExpr}|${m.right.ballsExpr}:${m.right.powerExpr}`;
+}
+
+interface ExprCatalogEntry {
+  expr: ExprType;
+  slug: string;
+  formulaHtml: string;
+  formulaText: string;
+  shortLabel: string;
+}
+
+const EXPR_CATALOG: ExprCatalogEntry[] = [
+  { expr: "linear_n", slug: "n", formulaHtml: "n", formulaText: "n", shortLabel: "n" },
+  { expr: "triangular_n", slug: "tn", formulaHtml: "T<sub>n</sub>", formulaText: "n(n+1)/2", shortLabel: "T(n)" },
+  { expr: "n_log2_n", slug: "nlogn", formulaHtml: "n&middot;log<sub>2</sub>n", formulaText: "n*log2(n+1)", shortLabel: "n log n" },
+  { expr: "square_n", slug: "n2", formulaHtml: "n<sup>2</sup>", formulaText: "n^2", shortLabel: "n²" },
+  { expr: "cube_n", slug: "n3", formulaHtml: "n<sup>3</sup>", formulaText: "n^3", shortLabel: "n³" },
+  { expr: "fourth_n", slug: "n4", formulaHtml: "n<sup>4</sup>", formulaText: "n^4", shortLabel: "n⁴" },
+  { expr: "fibonacci_n", slug: "fib", formulaHtml: "F<sub>n</sub>", formulaText: "Fib(n)", shortLabel: "F(n)" },
+  { expr: "double_factorial_n", slug: "dfact", formulaHtml: "n!!", formulaText: "n!!", shortLabel: "n!!" },
+  { expr: "pow_1_5_n", slug: "1_5n", formulaHtml: "1.5<sup>n</sup>", formulaText: "1.5^n", shortLabel: "1.5ⁿ" },
+  { expr: "pow_1_8_n", slug: "1_8n", formulaHtml: "1.8<sup>n</sup>", formulaText: "1.8^n", shortLabel: "1.8ⁿ" },
+  { expr: "pow_2_n", slug: "2n", formulaHtml: "2<sup>n</sup>", formulaText: "2^n", shortLabel: "2ⁿ" },
+  { expr: "pow_3_n", slug: "3n", formulaHtml: "3<sup>n</sup>", formulaText: "3^n", shortLabel: "3ⁿ" },
+  { expr: "pow_4_n", slug: "4n", formulaHtml: "4<sup>n</sup>", formulaText: "4^n", shortLabel: "4ⁿ" },
+  { expr: "pow_5_n", slug: "5n", formulaHtml: "5<sup>n</sup>", formulaText: "5^n", shortLabel: "5ⁿ" },
+  { expr: "factorial_n", slug: "nfact", formulaHtml: "n!", formulaText: "n!", shortLabel: "n!" },
+];
+
+function isCompetitiveAtLevel9(candidate: MatchupTemplate): boolean {
+  const left9 =
+    evaluateExpr(candidate.left.ballsExpr, 9) *
+    evaluateExpr(candidate.left.powerExpr, 9);
+  const right9 =
+    evaluateExpr(candidate.right.ballsExpr, 9) *
+    evaluateExpr(candidate.right.powerExpr, 9);
+  const min9 = Math.max(1, Math.min(left9, right9));
+  const max9 = Math.max(left9, right9);
+  return max9 / min9 <= 80;
+}
+
+export function generateProceduralMatchup(
+  usedIds: Set<string>,
+  usedSignatures: Set<string>
+): MatchupTemplate {
+  const tryCandidate = (candidate: MatchupTemplate): MatchupTemplate | null => {
+    if (usedIds.has(candidate.id)) return null;
+    const sig = getMatchupSignature(candidate);
+    if (usedSignatures.has(sig)) return null;
+    if (!isCompetitiveAtLevel9(candidate)) return null;
+    return {
+      ...candidate,
+      customPlateHPs: calibratePlateHPs(candidate),
+    };
+  };
+
+  // 1. Swarm (balls = A, power = 1) vs Titan (balls = 1, power = B)
+  for (const a of EXPR_CATALOG) {
+    for (const b of EXPR_CATALOG) {
+      if (a.expr === b.expr) continue;
+      const candidate: MatchupTemplate = {
+        id: `proc-${a.slug}-balls-vs-${b.slug}-power`,
+        title: `${a.shortLabel} Swarm vs ${b.shortLabel} Power`,
+        hook: `${a.shortLabel} Balls vs ${b.shortLabel} Power — Who breaks Level 9 first?`,
+        themeTag: "PROCEDURAL MATH BATTLE",
+        left: {
+          label: `${a.shortLabel} Balls`,
+          subtitle: "More Balls (Power = 1)",
+          formulaHtml: a.formulaHtml,
+          formulaText: a.formulaText,
+          ballsExpr: a.expr,
+          powerExpr: "const_1",
+        },
+        right: {
+          label: `${b.shortLabel} Power`,
+          subtitle: "1 Ball (More Power)",
+          formulaHtml: b.formulaHtml,
+          formulaText: b.formulaText,
+          ballsExpr: "const_1",
+          powerExpr: b.expr,
+        },
+      };
+      const valid = tryCandidate(candidate);
+      if (valid) return valid;
+    }
+  }
+
+  // 2. Hybrid (balls = A, power = B) vs Titan (balls = 1, power = C)
+  for (const a of EXPR_CATALOG) {
+    for (const b of EXPR_CATALOG) {
+      for (const c of EXPR_CATALOG) {
+        if (a.expr === c.expr || b.expr === c.expr) continue;
+        const candidate: MatchupTemplate = {
+          id: `proc-${a.slug}-${b.slug}-vs-${c.slug}-power`,
+          title: `${a.shortLabel}·${b.shortLabel} vs ${c.shortLabel}`,
+          hook: `(${a.shortLabel} Balls × ${b.shortLabel} Power) vs ${c.shortLabel} Power — Who dominates?`,
+          themeTag: "HYBRID MATH RACE",
+          left: {
+            label: `${a.shortLabel} × ${b.shortLabel}`,
+            subtitle: `${a.shortLabel} Balls × ${b.shortLabel} Power`,
+            formulaHtml: `${a.formulaHtml}&middot;${b.formulaHtml}`,
+            formulaText: `${a.formulaText}*${b.formulaText}`,
+            ballsExpr: a.expr,
+            powerExpr: b.expr,
+          },
+          right: {
+            label: `${c.shortLabel} Power`,
+            subtitle: "1 Ball (More Power)",
+            formulaHtml: c.formulaHtml,
+            formulaText: c.formulaText,
+            ballsExpr: "const_1",
+            powerExpr: c.expr,
+          },
+        };
+        const valid = tryCandidate(candidate);
+        if (valid) return valid;
+      }
+    }
+  }
+
+  // 3. Swarm (balls = C, power = 1) vs Hybrid (balls = A, power = B)
+  for (const c of EXPR_CATALOG) {
+    for (const a of EXPR_CATALOG) {
+      for (const b of EXPR_CATALOG) {
+        if (c.expr === a.expr || c.expr === b.expr) continue;
+        const candidate: MatchupTemplate = {
+          id: `proc-${c.slug}-balls-vs-${a.slug}-${b.slug}`,
+          title: `${c.shortLabel} vs ${a.shortLabel}·${b.shortLabel}`,
+          hook: `${c.shortLabel} Balls vs (${a.shortLabel} Balls × ${b.shortLabel} Power) — Can quantity survive?`,
+          themeTag: "SWARM VS HYBRID",
+          left: {
+            label: `${c.shortLabel} Balls`,
+            subtitle: "More Balls (Power = 1)",
+            formulaHtml: c.formulaHtml,
+            formulaText: c.formulaText,
+            ballsExpr: c.expr,
+            powerExpr: "const_1",
+          },
+          right: {
+            label: `${a.shortLabel} × ${b.shortLabel}`,
+            subtitle: `${a.shortLabel} Balls × ${b.shortLabel} Power`,
+            formulaHtml: `${a.formulaHtml}&middot;${b.formulaHtml}`,
+            formulaText: `${a.formulaText}*${b.formulaText}`,
+            ballsExpr: a.expr,
+            powerExpr: b.expr,
+          },
+        };
+        const valid = tryCandidate(candidate);
+        if (valid) return valid;
+      }
+    }
+  }
+
+  throw new Error("Exhausted all procedural matchup combinations without finding an unused candidate.");
+}

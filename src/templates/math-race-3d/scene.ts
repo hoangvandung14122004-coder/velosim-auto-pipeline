@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import type { MathRaceJob } from "../../planner/schemas.js";
+import velosimLogoUrl from "./velosim-logo.png";
 import {
   FINISH_FLOOR_Y,
   LEFT_SHAFT_X,
@@ -336,12 +337,40 @@ class MathRaceSceneController implements SceneController {
   }
 
   private setupHudStatic(job: MathRaceJob): void {
+    const channelName = job.channelName ?? "VeloSim";
+    const hudBrandLogo = document.getElementById("hud-brand-logo") as HTMLImageElement | null;
+    const wmFloatingLogo = document.getElementById("wm-floating-logo") as HTMLImageElement | null;
+    const finishBrandLogo = document.getElementById("finish-brand-logo") as HTMLImageElement | null;
+    if (hudBrandLogo) hudBrandLogo.src = velosimLogoUrl;
+    if (wmFloatingLogo) wmFloatingLogo.src = velosimLogoUrl;
+    if (finishBrandLogo) finishBrandLogo.src = velosimLogoUrl;
+
     (document.getElementById("hud-series") as HTMLElement).textContent =
       job.seriesTag;
     (document.getElementById("hud-title") as HTMLElement).textContent =
       job.title;
     (document.getElementById("hud-handle") as HTMLElement).textContent =
-      job.handle;
+      `${job.handle} • Full HD on YouTube`;
+
+    const ytPill = document.getElementById("hud-yt-pill");
+    if (ytPill) ytPill.textContent = `▶ YouTube ${job.handle}`;
+
+    const wmBrand = document.getElementById("wm-floating-brand");
+    if (wmBrand) wmBrand.textContent = channelName.toUpperCase();
+
+    const wmSub = document.getElementById("wm-floating-sub");
+    if (wmSub) wmSub.textContent = `YouTube ${job.handle}`;
+
+    const patternLayer = document.getElementById("antitheft-pattern-layer");
+    if (patternLayer) {
+      patternLayer.innerHTML = "";
+      for (let i = 0; i < 20; i++) {
+        const tag = document.createElement("span");
+        tag.className = "antitheft-micro-tag";
+        tag.textContent = `${channelName} • ${job.handle}`;
+        patternLayer.appendChild(tag);
+      }
+    }
 
     (document.getElementById("hud-left-sub") as HTMLElement).textContent =
       job.left.subtitle;
@@ -530,6 +559,15 @@ class MathRaceSceneController implements SceneController {
     const finishEl = document.getElementById("finish-overlay") as HTMLDivElement;
     finishEl.style.left = `${finishPos.x.toFixed(1)}px`;
     finishEl.style.top = `${finishPos.y.toFixed(1)}px`;
+
+    // Deterministic moving anti-theft watermark across the center arena
+    const wmEl = document.getElementById("antitheft-floating-watermark") as HTMLDivElement | null;
+    if (wmEl) {
+      const normX = 0.5 + 0.14 * Math.sin(time * 0.55);
+      const normY = 0.56 + 0.14 * Math.cos(time * 0.37);
+      wmEl.style.left = `${(normX * this.job.width).toFixed(1)}px`;
+      wmEl.style.top = `${(normY * this.job.height).toFixed(1)}px`;
+    }
 
     // Winner badge
     const winnerBadge = document.getElementById("winner-badge") as HTMLDivElement;

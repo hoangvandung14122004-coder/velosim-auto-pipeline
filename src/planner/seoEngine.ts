@@ -1,6 +1,11 @@
 import { evaluateExpr, type MatchupTemplate } from "./mathMatchups.js";
 import type { MathRaceJob, PlatformCaption } from "./schemas.js";
 
+export interface BrandSeoOptions {
+  channelName?: string;
+  youtubeUrl?: string;
+}
+
 export interface MatchupInsight {
   crossoverLevel: number | null;
   earlyLeader: "left" | "right" | "tie";
@@ -65,7 +70,9 @@ function formatHumanNumber(n: number): string {
 function buildYouTubeSeo(
   matchup: MatchupTemplate,
   handle: string,
-  insight: MatchupInsight
+  insight: MatchupInsight,
+  channelName: string,
+  youtubeUrl: string
 ): PlatformCaption {
   const rawFormulaVs = `${matchup.left.formulaText} vs ${matchup.right.formulaText}`;
   const fullTitle = `${rawFormulaVs} — Who Wins? (${matchup.title}) #shorts #math`;
@@ -90,12 +97,13 @@ function buildYouTubeSeo(
     "",
     `Which side did you pick BEFORE Level 5? Comment "${matchup.left.formulaText}" or "${matchup.right.formulaText}" below!`,
     "",
-    `Subscribe to ${handle} for daily 3D math & ASMR physics simulations.`,
+    `▶ Subscribe to ${channelName} (${handle}) on YouTube for daily 3D math & ASMR physics battles: ${youtubeUrl}`,
     "",
     hashtags.join(" "),
   ].join("\n");
 
   const tags = [
+    "velosim",
     "math simulation",
     "3d math race",
     "function race",
@@ -109,6 +117,7 @@ function buildYouTubeSeo(
     "satisfying physics",
     "stem shorts",
     "youtube shorts math",
+    "3d physics battle",
   ];
 
   return {
@@ -116,7 +125,7 @@ function buildYouTubeSeo(
     description,
     hashtags,
     tags,
-    pinnedComment: `Be honest: which side did you pick before Level 5 — ${matchup.left.formulaText} or ${matchup.right.formulaText}?`,
+    pinnedComment: `Be honest: which side did you pick before Level 5 — ${matchup.left.formulaText} or ${matchup.right.formulaText}? Subscribe & comment tomorrow's matchup!`,
     recommendedPostUtc: "14:00 UTC",
   };
 }
@@ -124,7 +133,8 @@ function buildYouTubeSeo(
 function buildTikTokSeo(
   matchup: MatchupTemplate,
   handle: string,
-  insight: MatchupInsight
+  insight: MatchupInsight,
+  channelName: string
 ): PlatformCaption {
   const rawFormulaVs = `${matchup.left.formulaText} vs ${matchup.right.formulaText}`;
   const title = clampText(`${rawFormulaVs} Math Simulation — Who wins?`, 100);
@@ -134,6 +144,7 @@ function buildTikTokSeo(
     "#oddlysatisfying",
     "#physics",
     "#mathquiz",
+    "#velosim",
   ];
 
   const turnHint = insight.crossoverLevel
@@ -143,7 +154,7 @@ function buildTikTokSeo(
   const description = [
     `${rawFormulaVs} 3D Math Race (${matchup.title}).`,
     `${turnHint} Who did you bet on before Level 5?`,
-    `Follow ${handle} for daily simulations.`,
+    `▶ Watch full HD series & request tomorrow's battle on YouTube: search "${channelName}" (${handle}) — link in bio!`,
     hashtags.join(" "),
   ].join(" ");
 
@@ -151,7 +162,7 @@ function buildTikTokSeo(
     title,
     description,
     hashtags,
-    pinnedComment: `Team ${matchup.left.formulaText} or Team ${matchup.right.formulaText}? Drop your guess before watching Level 7!`,
+    pinnedComment: `Team ${matchup.left.formulaText} or Team ${matchup.right.formulaText}? Full HD library & tomorrow's vote on YouTube (${handle}) — link in bio!`,
     recommendedPostUtc: "15:00 UTC",
   };
 }
@@ -159,7 +170,8 @@ function buildTikTokSeo(
 function buildInstagramSeo(
   matchup: MatchupTemplate,
   handle: string,
-  insight: MatchupInsight
+  insight: MatchupInsight,
+  channelName: string
 ): PlatformCaption {
   const rawFormulaVs = `${matchup.left.formulaText} vs ${matchup.right.formulaText}`;
   const title = clampText(`${rawFormulaVs} | ${matchup.title}`, 90);
@@ -170,6 +182,7 @@ function buildInstagramSeo(
     "#physics",
     "#asmr",
     "#reels",
+    "#velosim",
   ];
 
   const twist = insight.crossoverLevel
@@ -180,7 +193,7 @@ function buildInstagramSeo(
     `${matchup.hook}`,
     "",
     `${twist} Save this Reel and send it to a friend to see if they guess right!`,
-    `Follow ${handle} for daily satisfying math & physics simulations.`,
+    `▶ Full HD 3D math battles & vote for tomorrow's matchup on YouTube: ${channelName} (${handle}) — tap the YouTube link in bio!`,
     ".",
     ".",
     hashtags.join(" "),
@@ -190,7 +203,7 @@ function buildInstagramSeo(
     title,
     description,
     hashtags,
-    pinnedComment: `Did you expect that ending? Comment your guess at Level 1!`,
+    pinnedComment: `Did you expect that ending? Comment your guess & watch the full HD archive on YouTube (${handle}) — link in bio!`,
     recommendedPostUtc: "14:30 UTC",
   };
 }
@@ -198,11 +211,13 @@ function buildInstagramSeo(
 function buildFacebookSeo(
   matchup: MatchupTemplate,
   handle: string,
-  insight: MatchupInsight
+  insight: MatchupInsight,
+  channelName: string,
+  youtubeUrl: string
 ): PlatformCaption {
   const rawFormulaVs = `${matchup.left.formulaText} vs ${matchup.right.formulaText}`;
   const title = clampText(`${rawFormulaVs} — ${matchup.title}`, 90);
-  const hashtags = ["#math", "#simulation", "#physics", "#reels"];
+  const hashtags = ["#math", "#simulation", "#physics", "#reels", "#velosim"];
 
   const suspense = insight.crossoverLevel
     ? `Most people pick wrong before Level ${insight.crossoverLevel}!`
@@ -212,7 +227,7 @@ function buildFacebookSeo(
     `${suspense} ${matchup.hook}`,
     "",
     `Team ${matchup.left.label} vs Team ${matchup.right.label} — comment your pick before the final plate!`,
-    `Follow ${handle} for daily 3D simulations.`,
+    `▶ Watch full HD & subscribe on YouTube: ${channelName} (${youtubeUrl}) | ${handle}`,
     "",
     hashtags.join(" "),
   ].join("\n");
@@ -221,7 +236,7 @@ function buildFacebookSeo(
     title,
     description,
     hashtags,
-    pinnedComment: `Which side are you on: ${matchup.left.label} or ${matchup.right.label}?`,
+    pinnedComment: `Which side are you on: ${matchup.left.label} or ${matchup.right.label}? Watch full HD on YouTube: ${youtubeUrl}`,
     recommendedPostUtc: "14:00 UTC",
   };
 }
@@ -229,7 +244,8 @@ function buildFacebookSeo(
 function buildPinterestSeo(
   matchup: MatchupTemplate,
   handle: string,
-  insight: MatchupInsight
+  insight: MatchupInsight,
+  channelName: string
 ): PlatformCaption {
   const prettyVs = buildPrettyVs(matchup);
   const title = clampText(
@@ -245,12 +261,12 @@ function buildPinterestSeo(
   const description = [
     `Visualizing ${prettyVs} in an interactive 3D physics function race.`,
     scaleSummary,
-    `Designed as a satisfying STEM visualization and ASMR math simulation by ${handle}.`,
-    `Great for visual learners exploring math growth rates, exponential functions, and physics simulations.`,
+    `Watch the full HD 3D simulation series and subscribe to ${channelName} (${handle}) on YouTube for daily math and physics races.`,
+    `Great for visual learners exploring math growth rates, exponential functions, and satisfying STEM animations.`,
   ].join(" ");
 
   const altText = clampText(
-    `Vertical 3D simulation video comparing ${matchup.left.label} in the left glass shaft against ${matchup.right.label} in the right glass shaft breaking through 9 numbered durability plates down to the finish line.`,
+    `Vertical 3D simulation video by ${channelName} comparing ${matchup.left.label} in the left glass shaft against ${matchup.right.label} in the right glass shaft breaking through 9 numbered durability plates down to the finish line.`,
     450
   );
 
@@ -265,15 +281,18 @@ function buildPinterestSeo(
 
 export function buildPlatformSeoCaptions(
   matchup: MatchupTemplate,
-  handle: string
+  handle: string,
+  brandOpts: BrandSeoOptions = {}
 ): MathRaceJob["captions"] {
+  const channelName = brandOpts.channelName ?? "VeloSim";
+  const youtubeUrl = brandOpts.youtubeUrl ?? "https://www.youtube.com/@velosim";
   const insight = analyzeMatchupGrowth(matchup);
   return {
-    youtube: buildYouTubeSeo(matchup, handle, insight),
-    tiktok: buildTikTokSeo(matchup, handle, insight),
-    instagram: buildInstagramSeo(matchup, handle, insight),
-    facebook: buildFacebookSeo(matchup, handle, insight),
-    pinterest: buildPinterestSeo(matchup, handle, insight),
+    youtube: buildYouTubeSeo(matchup, handle, insight, channelName, youtubeUrl),
+    tiktok: buildTikTokSeo(matchup, handle, insight, channelName),
+    instagram: buildInstagramSeo(matchup, handle, insight, channelName),
+    facebook: buildFacebookSeo(matchup, handle, insight, channelName, youtubeUrl),
+    pinterest: buildPinterestSeo(matchup, handle, insight, channelName),
   };
 }
 

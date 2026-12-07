@@ -3,7 +3,12 @@
     "3n-vs-n-factorial",
     "2n-vs-n3",
     "4n-vs-n-factorial",
+<<<<<<< Updated upstream
     "2n-vs-n4"
+=======
+    "2n-vs-n4",
+    "n3-vs-n-factorial"
+>>>>>>> Stashed changes
   ],
   "jobs": [
     {
@@ -46,6 +51,23 @@
         "instagram",
         "facebook"
       ]
+<<<<<<< Updated upstream
+=======
+    },
+    {
+      "jobId": "20261207-005-n3-vs-n-factorial",
+      "matchupId": "n3-vs-n-factorial",
+      "signature": "cube_n:const_1|const_1:factorial_n",
+      "createdAt": "2026-12-07T05:06:54.729Z",
+      "winner": "right",
+      "durationSec": 31.633,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/ll3t4BrTzPs"
+>>>>>>> Stashed changes
     }
   ]
 }

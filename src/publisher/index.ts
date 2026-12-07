@@ -13,6 +13,7 @@ export interface PublishReport {
   dryRun: boolean;
   publicVideoUrl: string | null;
   publicThumbUrl: string | null;
+  youtubeFunnelUrl: string;
   results: PlatformPublishResult[];
 }
 
@@ -88,17 +89,23 @@ export async function publishJobOutputs(
     }
   }
 
+  const ytResult = await runSafely("youtube", () =>
+    publishToYouTube(job, finalVideoPath, dryRun)
+  );
+  const targetYoutubeUrl =
+    ytResult.url || job.youtubeUrl || "https://www.youtube.com/@velosim";
+
   const results: PlatformPublishResult[] = [
-    await runSafely("youtube", () => publishToYouTube(job, finalVideoPath, dryRun)),
+    ytResult,
     await runSafely("instagram", () =>
       publishToInstagram(job, publicVideoUrl, dryRun)
     ),
     await runSafely("facebook", () =>
-      publishToFacebook(job, publicVideoUrl, dryRun)
+      publishToFacebook(job, publicVideoUrl, dryRun, targetYoutubeUrl)
     ),
     await runSafely("tiktok", () => publishToTikTok(job, finalVideoPath, dryRun)),
     await runSafely("pinterest", () =>
-      publishToPinterest(job, finalVideoPath, publicThumbUrl, dryRun)
+      publishToPinterest(job, finalVideoPath, publicThumbUrl, dryRun, targetYoutubeUrl)
     ),
   ];
 
@@ -107,6 +114,7 @@ export async function publishJobOutputs(
     dryRun,
     publicVideoUrl,
     publicThumbUrl,
+    youtubeFunnelUrl: targetYoutubeUrl,
     results,
   };
 
