@@ -6,7 +6,8 @@
     "2n-vs-n4",
     "n3-vs-n-factorial",
     "pop-planetary-candy-crunch",
-    "reveal-lighthouse-coast"
+    "reveal-lighthouse-coast",
+    "maze-hourglass-cyan"
   ],
   "jobs": [
     {
@@ -94,6 +95,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/rUTttj9waiU"
+    },
+    {
+      "jobId": "20261207-008-maze-hourglass-cyan",
+      "matchupId": "maze-hourglass-cyan",
+      "template": "maze-fill",
+      "signature": "maze-fill:maze-hourglass-cyan",
+      "createdAt": "2026-12-07T12:38:42.587Z",
+      "winner": "filled",
+      "durationSec": 28,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/shvcZueO17o"
     }
   ]
 }

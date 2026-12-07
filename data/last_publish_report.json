@@ -1,40 +1,40 @@
 {
-  "requestId": "20261207112935-reveal-lighthouse-coast",
+  "requestId": "20261207123747-maze-hourglass-cyan",
   "status": "completed",
-  "completedAt": "2026-12-07T11:40:23.711Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/47810636813",
-  "jobId": "20261207-007-reveal-lighthouse-coast",
-  "template": "wrecking-reveal-3d",
-  "matchupId": "reveal-lighthouse-coast",
-  "title": "Guess The Picture",
-  "formulaVs": "[wrecking-reveal-3d] Guess The Picture",
-  "winner": "revealed",
-  "durationSec": 26.867,
+  "completedAt": "2026-12-07T12:52:45.268Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/47822060452",
+  "jobId": "20261207-008-maze-hourglass-cyan",
+  "template": "maze-fill",
+  "matchupId": "maze-hourglass-cyan",
+  "title": "Maze fill",
+  "formulaVs": "[maze-fill] Maze fill",
+  "winner": "filled",
+  "durationSec": 28,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/rUTttj9waiU",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261207-007-reveal-lighthouse-coast-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261207-007-reveal-lighthouse-coast-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/shvcZueO17o",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261207-008-maze-hourglass-cyan-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261207-008-maze-hourglass-cyan-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "rUTttj9waiU",
-      "url": "https://youtube.com/shorts/rUTttj9waiU"
+      "id": "shvcZueO17o",
+      "url": "https://youtube.com/shorts/shvcZueO17o"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "18109659158562315"
+      "id": "18125126422990298"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1011223808200579"
+      "id": "3695774783931626"
     },
     {
       "platform": "tiktok",
       "status": "published",
-      "id": "v_inbox_file~v2.7716525306672302132",
+      "id": "v_inbox_file~v2.7716543740827027464",
       "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
     },
     {
@@ -44,9 +44,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Be honest: which Swing number did you recognize the picture? Subscribe to VeloSim & drop your score!",
-    "tiktok": "Did you guess it before Swing 5? Watch the full HD reveal collection on YouTube (@velosim) — link in bio!",
-    "instagram": "Comment your swing score (1–7) without spoiling! Full HD on YouTube (@velosim) — link in bio!",
-    "facebook": "Which swing gave it away for you? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "Which dead end did you think would fill last? Subscribe to VeloSim for daily calm physics!",
+    "tiktok": "Which dead end did you think would fill last? Full HD calming archive on YouTube (@velosim) — link in bio!",
+    "instagram": "Which dead end did you think would fill last? Full HD on YouTube (@velosim) — link in bio!",
+    "facebook": "Which dead end did you think would fill last? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+  },
+  "tiktokDraft": {
+    "title": "Maze fill — slow down and watch every dip fill",
+    "description": "Take a minute to slow down and breathe. Which dead end did you think would fill last? ▶ Watch full HD calming simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #maze #satisfying #relaxing #water #puzzle #velosim",
+    "pinnedComment": "Which dead end did you think would fill last? Full HD calming archive on YouTube (@velosim) — link in bio!"
   }
 }
