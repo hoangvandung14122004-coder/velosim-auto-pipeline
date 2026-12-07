@@ -87,6 +87,14 @@ export function evaluateExpr(expr: ExprType, n: number): number {
   switch (expr) {
     case "const_1":
       return 1;
+    case "const_999":
+      return 999;
+    case "const_1000":
+      return 1000;
+    case "const_6666":
+      return 6666;
+    case "const_10000":
+      return 10000;
     case "linear_n":
       return n;
     case "square_n":
@@ -107,6 +115,8 @@ export function evaluateExpr(expr: ExprType, n: number): number {
       return Math.pow(4, n);
     case "pow_5_n":
       return Math.pow(5, n);
+    case "pow_n_n":
+      return Math.pow(n, n);
     case "factorial_n":
       return factorial(n);
     case "fibonacci_n":
@@ -625,6 +635,121 @@ export const MATH_MATCHUPS: MatchupTemplate[] = [
       ballsExpr: "const_1",
       powerExpr: "pow_3_n",
     },
+  },
+  {
+    id: "999-constant-vs-3n",
+    title: "999 Head Start vs 3ⁿ",
+    hook: "999 Constant Balls vs 3ⁿ Power — Can 3ⁿ ever catch up?",
+    themeTag: "DAVID VS GOLIATH",
+    left: {
+      label: "999 Balls",
+      subtitle: "Constant Swarm (999)",
+      formulaHtml: "999",
+      formulaText: "999",
+      ballsExpr: "const_999",
+      powerExpr: "const_1",
+    },
+    right: {
+      label: "3ⁿ Power",
+      subtitle: "1 Ball (3ⁿ Power)",
+      formulaHtml: "3<sup>n</sup>",
+      formulaText: "3^n",
+      ballsExpr: "const_1",
+      powerExpr: "pow_3_n",
+    },
+    customPlateHPs: [8, 28, 90, 280, 900, 3200, 12000, 48000, 180000],
+  },
+  {
+    id: "10000-constant-vs-n-factorial",
+    title: "10,000 Swarm vs n!",
+    hook: "10,000 Constant Balls vs 1 Ball (n! Power) — Wait for Level 8!",
+    themeTag: "MASSIVE HEAD START",
+    left: {
+      label: "10,000 Balls",
+      subtitle: "Constant 10,000",
+      formulaHtml: "10,000",
+      formulaText: "10,000",
+      ballsExpr: "const_10000",
+      powerExpr: "const_1",
+    },
+    right: {
+      label: "n! Power",
+      subtitle: "1 Ball (Factorial)",
+      formulaHtml: "n!",
+      formulaText: "n!",
+      ballsExpr: "const_1",
+      powerExpr: "factorial_n",
+    },
+    customPlateHPs: [3, 10, 36, 150, 700, 4000, 30000, 240000, 2200000],
+  },
+  {
+    id: "6666-demon-swarm-vs-3n",
+    title: "6,666 Swarm vs 3ⁿ",
+    hook: "6,666 Constant Balls vs 3ⁿ Power — Who hits Finish first?",
+    themeTag: "SWARM TRAP",
+    left: {
+      label: "6,666 Balls",
+      subtitle: "Demon Swarm (6,666)",
+      formulaHtml: "6,666",
+      formulaText: "6,666",
+      ballsExpr: "const_6666",
+      powerExpr: "const_1",
+    },
+    right: {
+      label: "3ⁿ Power",
+      subtitle: "1 Ball (3ⁿ Power)",
+      formulaHtml: "3<sup>n</sup>",
+      formulaText: "3^n",
+      ballsExpr: "const_1",
+      powerExpr: "pow_3_n",
+    },
+    customPlateHPs: [12, 42, 135, 450, 1600, 6000, 22000, 85000, 320000],
+  },
+  {
+    id: "1000-constant-vs-nn",
+    title: "1,000 vs nⁿ Titan",
+    hook: "1,000 Constant Balls vs 1 Ball (nⁿ Power) — Insane comeback!",
+    themeTag: "HYPER GROWTH",
+    left: {
+      label: "1,000 Balls",
+      subtitle: "Constant 1,000",
+      formulaHtml: "1,000",
+      formulaText: "1,000",
+      ballsExpr: "const_1000",
+      powerExpr: "const_1",
+    },
+    right: {
+      label: "nⁿ Power",
+      subtitle: "1 Ball (nⁿ Power)",
+      formulaHtml: "n<sup>n</sup>",
+      formulaText: "n^n",
+      ballsExpr: "const_1",
+      powerExpr: "pow_n_n",
+    },
+    customPlateHPs: [2, 12, 80, 750, 9000, 140000, 2500000, 50000000, 1000000000],
+  },
+  {
+    id: "999-constant-vs-n-factorial",
+    title: "999 Balls vs n!",
+    hook: "999 Balls lead early — Can 1 Factorial ball still steal the win?",
+    themeTag: "FACTORIAL COMEBACK",
+    left: {
+      label: "999 Balls",
+      subtitle: "Constant 999",
+      formulaHtml: "999",
+      formulaText: "999",
+      ballsExpr: "const_999",
+      powerExpr: "const_1",
+    },
+    right: {
+      label: "n! Power",
+      subtitle: "1 Ball (Factorial)",
+      formulaHtml: "n!",
+      formulaText: "n!",
+      ballsExpr: "const_1",
+      powerExpr: "factorial_n",
+    },
+    customPlateHPs: [2, 10, 30, 120, 600, 3200, 22000, 180000, 1600000],
   },
 ];
 

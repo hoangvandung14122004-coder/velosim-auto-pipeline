@@ -2,6 +2,7 @@ import { evaluateExpr, type MatchupTemplate } from "./mathMatchups.js";
 import type { PhysicsPopScenarioTemplate } from "./physicsPopScenarios.js";
 import type { MathRaceJob, PlatformCaption } from "./schemas.js";
 import type { WreckingRevealScenarioTemplate } from "./wreckingRevealScenarios.js";
+import type { MazeFillScenarioTemplate } from "./mazeFillScenarios.js";
 
 export interface BrandSeoOptions {
   channelName?: string;
@@ -432,10 +433,11 @@ export function buildWreckingRevealSeoCaptions(
     "How Many Swings Did It Take You to Guess It? #shorts #satisfying",
     70
   );
+  const totalBricks = scenario.config.gridCols * scenario.config.gridRows;
   const ytDesc = [
     scenario.hook,
     "",
-    "Watch the hidden picture slowly appear as the wrecking ball swings away each layer of bricks.",
+    `Take a quiet break with the rhythm of each swing. Out of ${totalBricks.toLocaleString("en-US")} bricks, watch the hidden picture slowly appear as the wall collapses.`,
     "Comment the EXACT swing number when you first recognized it — NO SPOILERS for others!",
     "",
     `▶ Subscribe to ${channelName} (${handle}) on YouTube for daily relaxing 3D physics & reveal videos: ${youtubeUrl}`,
@@ -523,6 +525,157 @@ export function buildWreckingRevealSeoCaptions(
       description: fbDesc,
       hashtags: ["#satisfying", "#physics", "#destruction", "#reels", "#velosim"],
       pinnedComment: `Which swing gave it away for you? Watch full HD on YouTube: ${youtubeUrl}`,
+      recommendedPostUtc: scheduleStr,
+    },
+    pinterest: {
+      title: pinTitle,
+      description: pinDesc,
+      hashtags: [],
+      altText: pinAlt,
+      recommendedPostUtc: scheduleStr,
+    },
+  };
+}
+
+export function buildMazeFillSeoCaptions(
+  scenario: MazeFillScenarioTemplate,
+  handle: string,
+  brandOpts: BrandSeoOptions = {}
+): MathRaceJob["captions"] {
+  const channelName = brandOpts.channelName ?? "VeloSim";
+  const youtubeUrl = brandOpts.youtubeUrl ?? "https://www.youtube.com/@velosim";
+  const scheduleStr = "01:00 UTC (08:00 VN) & 14:00 UTC (21:00 VN)";
+  const isCups = scenario.config.mode === "abc-cups";
+
+  const questionLine = isCups
+    ? "A, B or C: which cup did you think the water would reach first?"
+    : "Which dead end did you think would fill last?";
+
+  // 100% spoiler-free: never reveal which cup wins or which dead end fills last
+  const ytTitle = clampText(
+    isCups
+      ? "Which Cup Does It Reach First? (Water Maze Puzzle) #shorts #satisfying"
+      : "Maze Fill: Breathe Out & Watch Water Find Every Path #shorts #relaxing",
+    70
+  );
+
+  const ytDesc = [
+    scenario.hook,
+    "",
+    isCups
+      ? "A full tank of water opens into a maze with three exits labeled A, B, and C."
+      : "Take a minute to slow down and breathe. A tank of water settles into every dip and dead end before slipping out the bottom.",
+    questionLine,
+    "",
+    `▶ Subscribe to ${channelName} (${handle}) on YouTube for daily calming physics & maze fills: ${youtubeUrl}`,
+    "",
+    isCups
+      ? "#shorts #maze #satisfying #puzzle #water"
+      : "#shorts #maze #satisfying #relaxing #water",
+  ].join("\n");
+
+  const ttDesc = [
+    isCups
+      ? "A full tank opens into a maze with 3 cups (A, B, C)."
+      : "Take a minute to slow down and breathe.",
+    questionLine,
+    `▶ Watch full HD calming simulations on YouTube: search "${channelName}" (${handle}) — link in bio!`,
+    "#maze #satisfying #relaxing #water #puzzle #velosim",
+  ].join(" ");
+
+  const igDesc = [
+    scenario.hook,
+    "",
+    questionLine,
+    "Save this Reel for a quiet moment and send it to someone who needs to unwind!",
+    `▶ Full HD relaxing simulations on YouTube: ${channelName} (${handle}) — tap the YouTube link in bio!`,
+    ".",
+    ".",
+    "#maze #satisfying #relaxing #water #oddlysatisfying #asmr #reels #velosim",
+  ].join("\n");
+
+  const fbDesc = [
+    `${scenario.hook}`,
+    "",
+    questionLine,
+    `▶ Watch full HD & subscribe on YouTube: ${channelName} (${youtubeUrl}) | ${handle}`,
+    "",
+    "#maze #satisfying #relaxing #water #velosim",
+  ].join("\n");
+
+  const pinTitle = clampText(
+    isCups
+      ? "Which Cup Fills First? Relaxing Water Maze Puzzle (ASMR)"
+      : "Calming Water Maze Fill Animation — Slow Physics ASMR",
+    95
+  );
+  const pinDesc = [
+    isCups
+      ? "Calming 2D water physics simulation draining through a branching maze toward three cups marked A, B, and C."
+      : "Slow, meditative water simulation settling into every dip and dead end of a dark minimalist maze.",
+    `Watch the full HD relaxing series and subscribe to ${channelName} (${handle}) on YouTube for daily calming physics animations.`,
+    "Ideal for focus, unwinding, and oddly satisfying visual puzzles.",
+  ].join(" ");
+  const pinAlt = clampText(
+    `Vertical calming water maze animation by ${channelName} showing glowing cyan water flowing from a top tank through dark branching corridors${isCups ? " toward three bottom cups labeled A, B, and C" : " until every dead end is filled"}.`,
+    450
+  );
+
+  return {
+    youtube: {
+      title: ytTitle,
+      description: ytDesc,
+      hashtags: isCups
+        ? ["#shorts", "#maze", "#satisfying", "#puzzle", "#water"]
+        : ["#shorts", "#maze", "#satisfying", "#relaxing", "#water"],
+      tags: [
+        "velosim",
+        "maze fill",
+        "water maze",
+        "satisfying water",
+        "relaxing animation",
+        "hushed motion style",
+        "oddly satisfying",
+        "calming physics",
+        "asmr water",
+        "visual puzzle",
+        "youtube shorts satisfying",
+      ],
+      pinnedComment: isCups
+        ? `Be honest: A, B or C — which cup did you pick before the first split? Subscribe to ${channelName}!`
+        : `Which dead end did you think would fill last? Subscribe to ${channelName} for daily calm physics!`,
+      recommendedPostUtc: scheduleStr,
+    },
+    tiktok: {
+      title: clampText(
+        isCups
+          ? "Which cup does the water reach first? A, B or C"
+          : "Maze fill — slow down and watch every dip fill",
+        100
+      ),
+      description: ttDesc,
+      hashtags: ["#maze", "#satisfying", "#relaxing", "#water", "#puzzle", "#velosim"],
+      pinnedComment: `${questionLine} Full HD calming archive on YouTube (${handle}) — link in bio!`,
+      recommendedPostUtc: scheduleStr,
+    },
+    instagram: {
+      title: clampText(
+        isCups ? "Which Cup Wins? | Water Maze Puzzle" : "Maze Fill | Slow Physics ASMR",
+        90
+      ),
+      description: igDesc,
+      hashtags: ["#maze", "#satisfying", "#relaxing", "#water", "#oddlysatisfying", "#asmr", "#reels", "#velosim"],
+      pinnedComment: `${questionLine} Full HD on YouTube (${handle}) — link in bio!`,
+      recommendedPostUtc: scheduleStr,
+    },
+    facebook: {
+      title: clampText(
+        isCups ? "A, B or C — Which Cup Fills First?" : "Take a Minute to Watch This Maze Fill",
+        90
+      ),
+      description: fbDesc,
+      hashtags: ["#maze", "#satisfying", "#relaxing", "#water", "#velosim"],
+      pinnedComment: `${questionLine} Watch full HD on YouTube: ${youtubeUrl}`,
       recommendedPostUtc: scheduleStr,
     },
     pinterest: {

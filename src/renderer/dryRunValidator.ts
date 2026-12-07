@@ -5,6 +5,7 @@ import {
 } from "../templates/math-race-3d/simulation.js";
 import { PhysicsPopSimulation } from "../templates/physics-pop/simulation.js";
 import { WreckingRevealSimulation } from "../templates/wrecking-reveal-3d/simulation.js";
+import { MazeFillSimulation } from "../templates/maze-fill/simulation.js";
 
 export interface DryRunResult {
   valid: boolean;
@@ -219,6 +220,85 @@ function validateWreckingRevealDryRun(job: MathRaceJob, maxSeconds: number): Dry
   };
 }
 
+function validateMazeFillDryRun(job: MathRaceJob, maxSeconds: number): DryRunResult {
+  const sim = new MazeFillSimulation(job);
+  const maxFrames = Math.ceil(maxSeconds * job.targetFps);
+  let peakActionFrame = Math.floor(job.targetFps * 14);
+  let pickedThumb = false;
+
+  for (let f = 0; f < maxFrames; f++) {
+    sim.step();
+
+    for (const val of sim.fillLevels) {
+      if (Number.isNaN(val)) {
+        return {
+          valid: false,
+          durationSec: sim.time,
+          totalFrames: sim.frame,
+          winner: null,
+          peakActionFrame,
+          audioEvents: sim.audioEvents,
+          reason: "NaN fill level detected in maze-fill",
+        };
+      }
+    }
+
+    if (!pickedThumb && sim.percentFilled >= 65 && sim.percentFilled <= 78) {
+      peakActionFrame = f;
+      pickedThumb = true;
+    }
+
+    if (sim.done) {
+      break;
+    }
+  }
+
+  if (!sim.done || sim.percentFilled < 95) {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: null,
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: `Maze only ${sim.percentFilled}% filled within ${maxSeconds}s`,
+    };
+  }
+
+  if (sim.config.mode === "abc-cups" && sim.winningCup === null) {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: null,
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: "abc-cups maze did not determine a winning cup",
+    };
+  }
+
+  if (sim.time < 16 || sim.time > 48) {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: sim.winningCup ? `cup-${sim.winningCup}` : "filled",
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: `Maze-fill duration out of range (${sim.time.toFixed(1)}s)`,
+    };
+  }
+
+  return {
+    valid: true,
+    durationSec: Number(sim.time.toFixed(3)),
+    totalFrames: sim.frame,
+    winner: sim.winningCup ? `cup-${sim.winningCup}` : "filled",
+    peakActionFrame,
+    audioEvents: sim.audioEvents,
+  };
+}
+
 export function validateSimulationDryRun(
   job: MathRaceJob,
   maxSeconds = 55
@@ -228,6 +308,9 @@ export function validateSimulationDryRun(
   }
   if (job.template === "wrecking-reveal-3d") {
     return validateWreckingRevealDryRun(job, maxSeconds);
+  }
+  if (job.template === "maze-fill") {
+    return validateMazeFillDryRun(job, maxSeconds);
   }
   return validateMathRaceDryRun(job, maxSeconds);
 }

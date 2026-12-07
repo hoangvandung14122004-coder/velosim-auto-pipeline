@@ -116,11 +116,11 @@ async function main() {
     console.log(
       [
         "Usage:",
-        "  tsx src/cli.ts v [--template <math|pop|reveal>] [--matchup <id>] [--dry-run-publish] [--golden] [--allow-repeat]",
+        "  tsx src/cli.ts v [--template <math|pop|reveal|maze>] [--matchup <id>] [--dry-run-publish] [--golden] [--allow-repeat]",
         "  tsx src/cli.ts schedule-info",
         "  tsx src/cli.ts cloud-status [--request-id <id>]",
-        "  tsx src/cli.ts cloud-worker [--template <math|pop|reveal>] [--matchup <id>] [--dry-run-publish] [--force-local]",
-        "  tsx src/cli.ts plan [--template <math|pop|reveal>] [--auto-rotate] [--matchup <id>] [--width <w>] [--height <h>] [--fps <fps>]",
+        "  tsx src/cli.ts cloud-worker [--template <math|pop|reveal|maze>] [--matchup <id>] [--dry-run-publish] [--force-local]",
+        "  tsx src/cli.ts plan [--template <math|pop|reveal|maze>] [--auto-rotate] [--matchup <id>] [--width <w>] [--height <h>] [--fps <fps>]",
         "  tsx src/cli.ts render <path/to/job.json> [--force-local]",
         "  tsx src/cli.ts publish <path/to/jobDir> [--dry-run]",
         "  tsx src/cli.ts run-one [--matchup <id>] [--width <w>] [--height <h>] [--fps <fps>] [--publish] [--dry-run-publish] [--force-local]",
@@ -156,7 +156,7 @@ async function main() {
     const templateArg = getFlag(args, "template");
     const template = resolveTemplateAlias(templateArg);
     if (templateArg && !template) {
-      throw new Error(`Unknown template "${templateArg}". Use: math | pop | reveal`);
+      throw new Error(`Unknown template "${templateArg}". Use: math | pop | reveal | maze`);
     }
     const matchupId = getFlag(args, "matchup");
     const dryRunPublish = hasFlag(args, "dry-run-publish") || hasFlag(args, "dry-run");

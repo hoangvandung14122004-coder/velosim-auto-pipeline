@@ -23,18 +23,23 @@ import {
   evaluateExpr,
 } from "../src/planner/mathMatchups.js";
 import { PHYSICS_POP_SCENARIOS } from "../src/planner/physicsPopScenarios.js";
+import { MAZE_FILL_SCENARIOS } from "../src/planner/mazeFillScenarios.js";
 import { MathRaceJobSchema } from "../src/planner/schemas.js";
 import { formatSeoPackMarkdown } from "../src/planner/seoEngine.js";
 import { WRECKING_REVEAL_SCENARIOS } from "../src/planner/wreckingRevealScenarios.js";
 import { validateSimulationDryRun } from "../src/renderer/dryRunValidator.js";
+import { WreckingRevealSimulation } from "../src/templates/wrecking-reveal-3d/simulation.js";
 
 describe("Math Matchups & Evaluators", () => {
-  it("evaluates 3^n and n! accurately", () => {
+  it("evaluates 3^n, n!, constants, and n^n accurately", () => {
     expect(evaluateExpr("pow_3_n", 1)).toBe(3);
     expect(evaluateExpr("pow_3_n", 9)).toBe(19683);
     expect(evaluateExpr("factorial_n", 1)).toBe(1);
     expect(evaluateExpr("factorial_n", 6)).toBe(720);
     expect(evaluateExpr("factorial_n", 9)).toBe(362880);
+    expect(evaluateExpr("const_999", 5)).toBe(999);
+    expect(evaluateExpr("const_10000", 9)).toBe(10000);
+    expect(evaluateExpr("pow_n_n", 4)).toBe(256);
   });
 
   it("has at least 20 curated matchups with monotonic plate HPs", () => {
@@ -295,12 +300,14 @@ describe("Cloud Dispatch & Local Render Guard", () => {
 });
 
 describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
-  it("passes dry-run QA and SEO checks across all 4 physics-pop variants", async () => {
+  it("passes dry-run QA and SEO checks across all 6 physics-pop variants", async () => {
     const representativeIds = [
       "pop-planetary-candy-crunch",
       "pop-rings-5layer-neon",
       "pop-hex-overpressure",
       "pop-mixer-dual-turbine",
+      "pop-crusher-twin-steel",
+      "pop-press-hydraulic-candy",
     ];
     for (const id of representativeIds) {
       const job = await generateMathRaceJob({
@@ -320,7 +327,7 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       expect(job.captions.youtube.title.length).toBeLessThanOrEqual(70);
       expect(job.captions.pinterest.description).not.toContain("#");
     }
-    expect(PHYSICS_POP_SCENARIOS.length).toBeGreaterThanOrEqual(20);
+    expect(PHYSICS_POP_SCENARIOS.length).toBeGreaterThanOrEqual(26);
   });
 
   it("passes dry-run QA and spoiler-free SEO checks for wrecking-reveal-3d", async () => {
@@ -351,9 +358,56 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       expect(job.captions.pinterest.description).not.toContain("#");
     }
     expect(WRECKING_REVEAL_SCENARIOS.length).toBeGreaterThanOrEqual(20);
+
+    const revealJob = await generateMathRaceJob({
+      rootDir: process.cwd(),
+      template: "wrecking-reveal-3d",
+      matchupId: "reveal-lighthouse-coast",
+      width: 720,
+      height: 1280,
+      fps: 30,
+      allowRepeat: true,
+    });
+    const sim = new WreckingRevealSimulation(revealJob);
+    expect(sim.standingBricks).toBe(sim.totalBricks);
+    for (let i = 0; i < 200; i++) sim.step();
+    expect(sim.standingBricks).toBeLessThan(sim.totalBricks);
   });
 
-  it("auto-rotates cleanly across all 3 genres without repeats", async () => {
+  it("passes dry-run QA and spoiler-free SEO checks for maze-fill across all 3 modes", async () => {
+    const sampleIds = [
+      "maze-hourglass-cyan",
+      "maze-oval-midnight",
+      "maze-cups-amber-1",
+    ];
+    for (const id of sampleIds) {
+      const job = await generateMathRaceJob({
+        rootDir: process.cwd(),
+        template: "maze-fill",
+        matchupId: id,
+        width: 720,
+        height: 1280,
+        fps: 30,
+        allowRepeat: true,
+      });
+      const qa = validateSimulationDryRun(job);
+      expect(qa.valid, `maze-fill ${id} failed QA: ${qa.reason}`).toBe(true);
+      expect(qa.durationSec).toBeGreaterThanOrEqual(16);
+      expect(qa.durationSec).toBeLessThanOrEqual(48);
+      expect(job.captions.youtube.title.length).toBeLessThanOrEqual(70);
+      expect(job.captions.pinterest.description).not.toContain("#");
+      if (job.mazeFillConfig?.mode === "abc-cups") {
+        expect(qa.winner).toMatch(/^cup-[ABC]$/);
+        const winnerLetter = qa.winner!.replace("cup-", "");
+        expect(job.captions.youtube.title).not.toContain(`Cup ${winnerLetter} wins`);
+      } else {
+        expect(qa.winner).toBe("filled");
+      }
+    }
+    expect(MAZE_FILL_SCENARIOS.length).toBeGreaterThanOrEqual(15);
+  });
+
+  it("auto-rotates cleanly across all 4 genres without repeats", async () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vnd-rotate-"));
     fs.mkdirSync(path.join(tmpRoot, "config"), { recursive: true });
     fs.mkdirSync(path.join(tmpRoot, "data"), { recursive: true });
@@ -369,7 +423,7 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
 
     const templates: string[] = [];
     const ids: string[] = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       const job = await generateMathRaceJob({
         rootDir: tmpRoot,
         autoRotateTemplates: true,
@@ -383,12 +437,13 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       "math-race-3d",
       "physics-pop",
       "wrecking-reveal-3d",
+      "maze-fill",
       "math-race-3d",
     ]);
-    expect(new Set(ids).size).toBe(4);
+    expect(new Set(ids).size).toBe(5);
   });
 
-  it("defaults to 60fps 2K output and passes 60fps dry-run QA across all 3 templates", async () => {
+  it("defaults to 60fps 2K output and passes 60fps dry-run QA across all 4 templates", async () => {
     const defaultJob = await generateMathRaceJob({
       rootDir: process.cwd(),
       matchupId: "3n-vs-n-factorial",
@@ -403,12 +458,13 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
     expect(defaultJob.videoPreset).toBe("medium");
 
     const samples: Array<{
-      template: "math-race-3d" | "physics-pop" | "wrecking-reveal-3d";
+      template: "math-race-3d" | "physics-pop" | "wrecking-reveal-3d" | "maze-fill";
       matchupId: string;
     }> = [
       { template: "math-race-3d", matchupId: "3n-vs-n-factorial" },
       { template: "physics-pop", matchupId: "pop-planetary-candy-crunch" },
       { template: "wrecking-reveal-3d", matchupId: "reveal-lighthouse-coast" },
+      { template: "maze-fill", matchupId: "maze-hourglass-cyan" },
     ];
 
     for (const s of samples) {

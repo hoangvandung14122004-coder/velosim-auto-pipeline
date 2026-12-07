@@ -308,6 +308,36 @@ def add_reveal_chord(
         )
 
 
+def add_water_droplet(
+    left_buf: list[float],
+    right_buf: list[float],
+    start_sample: int,
+    freq: float,
+    amp: float,
+    pan: float,
+) -> None:
+    total = len(left_buf)
+    n_samples = int(0.085 * SAMPLE_RATE)
+    angle = (pan + 1.0) * 0.25 * math.pi
+    g_l = math.cos(angle)
+    g_r = math.sin(angle)
+    two_pi = 2.0 * math.pi
+    inv_sr = 1.0 / SAMPLE_RATE
+    base_f = max(320.0, min(980.0, freq * 1.15))
+
+    for i in range(n_samples):
+        idx = start_sample + i
+        if idx >= total:
+            break
+        t = i * inv_sr
+        prog = i / max(1, n_samples)
+        sweep_f = base_f * (1.0 + 0.65 * prog * prog)
+        env = math.sin(math.pi * min(1.0, prog * 1.1)) * math.exp(-t * 28.0)
+        val = math.sin(two_pi * sweep_f * t) * env * amp * 0.42
+        left_buf[idx] += val * g_l
+        right_buf[idx] += val * g_r
+
+
 def write_stereo_wav(wav_path: str, left_buf: list[float], right_buf: list[float]) -> None:
     pcm = array.array("h")
     for l_val, r_val in zip(left_buf, right_buf):
@@ -425,6 +455,15 @@ def main() -> None:
             )
         elif ev_type == "reveal":
             add_reveal_chord(left_buf, right_buf, start_sample, scale)
+        elif ev_type == "water":
+            add_water_droplet(
+                left_buf,
+                right_buf,
+                start_sample,
+                freq=freq,
+                amp=0.20 + 0.18 * intensity,
+                pan=pan,
+            )
 
     wav_path = os.path.join(os.path.dirname(final_video_path), "audio_raw.wav")
     write_stereo_wav(wav_path, left_buf, right_buf)

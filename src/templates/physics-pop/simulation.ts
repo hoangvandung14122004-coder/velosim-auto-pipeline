@@ -93,6 +93,7 @@ export class PhysicsPopSimulation {
   public escapeRings: InnerEscapeRing[] = [];
   public polygonAngle = 0;
   public polygonScale = 1.0;
+  public pistonY = -0.78;
 
   public balls: PopBall[] = [];
   public popRings: PopRingFx[] = [];
@@ -160,6 +161,26 @@ export class PhysicsPopSimulation {
           teeth: innerTeeth,
         },
       ];
+    } else if (variant === "twin-gear-crusher") {
+      this.innerGears = [
+        {
+          x: -0.30,
+          y: 0.28,
+          r: 0.28,
+          angle: 0,
+          teeth: innerTeeth,
+        },
+        {
+          x: 0.30,
+          y: 0.28,
+          r: 0.28,
+          angle: Math.PI / innerTeeth,
+          teeth: innerTeeth,
+        },
+      ];
+    } else if (variant === "hydraulic-press") {
+      this.innerGears = [];
+      this.pistonY = -0.78;
     } else if (variant === "escape-rings") {
       this.escapeRings = [];
       for (let i = 0; i < ringCount; i++) {
@@ -236,6 +257,11 @@ export class PhysicsPopSimulation {
       g1.x = Math.cos(this.orbitPhase + Math.PI) * 0.38;
       g1.y = Math.sin(this.orbitPhase + Math.PI) * 0.38;
       g1.angle -= dt * 2.6;
+    } else if (variant === "twin-gear-crusher" && this.innerGears.length === 2) {
+      this.innerGears[0].angle += dt * 3.1;
+      this.innerGears[1].angle -= dt * 3.1;
+    } else if (variant === "hydraulic-press") {
+      this.pistonY = -0.78 + this.stress * 0.94;
     } else if (variant === "escape-rings") {
       for (const ring of this.escapeRings) {
         if (ring.intact) {
@@ -391,6 +417,44 @@ export class PhysicsPopSimulation {
             // Gear tooth scoop impulse
             b.vx += -ny * 0.35 + (this.rng() - 0.5) * 0.15;
             b.vy += nx * 0.35 - 0.15;
+
+            if (this.config.variant === "twin-gear-crusher") {
+              // Pull balls gently toward the center crushing throat & emit crisp white sparks
+              b.vx += -b.x * 0.25;
+              if (this.sparks.length < 180 && this.rng() < 0.25) {
+                const sa = this.rng() * Math.PI * 2;
+                this.sparks.push({
+                  x: b.x,
+                  y: b.y,
+                  vx: Math.cos(sa) * (0.9 + this.rng() * 1.4),
+                  vy: Math.sin(sa) * (0.9 + this.rng() * 1.4),
+                  life: 0.75,
+                  color: "#ffffff",
+                });
+              }
+            }
+          }
+        }
+
+        // 2b. Hydraulic toothed piston collision
+        if (this.config.variant === "hydraulic-press" && b.y < this.pistonY + b.r) {
+          b.y = this.pistonY + b.r;
+          if (b.vy < 0) {
+            b.vy = Math.abs(b.vy) * 0.65 + 0.35;
+          } else {
+            b.vy += 0.35;
+          }
+          b.vx += (this.rng() - 0.5) * 0.22;
+          if (this.stress > 0.35 && this.sparks.length < 180 && this.rng() < 0.18) {
+            const sa = this.rng() * Math.PI;
+            this.sparks.push({
+              x: b.x,
+              y: this.pistonY,
+              vx: Math.cos(sa) * (0.7 + this.rng() * 1.1),
+              vy: Math.abs(Math.sin(sa)) * 1.1,
+              life: 0.65,
+              color: "#ffffff",
+            });
           }
         }
 

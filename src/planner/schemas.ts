@@ -4,11 +4,16 @@ export const TemplateIdSchema = z.enum([
   "math-race-3d",
   "physics-pop",
   "wrecking-reveal-3d",
+  "maze-fill",
 ]);
 export type TemplateId = z.infer<typeof TemplateIdSchema>;
 
 export const ExprTypeSchema = z.enum([
   "const_1",
+  "const_999",
+  "const_1000",
+  "const_6666",
+  "const_10000",
   "linear_n",
   "square_n",
   "cube_n",
@@ -19,6 +24,7 @@ export const ExprTypeSchema = z.enum([
   "pow_3_n",
   "pow_4_n",
   "pow_5_n",
+  "pow_n_n",
   "factorial_n",
   "fibonacci_n",
   "double_factorial_n",
@@ -49,6 +55,8 @@ export const PhysicsPopConfigSchema = z.object({
     "escape-rings",
     "shrinking-polygon",
     "pendulum-mixer",
+    "twin-gear-crusher",
+    "hydraulic-press",
   ]),
   variantLabel: z.string().min(1),
   multiplyFactor: z.number().min(2).max(4),
@@ -61,6 +69,7 @@ export const PhysicsPopConfigSchema = z.object({
   ballPalette: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).min(4),
   metalColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   accentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  minimalHud: z.boolean().optional(),
 });
 
 export type PhysicsPopConfig = z.infer<typeof PhysicsPopConfigSchema>;
@@ -78,6 +87,20 @@ export const WreckingRevealConfigSchema = z.object({
 });
 
 export type WreckingRevealConfig = z.infer<typeof WreckingRevealConfigSchema>;
+
+export const MazeFillConfigSchema = z.object({
+  mode: z.enum(["hourglass-fill", "oval-fill", "abc-cups"]),
+  headline: z.string().min(1),
+  cols: z.number().int().min(13).max(29),
+  rows: z.number().int().min(19).max(39),
+  mazeSeed: z.number().int(),
+  waterColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  waterGlowHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  wallColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  bgColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+});
+
+export type MazeFillConfig = z.infer<typeof MazeFillConfigSchema>;
 
 export const PlatformCaptionSchema = z.object({
   title: z.string().min(1),
@@ -126,6 +149,7 @@ export const MathRaceJobSchema = z
     plateHPs: z.array(z.number().positive()).length(9).optional(),
     physicsPopConfig: PhysicsPopConfigSchema.optional(),
     wreckingRevealConfig: WreckingRevealConfigSchema.optional(),
+    mazeFillConfig: MazeFillConfigSchema.optional(),
     palette: PalettePresetSchema,
     musicalScale: MusicalScaleSchema,
     targetFps: z.number().int().min(24).max(60),
@@ -174,6 +198,13 @@ export const MathRaceJobSchema = z
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
           message: "wrecking-reveal-3d jobs require wreckingRevealConfig",
+        });
+      }
+    } else if (val.template === "maze-fill") {
+      if (!val.mazeFillConfig) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "maze-fill jobs require mazeFillConfig",
         });
       }
     }

@@ -6,6 +6,7 @@ import {
   inferTemplateFromMatchupId,
   loadHistory,
   pickNextMatchup,
+  pickNextMazeFillScenario,
   pickNextPhysicsPopScenario,
   pickNextTemplate,
   pickNextWreckingRevealScenario,
@@ -97,6 +98,13 @@ function pickScenarioForCloud(
       extraUsedIds: options.extraUsedIds,
     });
     return { template: "wrecking-reveal-3d", matchupId: scenario.id };
+  }
+  if (targetTemplate === "maze-fill") {
+    const { scenario } = pickNextMazeFillScenario(history, options.matchupId, {
+      forbidRepeat,
+      extraUsedIds: options.extraUsedIds,
+    });
+    return { template: "maze-fill", matchupId: scenario.id };
   }
   const { matchup } = pickNextMatchup(history, options.matchupId, {
     forbidRepeat,

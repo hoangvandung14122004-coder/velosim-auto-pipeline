@@ -56,7 +56,8 @@ export interface AudioEvent {
     | "piano"
     | "crumble"
     | "clatter"
-    | "reveal";
+    | "reveal"
+    | "water";
   side: SideId | "center";
   level: number;
   intensity: number;

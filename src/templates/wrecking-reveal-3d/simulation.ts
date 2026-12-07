@@ -379,4 +379,16 @@ export class WreckingRevealSimulation {
       Math.round((cleared / Math.max(1, this.bricks.length)) * 100)
     );
   }
+
+  public get standingBricks(): number {
+    let intact = 0;
+    for (const b of this.bricks) {
+      if (b.state === "intact") intact += 1;
+    }
+    return intact;
+  }
+
+  public get totalBricks(): number {
+    return this.bricks.length;
+  }
 }

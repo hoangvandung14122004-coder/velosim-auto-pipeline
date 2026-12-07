@@ -247,10 +247,10 @@ export class WreckingRevealSceneController {
     if (headlineEl && subEl) {
       if (this.sim.phase === "intro") {
         headlineEl.textContent = "There's a picture behind this wall";
-        subEl.textContent = "How many swings till you guess it?";
+        subEl.textContent = `Out of ${this.sim.totalBricks.toLocaleString("en-US")} bricks — how many swings till you guess it?`;
       } else if (this.sim.phase === "swinging") {
         headlineEl.textContent = `Swing ${this.sim.currentSwing}`;
-        subEl.textContent = `${this.sim.percentShowing}% showing`;
+        subEl.textContent = `${this.sim.standingBricks.toLocaleString("en-US")} standing • ${this.sim.percentShowing}% revealed`;
       } else {
         headlineEl.textContent = `It was ${this.sim.config.revealName}!`;
         subEl.textContent = `How many swings did it take you?`;

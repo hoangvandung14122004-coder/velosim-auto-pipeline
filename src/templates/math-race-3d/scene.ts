@@ -4,6 +4,7 @@ import type { MathRaceJob, MatchupSide } from "../../planner/schemas.js";
 import velosimLogoUrl from "./velosim-logo.png";
 import { PhysicsPopSceneController } from "../physics-pop/renderer2d.js";
 import { WreckingRevealSceneController } from "../wrecking-reveal-3d/renderer3d.js";
+import { MazeFillSceneController } from "../maze-fill/renderer2d.js";
 import {
   FINISH_FLOOR_Y,
   LEFT_SHAFT_X,
@@ -676,7 +677,11 @@ function setupSharedBranding(job: MathRaceJob): void {
   const titleEl = document.getElementById("hud-title");
   if (titleEl) {
     titleEl.textContent = job.title;
-    titleEl.style.display = job.template === "wrecking-reveal-3d" ? "none" : "block";
+    const hideTitle =
+      job.template === "wrecking-reveal-3d" ||
+      job.template === "maze-fill" ||
+      (job.template === "physics-pop" && Boolean(job.physicsPopConfig?.minimalHud));
+    titleEl.style.display = hideTitle ? "none" : "block";
   }
 
   const handleEl = document.getElementById("hud-handle");
@@ -712,6 +717,7 @@ function setupSharedBranding(job: MathRaceJob): void {
   const mathHud = document.getElementById("hud-math-race");
   const popHud = document.getElementById("hud-physics-pop");
   const revealHud = document.getElementById("hud-wrecking-reveal");
+  const mazeHud = document.getElementById("hud-maze-fill");
   const finishOverlay = document.getElementById("finish-overlay");
   const bottomBar = document.getElementById("bottom-brand-bar");
   const winnerBadge = document.getElementById("winner-badge");
@@ -720,12 +726,17 @@ function setupSharedBranding(job: MathRaceJob): void {
   const isMath = job.template === "math-race-3d";
   const isPop = job.template === "physics-pop";
   const isReveal = job.template === "wrecking-reveal-3d";
+  const isMaze = job.template === "maze-fill";
+  const is2D = isPop || isMaze;
 
-  if (webglCanvas) webglCanvas.style.display = isPop ? "none" : "block";
-  if (canvas2d) canvas2d.style.display = isPop ? "block" : "none";
+  if (webglCanvas) webglCanvas.style.display = is2D ? "none" : "block";
+  if (canvas2d) canvas2d.style.display = is2D ? "block" : "none";
   if (mathHud) mathHud.style.display = isMath ? "block" : "none";
-  if (popHud) popHud.style.display = isPop ? "flex" : "none";
+  if (popHud) {
+    popHud.style.display = isPop && !job.physicsPopConfig?.minimalHud ? "flex" : "none";
+  }
   if (revealHud) revealHud.style.display = isReveal ? "flex" : "none";
+  if (mazeHud) mazeHud.style.display = isMaze ? "flex" : "none";
   if (finishOverlay) finishOverlay.style.display = isMath ? "block" : "none";
   if (bottomBar) bottomBar.style.display = isMath ? "none" : "inline-flex";
   if (winnerBadge) winnerBadge.style.display = isMath ? "block" : "none";
@@ -748,6 +759,8 @@ window.__initScene = (job: MathRaceJob) => {
     activeController = new PhysicsPopSceneController();
   } else if (job.template === "wrecking-reveal-3d") {
     activeController = new WreckingRevealSceneController();
+  } else if (job.template === "maze-fill") {
+    activeController = new MazeFillSceneController();
   } else {
     activeController = new MathRaceSceneController();
   }

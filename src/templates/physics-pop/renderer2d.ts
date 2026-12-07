@@ -20,6 +20,13 @@ export class PhysicsPopSceneController {
     this.ctx.imageSmoothingEnabled = true;
     this.ctx.imageSmoothingQuality = "high";
 
+    if (this.sim.config.minimalHud) {
+      const popHud = document.getElementById("hud-physics-pop");
+      const titleEl = document.getElementById("hud-title");
+      if (popHud) popHud.style.display = "none";
+      if (titleEl) titleEl.style.display = "none";
+    }
+
     this.draw();
   }
 
@@ -89,6 +96,21 @@ export class PhysicsPopSceneController {
             gear.teeth
           );
         }
+      } else if (cfg.variant === "twin-gear-crusher") {
+        this.drawSmoothOuterRing(ctx, scale, cfg.metalColorHex);
+        for (const gear of this.sim.innerGears) {
+          this.drawSunGear(
+            ctx,
+            gear.x * scale,
+            gear.y * scale,
+            gear.r * scale,
+            gear.angle,
+            gear.teeth
+          );
+        }
+      } else if (cfg.variant === "hydraulic-press") {
+        this.drawSmoothOuterRing(ctx, scale, cfg.metalColorHex);
+        this.drawHydraulicPiston(ctx, scale, this.sim.pistonY, cfg.metalColorHex);
       } else if (cfg.variant === "escape-rings") {
         this.drawSmoothOuterRing(ctx, scale, cfg.metalColorHex);
         for (const ring of this.sim.escapeRings) {
@@ -340,6 +362,60 @@ export class PhysicsPopSceneController {
       ctx.beginPath();
       ctx.arc(Math.cos(a) * radius, Math.sin(a) * radius, Math.max(5, radius * 0.028), 0, Math.PI * 2);
       ctx.fillStyle = accentHex;
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  private drawHydraulicPiston(
+    ctx: CanvasRenderingContext2D,
+    scale: number,
+    pistonY: number,
+    metalHex: string
+  ): void {
+    ctx.save();
+    // Clip to interior of the circular drum
+    ctx.beginPath();
+    ctx.arc(0, 0, 0.885 * scale, 0, Math.PI * 2);
+    ctx.clip();
+
+    const py = pistonY * scale;
+    const halfW = 0.92 * scale;
+    const barH = 0.16 * scale;
+    const toothH = 0.045 * scale;
+
+    // Vertical hydraulic ram shaft
+    const shaftW = 0.18 * scale;
+    const shaftGrad = ctx.createLinearGradient(-shaftW * 0.5, 0, shaftW * 0.5, 0);
+    shaftGrad.addColorStop(0, "#475569");
+    shaftGrad.addColorStop(0.5, "#e2e8f0");
+    shaftGrad.addColorStop(1, "#475569");
+    ctx.fillStyle = shaftGrad;
+    ctx.fillRect(-shaftW * 0.5, -scale * 1.1, shaftW, py - barH + scale * 1.1);
+
+    // Main horizontal brushed-steel piston head
+    const headGrad = ctx.createLinearGradient(0, py - barH, 0, py);
+    headGrad.addColorStop(0, "#f1f5f9");
+    headGrad.addColorStop(0.5, metalHex);
+    headGrad.addColorStop(1, "#475569");
+    ctx.fillStyle = headGrad;
+    ctx.fillRect(-halfW, py - barH, halfW * 2, barH);
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(-halfW, py - barH, halfW * 2, barH);
+
+    // Serrated crushing teeth along bottom edge
+    const teethCount = 12;
+    const step = (halfW * 2) / teethCount;
+    ctx.fillStyle = "#94a3b8";
+    for (let i = 0; i < teethCount; i++) {
+      const tx = -halfW + i * step;
+      ctx.beginPath();
+      ctx.moveTo(tx, py);
+      ctx.lineTo(tx + step * 0.5, py + toothH);
+      ctx.lineTo(tx + step, py);
+      ctx.closePath();
       ctx.fill();
     }
 
