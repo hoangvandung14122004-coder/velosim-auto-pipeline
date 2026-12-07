@@ -39,12 +39,95 @@ async function resolveTikTokAccessToken(): Promise<string | null> {
   return process.env.TIKTOK_ACCESS_TOKEN?.trim() || null;
 }
 
+interface TikTokInitResponse {
+  data?: { publish_id?: string; upload_url?: string };
+  error?: { code?: string; message?: string };
+}
+
+interface TikTokInitResult {
+  ok: boolean;
+  status: number;
+  rawText: string;
+  data: TikTokInitResponse | null;
+}
+
+const UNAUDITED_PRIVATE_ERROR = "unaudited_client_can_only_post_to_private_accounts";
+
+async function parseInitResponse(res: Response): Promise<TikTokInitResult> {
+  const rawText = await res.text();
+  let data: TikTokInitResponse | null = null;
+  try {
+    data = JSON.parse(rawText) as TikTokInitResponse;
+  } catch {
+    data = null;
+  }
+  return { ok: res.ok, status: res.status, rawText, data };
+}
+
+async function initDirectPost(
+  token: string,
+  job: MathRaceJob,
+  privacyLevel: string,
+  videoSize: number
+): Promise<TikTokInitResult> {
+  const res = await fetch("https://open.tiktokapis.com/v2/post/publish/video/init/", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json; charset=UTF-8",
+    },
+    body: JSON.stringify({
+      post_info: {
+        title: job.captions.tiktok.description.slice(0, 2200),
+        privacy_level: privacyLevel,
+        disable_duet: false,
+        disable_comment: false,
+        disable_stitch: false,
+      },
+      source_info: {
+        source: "FILE_UPLOAD",
+        video_size: videoSize,
+        chunk_size: videoSize,
+        total_chunk_count: 1,
+      },
+    }),
+  });
+  return parseInitResponse(res);
+}
+
+async function initInboxUpload(token: string, videoSize: number): Promise<TikTokInitResult> {
+  const res = await fetch("https://open.tiktokapis.com/v2/post/publish/inbox/video/init/", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json; charset=UTF-8",
+    },
+    body: JSON.stringify({
+      source_info: {
+        source: "FILE_UPLOAD",
+        video_size: videoSize,
+        chunk_size: videoSize,
+        total_chunk_count: 1,
+      },
+    }),
+  });
+  return parseInitResponse(res);
+}
+
+function isUnauditedPrivateAccountError(result: TikTokInitResult): boolean {
+  return (
+    result.data?.error?.code === UNAUDITED_PRIVATE_ERROR ||
+    result.rawText.includes(UNAUDITED_PRIVATE_ERROR)
+  );
+}
+
 export async function publishToTikTok(
   job: MathRaceJob,
   videoPath: string,
   dryRun: boolean
 ): Promise<PlatformPublishResult> {
   const privacyLevel = process.env.TIKTOK_PRIVACY_LEVEL?.trim() || "SELF_ONLY";
+  const publishMode = (process.env.TIKTOK_PUBLISH_MODE?.trim() || "auto").toLowerCase();
   const hasRefreshCreds =
     Boolean(process.env.TIKTOK_CLIENT_KEY?.trim()) &&
     Boolean(process.env.TIKTOK_CLIENT_SECRET?.trim()) &&
@@ -63,7 +146,10 @@ export async function publishToTikTok(
     return {
       platform: "tiktok",
       status: "dry-run",
-      reason: `Would upload to TikTok (${privacyLevel}): "${job.captions.tiktok.title}"`,
+      reason:
+        publishMode === "inbox"
+          ? `Would upload to TikTok Inbox as draft: "${job.captions.tiktok.title}"`
+          : `Would upload to TikTok (${privacyLevel}): "${job.captions.tiktok.title}"`,
     };
   }
 
@@ -79,41 +165,23 @@ export async function publishToTikTok(
   const bytes = fs.readFileSync(videoPath);
   const videoSize = bytes.length;
 
-  const initRes = await fetch(
-    "https://open.tiktokapis.com/v2/post/publish/video/init/",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json; charset=UTF-8",
-      },
-      body: JSON.stringify({
-        post_info: {
-          title: job.captions.tiktok.description.slice(0, 2200),
-          privacy_level: privacyLevel,
-          disable_duet: false,
-          disable_comment: false,
-          disable_stitch: false,
-        },
-        source_info: {
-          source: "FILE_UPLOAD",
-          video_size: videoSize,
-          chunk_size: videoSize,
-          total_chunk_count: 1,
-        },
-      }),
-    }
-  );
+  let viaInbox = publishMode === "inbox";
+  let initResult = viaInbox
+    ? await initInboxUpload(token, videoSize)
+    : await initDirectPost(token, job, privacyLevel, videoSize);
 
-  if (!initRes.ok) {
-    throw new Error(`TikTok init failed (${initRes.status}): ${await initRes.text()}`);
+  if (!viaInbox && publishMode !== "direct" && isUnauditedPrivateAccountError(initResult)) {
+    viaInbox = true;
+    initResult = await initInboxUpload(token, videoSize);
   }
 
-  const initData = (await initRes.json()) as {
-    data?: { publish_id?: string; upload_url?: string };
-    error?: { code?: string; message?: string };
-  };
+  if (!initResult.ok) {
+    throw new Error(
+      `TikTok ${viaInbox ? "inbox " : ""}init failed (${initResult.status}): ${initResult.rawText}`
+    );
+  }
 
+  const initData = initResult.data ?? {};
   if (initData.error?.code && initData.error.code !== "ok") {
     throw new Error(`TikTok API error: ${JSON.stringify(initData.error)}`);
   }
@@ -142,5 +210,11 @@ export async function publishToTikTok(
     platform: "tiktok",
     status: "published",
     id: publishId,
+    ...(viaInbox
+      ? {
+          reason:
+            "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)",
+        }
+      : {}),
   };
 }
