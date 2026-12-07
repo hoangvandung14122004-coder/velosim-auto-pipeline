@@ -7,7 +7,8 @@
     "n3-vs-n-factorial",
     "pop-planetary-candy-crunch",
     "reveal-lighthouse-coast",
-    "maze-hourglass-cyan"
+    "maze-hourglass-cyan",
+    "remix-1000-vs-nn-violet-lime"
   ],
   "jobs": [
     {
@@ -111,6 +112,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/shvcZueO17o"
+    },
+    {
+      "jobId": "20261207-009-remix-1000-vs-nn-violet-lime",
+      "matchupId": "remix-1000-vs-nn-violet-lime",
+      "template": "math-race-3d",
+      "signature": "const_1000:const_1|const_1:pow_n_n",
+      "createdAt": "2026-12-07T12:58:13.909Z",
+      "winner": "right",
+      "durationSec": 16.733,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/vToNWo-_f9o"
     }
   ]
 }

@@ -1,40 +1,40 @@
 {
-  "requestId": "20261207123747-maze-hourglass-cyan",
+  "requestId": "20261207125714-remix-1000-vs-nn-violet-lime",
   "status": "completed",
-  "completedAt": "2026-12-07T12:52:45.268Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/47822060452",
-  "jobId": "20261207-008-maze-hourglass-cyan",
-  "template": "maze-fill",
-  "matchupId": "maze-hourglass-cyan",
-  "title": "Maze fill",
-  "formulaVs": "[maze-fill] Maze fill",
-  "winner": "filled",
-  "durationSec": 28,
+  "completedAt": "2026-12-07T13:32:12.835Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/47825359280",
+  "jobId": "20261207-009-remix-1000-vs-nn-violet-lime",
+  "template": "math-race-3d",
+  "matchupId": "remix-1000-vs-nn-violet-lime",
+  "title": "1,000 Swarm vs nⁿ Titan",
+  "formulaVs": "1,000 vs n^n",
+  "winner": "right",
+  "durationSec": 16.733,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/shvcZueO17o",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261207-008-maze-hourglass-cyan-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261207-008-maze-hourglass-cyan-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/vToNWo-_f9o",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261207-009-remix-1000-vs-nn-violet-lime-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261207-009-remix-1000-vs-nn-violet-lime-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "shvcZueO17o",
-      "url": "https://youtube.com/shorts/shvcZueO17o"
+      "id": "vToNWo-_f9o",
+      "url": "https://youtube.com/shorts/vToNWo-_f9o"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "18125126422990298"
+      "id": "17922647736539493"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "3695774783931626"
+      "id": "1805284934103536"
     },
     {
       "platform": "tiktok",
       "status": "published",
-      "id": "v_inbox_file~v2.7716543740827027464",
+      "id": "v_inbox_file~v2.7716554274131232789",
       "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
     },
     {
@@ -44,14 +44,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Which dead end did you think would fill last? Subscribe to VeloSim for daily calm physics!",
-    "tiktok": "Which dead end did you think would fill last? Full HD calming archive on YouTube (@velosim) — link in bio!",
-    "instagram": "Which dead end did you think would fill last? Full HD on YouTube (@velosim) — link in bio!",
-    "facebook": "Which dead end did you think would fill last? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "Be honest: which side did you pick before Level 5 — 1,000 or n^n? Subscribe & comment tomorrow's matchup!",
+    "tiktok": "Team 1,000 or Team n^n? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!",
+    "instagram": "Did you expect that ending? Comment your guess & watch the full HD archive on YouTube (@velosim) — link in bio!",
+    "facebook": "Which side are you on: 1,000 Balls or nⁿ Power? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "Maze fill — slow down and watch every dip fill",
-    "description": "Take a minute to slow down and breathe. Which dead end did you think would fill last? ▶ Watch full HD calming simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #maze #satisfying #relaxing #water #puzzle #velosim",
-    "pinnedComment": "Which dead end did you think would fill last? Full HD calming archive on YouTube (@velosim) — link in bio!"
+    "title": "1,000 vs n^n Math Simulation — Who wins?",
+    "description": "1,000 vs n^n 3D Math Race (1,000 Swarm vs nⁿ Titan). Wait for Level 5… Who did you bet on before Level 5? ▶ Watch full HD series & request tomorrow's battle on YouTube: search \"VeloSim\" (@velosim) — link in bio! #math #simulation #oddlysatisfying #physics #mathquiz #velosim",
+    "pinnedComment": "Team 1,000 or Team n^n? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!"
   }
 }
