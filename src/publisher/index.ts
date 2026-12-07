@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { MathRaceJob } from "../planner/schemas.js";
+import { getGitHubMediaConfig, uploadToGitHubMedia } from "./githubMediaStorage.js";
 import { buildR2Key, getR2Config, uploadToR2 } from "./r2Storage.js";
 import { publishToFacebook, publishToInstagram } from "./platforms/meta.js";
 import { publishToPinterest } from "./platforms/pinterest.js";
@@ -64,6 +65,25 @@ export async function publishJobOutputs(
     } catch (err) {
       console.error(
         `[R2] Upload warning: ${err instanceof Error ? err.message : String(err)}`
+      );
+    }
+  } else if (!dryRun && getGitHubMediaConfig()) {
+    try {
+      publicVideoUrl = await uploadToGitHubMedia(
+        finalVideoPath,
+        `${job.jobId}-final.mp4`,
+        "video/mp4"
+      );
+      if (fs.existsSync(thumbnailPath)) {
+        publicThumbUrl = await uploadToGitHubMedia(
+          thumbnailPath,
+          `${job.jobId}-thumbnail.jpg`,
+          "image/jpeg"
+        );
+      }
+    } catch (err) {
+      console.error(
+        `[GitHubMedia] Upload warning: ${err instanceof Error ? err.message : String(err)}`
       );
     }
   }

@@ -52,17 +52,24 @@ async function verifyPinterest(): Promise<string> {
 async function main(): Promise<void> {
   const doVerify = process.argv.includes("--verify");
 
+  const hasR2 = getMissingVars([
+    "R2_ACCOUNT_ID",
+    "R2_ACCESS_KEY_ID",
+    "R2_SECRET_ACCESS_KEY",
+    "R2_BUCKET_NAME",
+    "R2_PUBLIC_BASE_URL",
+  ]).length === 0;
+  const hasGhMedia = getMissingVars(["GH_MEDIA_TOKEN"]).length === 0;
+  const hasPublicHost = hasR2 || hasGhMedia;
+  const hostMissing = hasPublicHost ? [] : ["GH_MEDIA_TOKEN (or Cloudflare R2_*)"];
+
   const checks: CheckItem[] = [
     {
-      name: "Cloudflare R2 (for IG/FB)",
-      requiredVars: [
-        "R2_ACCOUNT_ID",
-        "R2_ACCESS_KEY_ID",
-        "R2_SECRET_ACCESS_KEY",
-        "R2_BUCKET_NAME",
-        "R2_PUBLIC_BASE_URL",
-      ],
-      notes: "Free 10GB/month public video URL host",
+      name: "Public Video Host (IG/FB)",
+      requiredVars: hasPublicHost ? [] : ["GH_MEDIA_TOKEN"],
+      notes: hasR2
+        ? "Cloudflare R2 configured"
+        : "Zero-card GitHub Releases (velosim-site)",
     },
     {
       name: "YouTube Shorts",
@@ -76,14 +83,14 @@ async function main(): Promise<void> {
     },
     {
       name: "Instagram Reels",
-      requiredVars: ["META_ACCESS_TOKEN", "IG_USER_ID", "R2_PUBLIC_BASE_URL"],
-      notes: "Requires IG Professional + R2 public URL",
+      requiredVars: ["META_ACCESS_TOKEN", "IG_USER_ID", ...hostMissing],
+      notes: "Requires IG Professional + Public video host",
       verify: verifyMeta,
     },
     {
       name: "Facebook Reels",
-      requiredVars: ["META_ACCESS_TOKEN", "FB_PAGE_ID", "R2_PUBLIC_BASE_URL"],
-      notes: "Requires FB Page + R2 public URL",
+      requiredVars: ["META_ACCESS_TOKEN", "FB_PAGE_ID", ...hostMissing],
+      notes: "Requires FB Page + Public video host",
       verify: verifyMeta,
     },
     {
