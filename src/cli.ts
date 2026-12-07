@@ -348,6 +348,11 @@ async function main() {
         instagram: job.captions.instagram.pinnedComment,
         facebook: job.captions.facebook.pinnedComment,
       },
+      tiktokDraft: {
+        title: job.captions.tiktok.title,
+        description: job.captions.tiktok.description,
+        pinnedComment: job.captions.tiktok.pinnedComment,
+      },
     };
 
     const lastReportPath = path.join(rootDir, "data", "last_publish_report.json");

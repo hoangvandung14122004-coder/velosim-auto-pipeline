@@ -54,6 +54,11 @@ export interface CloudPublishReport {
     reason?: string;
   }>;
   pinnedComments?: Record<string, string | undefined>;
+  tiktokDraft?: {
+    title: string;
+    description: string;
+    pinnedComment?: string;
+  };
 }
 
 export function assertCloudOrForceLocal(args: string[], actionName: string): void {
