@@ -3,12 +3,8 @@
     "3n-vs-n-factorial",
     "2n-vs-n3",
     "4n-vs-n-factorial",
-<<<<<<< Updated upstream
-    "2n-vs-n4"
-=======
     "2n-vs-n4",
     "n3-vs-n-factorial"
->>>>>>> Stashed changes
   ],
   "jobs": [
     {
@@ -51,8 +47,6 @@
         "instagram",
         "facebook"
       ]
-<<<<<<< Updated upstream
-=======
     },
     {
       "jobId": "20261207-005-n3-vs-n-factorial",
@@ -67,7 +61,6 @@
         "facebook"
       ],
       "youtubeUrl": "https://youtube.com/shorts/ll3t4BrTzPs"
->>>>>>> Stashed changes
     }
   ]
 }
