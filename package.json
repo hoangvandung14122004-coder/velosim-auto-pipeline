@@ -11,6 +11,7 @@
     "publish": "tsx src/cli.ts publish",
     "pipeline:one": "tsx src/cli.ts run-one",
     "auth:youtube": "tsx src/auth/youtubeAuth.ts",
+    "auth:tiktok": "tsx src/auth/tiktokAuth.ts",
     "check:publish": "tsx src/auth/checkConfig.ts"
   },
   "dependencies": {

@@ -49,6 +49,30 @@ async function verifyPinterest(): Promise<string> {
   return `VERIFIED (@${data.username ?? "Pinterest OK"})`;
 }
 
+async function verifyTikTok(): Promise<string> {
+  const clientKey = process.env.TIKTOK_CLIENT_KEY?.trim();
+  const clientSecret = process.env.TIKTOK_CLIENT_SECRET?.trim();
+  const refreshToken = process.env.TIKTOK_REFRESH_TOKEN?.trim();
+  if (!clientKey || !clientSecret || !refreshToken) {
+    return "READY (direct access token)";
+  }
+  const res = await fetch("https://open.tiktokapis.com/v2/oauth/token/", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_key: clientKey,
+      client_secret: clientSecret,
+      grant_type: "refresh_token",
+      refresh_token: refreshToken,
+    }),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) return `ERROR (${res.status})`;
+  const data = (await res.json()) as { access_token?: string; error?: string };
+  if (!data.access_token) return `ERROR (${data.error ?? "no access_token"})`;
+  return "VERIFIED (OAuth refresh OK)";
+}
+
 async function main(): Promise<void> {
   const doVerify = process.argv.includes("--verify");
 
@@ -101,8 +125,12 @@ async function main(): Promise<void> {
     },
     {
       name: "TikTok",
-      requiredVars: ["TIKTOK_ACCESS_TOKEN"],
+      requiredVars:
+        getMissingVars(["TIKTOK_ACCESS_TOKEN"]).length === 0
+          ? []
+          : ["TIKTOK_CLIENT_KEY", "TIKTOK_CLIENT_SECRET", "TIKTOK_REFRESH_TOKEN"],
       notes: `Privacy: ${process.env.TIKTOK_PRIVACY_LEVEL?.trim() || "SELF_ONLY"}`,
+      verify: verifyTikTok,
     },
   ];
 

@@ -2,19 +2,60 @@ import fs from "node:fs";
 import type { MathRaceJob } from "../../planner/schemas.js";
 import type { PlatformPublishResult } from "./youtube.js";
 
+async function resolveTikTokAccessToken(): Promise<string | null> {
+  const clientKey = process.env.TIKTOK_CLIENT_KEY?.trim();
+  const clientSecret = process.env.TIKTOK_CLIENT_SECRET?.trim();
+  const refreshToken = process.env.TIKTOK_REFRESH_TOKEN?.trim();
+
+  if (clientKey && clientSecret && refreshToken) {
+    const res = await fetch("https://open.tiktokapis.com/v2/oauth/token/", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        client_key: clientKey,
+        client_secret: clientSecret,
+        grant_type: "refresh_token",
+        refresh_token: refreshToken,
+      }),
+    });
+
+    if (!res.ok) {
+      throw new Error(`TikTok token refresh failed (${res.status}): ${await res.text()}`);
+    }
+
+    const data = (await res.json()) as {
+      access_token?: string;
+      error?: string;
+      error_description?: string;
+    };
+    if (!data.access_token) {
+      throw new Error(
+        `TikTok token refresh error: ${data.error_description || data.error || "missing access_token"}`
+      );
+    }
+    return data.access_token;
+  }
+
+  return process.env.TIKTOK_ACCESS_TOKEN?.trim() || null;
+}
+
 export async function publishToTikTok(
   job: MathRaceJob,
   videoPath: string,
   dryRun: boolean
 ): Promise<PlatformPublishResult> {
-  const token = process.env.TIKTOK_ACCESS_TOKEN?.trim();
   const privacyLevel = process.env.TIKTOK_PRIVACY_LEVEL?.trim() || "SELF_ONLY";
+  const hasRefreshCreds =
+    Boolean(process.env.TIKTOK_CLIENT_KEY?.trim()) &&
+    Boolean(process.env.TIKTOK_CLIENT_SECRET?.trim()) &&
+    Boolean(process.env.TIKTOK_REFRESH_TOKEN?.trim());
+  const hasDirectToken = Boolean(process.env.TIKTOK_ACCESS_TOKEN?.trim());
 
-  if (!token) {
+  if (!hasRefreshCreds && !hasDirectToken) {
     return {
       platform: "tiktok",
       status: dryRun ? "dry-run" : "skipped",
-      reason: "Missing TIKTOK_ACCESS_TOKEN",
+      reason: "Missing TIKTOK_REFRESH_TOKEN (or TIKTOK_ACCESS_TOKEN)",
     };
   }
 
@@ -23,6 +64,15 @@ export async function publishToTikTok(
       platform: "tiktok",
       status: "dry-run",
       reason: `Would upload to TikTok (${privacyLevel}): "${job.captions.tiktok.title}"`,
+    };
+  }
+
+  const token = await resolveTikTokAccessToken();
+  if (!token) {
+    return {
+      platform: "tiktok",
+      status: "skipped",
+      reason: "Missing TikTok access token",
     };
   }
 
