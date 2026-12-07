@@ -8,6 +8,8 @@
     "typecheck": "tsc --noEmit",
     "v": "tsx src/cli.ts v",
     "v:golden": "tsx src/cli.ts v --golden",
+    "v2": "tsx src/cli.ts v2",
+    "v2:golden": "tsx src/cli.ts v2 --golden",
     "v:schedule": "tsx src/cli.ts schedule-info",
     "v:status": "tsx src/cli.ts cloud-status",
     "cloud:worker": "tsx src/cli.ts cloud-worker",

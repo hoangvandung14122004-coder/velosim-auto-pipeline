@@ -214,6 +214,53 @@ export type MathRaceJob = z.infer<typeof MathRaceJobSchema>;
 export const VideoJobSchema = MathRaceJobSchema;
 export type VideoJob = MathRaceJob;
 
+export const CustomRemixSpecSchema = z
+  .object({
+    id: z.string().min(1).regex(/^[a-z0-9-]+$/),
+    sourceUrl: z.string().url().optional(),
+    transformationNotes: z.array(z.string().min(1)).min(1).optional(),
+    template: TemplateIdSchema,
+    title: z.string().min(1),
+    hook: z.string().min(1),
+    themeTag: z.string().min(1).optional(),
+    paletteId: z.string().min(1).optional(),
+    musicalScale: MusicalScaleSchema.optional(),
+    left: MatchupSideSchema.omit({ colorHex: true, glowHex: true, accentHex: true }).optional(),
+    right: MatchupSideSchema.omit({ colorHex: true, glowHex: true, accentHex: true }).optional(),
+    customPlateHPs: z.array(z.number().positive()).length(9).optional(),
+    physicsPopConfig: PhysicsPopConfigSchema.optional(),
+    wreckingRevealConfig: WreckingRevealConfigSchema.optional(),
+    mazeFillConfig: MazeFillConfigSchema.optional(),
+  })
+  .superRefine((val, ctx) => {
+    if (val.template === "math-race-3d" && (!val.left || !val.right)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "math-race-3d remix requires left and right",
+      });
+    }
+    if (val.template === "physics-pop" && !val.physicsPopConfig) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "physics-pop remix requires physicsPopConfig",
+      });
+    }
+    if (val.template === "wrecking-reveal-3d" && !val.wreckingRevealConfig) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "wrecking-reveal-3d remix requires wreckingRevealConfig",
+      });
+    }
+    if (val.template === "maze-fill" && !val.mazeFillConfig) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "maze-fill remix requires mazeFillConfig",
+      });
+    }
+  });
+
+export type CustomRemixSpec = z.infer<typeof CustomRemixSpecSchema>;
+
 export interface HistoryRecord {
   usedMatchupIds: string[];
   jobs: Array<{

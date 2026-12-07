@@ -24,7 +24,7 @@ import {
 } from "../src/planner/mathMatchups.js";
 import { PHYSICS_POP_SCENARIOS } from "../src/planner/physicsPopScenarios.js";
 import { MAZE_FILL_SCENARIOS } from "../src/planner/mazeFillScenarios.js";
-import { MathRaceJobSchema } from "../src/planner/schemas.js";
+import { MathRaceJobSchema, type CustomRemixSpec } from "../src/planner/schemas.js";
 import { formatSeoPackMarkdown } from "../src/planner/seoEngine.js";
 import { WRECKING_REVEAL_SCENARIOS } from "../src/planner/wreckingRevealScenarios.js";
 import { validateSimulationDryRun } from "../src/renderer/dryRunValidator.js";
@@ -478,5 +478,130 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       const qa = validateSimulationDryRun(job);
       expect(qa.valid, `60fps QA failed for ${s.template}: ${qa.reason}`).toBe(true);
     }
+  });
+});
+
+describe("/v2 Custom Remix Pipeline", () => {
+  it("validates, plans, dry-runs, and packages custom remixes without repeats", async () => {
+    const mathRemix: CustomRemixSpec = {
+      id: "remix-test-5n-vs-factorial",
+      sourceUrl: "https://www.instagram.com/reel/example-math/",
+      transformationNotes: [
+        "Changed constant swarm to 5^n vs n!",
+        "Flipped palette to violet-vs-lime",
+      ],
+      template: "math-race-3d",
+      title: "5ⁿ Swarm vs n! Remix",
+      hook: "5ⁿ Balls vs n! Power — Completely flipped ending!",
+      paletteId: "violet-vs-lime",
+      musicalScale: "lydian",
+      left: {
+        label: "5ⁿ Balls",
+        subtitle: "More Balls (Power = 1)",
+        formulaHtml: "5<sup>n</sup>",
+        formulaText: "5^n",
+        ballsExpr: "pow_5_n",
+        powerExpr: "const_1",
+      },
+      right: {
+        label: "n! Power",
+        subtitle: "1 Ball (More Power)",
+        formulaHtml: "n!",
+        formulaText: "n!",
+        ballsExpr: "const_1",
+        powerExpr: "factorial_n",
+      },
+    };
+
+    const popRemix: CustomRemixSpec = {
+      id: "remix-test-crusher-emerald",
+      sourceUrl: "https://www.instagram.com/reel/example-pop/",
+      transformationNotes: [
+        "Switched to twin-gear-crusher with 3x multiply factor",
+        "Changed palette to emerald/mint",
+      ],
+      template: "physics-pop",
+      title: "Emerald Twin Crusher",
+      hook: "Wait for the 780-ball overload!",
+      paletteId: "cyber-mint-vs-magenta",
+      musicalScale: "major",
+      physicsPopConfig: {
+        variant: "twin-gear-crusher",
+        variantLabel: "TWIN GEAR CRUSHER",
+        multiplyFactor: 3,
+        maxVisualBalls: 840,
+        breakThreshold: 780,
+        outerTeeth: 56,
+        innerTeeth: 16,
+        ringCount: 4,
+        polygonSides: 6,
+        ballPalette: ["#2dd4bf", "#38bdf8", "#a3e635", "#c4b5fd"],
+        metalColorHex: "#cbd5e1",
+        accentHex: "#2dd4bf",
+        minimalHud: true,
+      },
+    };
+
+    const mazeRemix: CustomRemixSpec = {
+      id: "remix-test-cups-indigo",
+      sourceUrl: "https://www.instagram.com/reel/example-maze/",
+      transformationNotes: [
+        "Converted to abc-cups mode with new mazeSeed 7777",
+        "Changed water color to cobalt blue",
+      ],
+      template: "maze-fill",
+      title: "Which cup does it reach first?",
+      hook: "Three indigo paths — A, B or C?",
+      mazeFillConfig: {
+        mode: "abc-cups",
+        headline: "Which cup does it reach first?",
+        cols: 19,
+        rows: 27,
+        mazeSeed: 7777,
+        waterColorHex: "#3b82f6",
+        waterGlowHex: "#93c5fd",
+        wallColorHex: "#334155",
+        bgColorHex: "#020408",
+      },
+    };
+
+    for (const remix of [mathRemix, popRemix, mazeRemix]) {
+      const job = await generateMathRaceJob({
+        rootDir: process.cwd(),
+        customRemix: remix,
+        width: 720,
+        height: 1280,
+        fps: 30,
+        allowRepeat: true,
+      });
+      expect(job.matchupId).toBe(remix.id);
+      const qa = validateSimulationDryRun(job);
+      expect(qa.valid, `Remix ${remix.id} failed QA: ${qa.reason}`).toBe(true);
+    }
+
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vnd-remix-"));
+    fs.mkdirSync(path.join(tmpRoot, "data"), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmpRoot, "data", "history.json"),
+      JSON.stringify({ usedMatchupIds: [], jobs: [] }),
+      "utf8"
+    );
+
+    const payload = buildCloudTriggerPayload(tmpRoot, {
+      customRemix: popRemix,
+      dryRunPublish: true,
+    });
+    expect(payload.template).toBe("physics-pop");
+    expect(payload.matchupId).toBe(popRemix.id);
+    expect(payload.customRemix?.sourceUrl).toBe(popRemix.sourceUrl);
+
+    fs.writeFileSync(
+      path.join(tmpRoot, "data", "history.json"),
+      JSON.stringify({ usedMatchupIds: [popRemix.id], jobs: [] }),
+      "utf8"
+    );
+    expect(() =>
+      buildCloudTriggerPayload(tmpRoot, { customRemix: popRemix })
+    ).toThrow(/already used/);
   });
 });

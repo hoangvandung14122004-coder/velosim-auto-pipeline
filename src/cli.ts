@@ -22,7 +22,12 @@ import {
   recordPlannedJobInHistory,
   resolveTemplateAlias,
 } from "./planner/ideaGenerator.js";
-import type { MathRaceJob, TemplateId } from "./planner/schemas.js";
+import {
+  CustomRemixSpecSchema,
+  type CustomRemixSpec,
+  type MathRaceJob,
+  type TemplateId,
+} from "./planner/schemas.js";
 import { formatSeoPackMarkdown } from "./planner/seoEngine.js";
 import { publishJobOutputs } from "./publisher/index.js";
 import { renderMathRaceVideo } from "./renderer/videoRenderer.js";
@@ -117,6 +122,7 @@ async function main() {
       [
         "Usage:",
         "  tsx src/cli.ts v [--template <math|pop|reveal|maze>] [--matchup <id>] [--dry-run-publish] [--golden] [--allow-repeat]",
+        "  tsx src/cli.ts v2 --remix-file <path/to/remix.json> [--dry-run-publish] [--golden] [--allow-repeat]",
         "  tsx src/cli.ts schedule-info",
         "  tsx src/cli.ts cloud-status [--request-id <id>]",
         "  tsx src/cli.ts cloud-worker [--template <math|pop|reveal|maze>] [--matchup <id>] [--dry-run-publish] [--force-local]",
@@ -202,6 +208,67 @@ async function main() {
     return;
   }
 
+  if (command === "v2") {
+    const remixFile = getFlag(args, "remix-file");
+    if (!remixFile) {
+      throw new Error("Missing --remix-file <path/to/remix.json> for /v2 remix dispatch.");
+    }
+    const absRemixPath = path.resolve(rootDir, remixFile);
+    const rawJson = JSON.parse(fs.readFileSync(absRemixPath, "utf8")) as unknown;
+    const customRemix = CustomRemixSpecSchema.parse(rawJson);
+
+    const dryRunPublish = hasFlag(args, "dry-run-publish") || hasFlag(args, "dry-run");
+    const allowRepeat = hasFlag(args, "allow-repeat");
+    const isGolden = hasFlag(args, "golden") || hasFlag(args, "schedule");
+
+    if (isGolden) {
+      const queued = await enqueueGoldenHourPipeline(rootDir, {
+        customRemix,
+        dryRunPublish,
+        allowRepeat,
+      });
+
+      console.log("\n=== /v2 Remix Golden Hour Queued (0% Local CPU/GPU) ===");
+      console.log(`  Queue ID:      ${queued.item.queueId}`);
+      console.log(`  Template:      ${queued.item.template ?? customRemix.template}`);
+      console.log(`  Remix ID:      ${customRemix.id}`);
+      if (customRemix.sourceUrl) {
+        console.log(`  Reference URL: ${customRemix.sourceUrl}`);
+      }
+      if (customRemix.transformationNotes?.length) {
+        console.log(`  Transforms:    ${customRemix.transformationNotes.join(" | ")}`);
+      }
+      console.log(`  Golden Slot:   ${queued.item.slotLabel}`);
+      console.log(`  Target VN:     ${queued.item.targetPublishVn}`);
+      console.log(`  Target UTC:    ${queued.item.targetPublishUtc}`);
+      console.log(`  Queue Size:    ${queued.queueLength}`);
+      return;
+    }
+
+    const dispatched = await dispatchCloudPipeline(rootDir, {
+      customRemix,
+      dryRunPublish,
+      allowRepeat,
+    });
+
+    console.log("\n=== /v2 Remix Cloud Dispatch Complete (0% Local CPU/GPU) ===");
+    console.log(`  Request ID:    ${dispatched.requestId}`);
+    console.log(`  Template:      ${dispatched.template ?? customRemix.template}`);
+    console.log(`  Remix ID:      ${customRemix.id}`);
+    if (customRemix.sourceUrl) {
+      console.log(`  Reference URL: ${customRemix.sourceUrl}`);
+    }
+    if (customRemix.transformationNotes?.length) {
+      console.log(`  Transforms:    ${customRemix.transformationNotes.join(" | ")}`);
+    }
+    console.log(
+      `  Mode:          ${dispatched.dryRunPublish ? "Cloud Dry-Run (No Social Post)" : "Cloud Render & Publish (0% local CPU/GPU)"}`
+    );
+    console.log(`  Actions URL:   ${dispatched.actionsUrl}`);
+    console.log(`  Check status:  npm run v:status -- --request-id ${dispatched.requestId}`);
+    return;
+  }
+
   if (command === "schedule-info") {
     const goldenHours = loadGoldenHours(rootDir);
     const nextSlot = getNextGoldenSlotUtc(new Date(), goldenHours);
@@ -248,6 +315,7 @@ async function main() {
     let requestId = `worker-${runId}`;
     let template: TemplateId | undefined = resolveTemplateAlias(getFlag(args, "template"));
     let matchupId = getFlag(args, "matchup");
+    let customRemix: CustomRemixSpec | undefined;
     let dryRunPublish = hasFlag(args, "dry-run-publish") || hasFlag(args, "dry-run");
     let allowRepeat = hasFlag(args, "allow-repeat");
 
@@ -261,6 +329,7 @@ async function main() {
       if (queued) {
         template = queued.template || template;
         matchupId = queued.matchupId;
+        customRemix = queued.customRemix;
         dryRunPublish = queued.dryRunPublish;
         requestId = queued.queueId;
         console.log(
@@ -278,6 +347,7 @@ async function main() {
         requestId = trigger.requestId || requestId;
         template = template || trigger.template;
         matchupId = matchupId || trigger.matchupId;
+        customRemix = trigger.customRemix;
         dryRunPublish = dryRunPublish || Boolean(trigger.dryRunPublish);
         allowRepeat = allowRepeat || Boolean(trigger.allowRepeat);
       }
@@ -293,6 +363,7 @@ async function main() {
       template,
       autoRotateTemplates: true,
       matchupId,
+      customRemix,
       forbidRepeat: !allowRepeat,
     });
 

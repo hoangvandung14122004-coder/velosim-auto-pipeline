@@ -29,7 +29,9 @@ import {
   scanLocalOutputUsedIds,
 } from "./historySync.js";
 import {
+  CustomRemixSpecSchema,
   MathRaceJobSchema,
+  type CustomRemixSpec,
   type HistoryRecord,
   type MathRaceJob,
   type TemplateId,
@@ -70,6 +72,7 @@ export interface PlanOptions {
   template?: TemplateId;
   autoRotateTemplates?: boolean;
   matchupId?: string;
+  customRemix?: CustomRemixSpec;
   width?: number;
   height?: number;
   fps?: number;
@@ -489,7 +492,153 @@ export async function generateMathRaceJob(
 
   let rawJob: MathRaceJob;
 
-  if (targetTemplate === "physics-pop") {
+  if (options.customRemix) {
+    const remix = CustomRemixSpecSchema.parse(options.customRemix);
+    const usedSet = buildUsedIdSet(history, extraUsedIds);
+    if (forbidRepeat && usedSet.has(remix.id)) {
+      throw new Error(`Remix "${remix.id}" was already used in a previous video.`);
+    }
+
+    const cycleIndex = history.jobs.length;
+    const palette =
+      (remix.paletteId
+        ? PALETTE_PRESETS.find((p) => p.id === remix.paletteId)
+        : undefined) ?? PALETTE_PRESETS[cycleIndex % PALETTE_PRESETS.length];
+    const musicalScale =
+      remix.musicalScale ?? MUSICAL_SCALES[cycleIndex % MUSICAL_SCALES.length];
+
+    if (remix.template === "physics-pop" && remix.physicsPopConfig) {
+      const scenario: PhysicsPopScenarioTemplate = {
+        id: remix.id,
+        title: remix.title,
+        hook: remix.hook,
+        config: remix.physicsPopConfig,
+      };
+      rawJob = {
+        jobId: `${dateStamp}-${seq}-${remix.id}`,
+        createdAt: now.toISOString(),
+        template: "physics-pop",
+        matchupId: remix.id,
+        channelName: brand.channelName,
+        seriesTag: `${brand.channelName.toUpperCase()} | PHYSICS POP`,
+        handle: brand.handle,
+        youtubeUrl,
+        watermarkText,
+        title: remix.title,
+        hook: remix.hook,
+        physicsPopConfig: remix.physicsPopConfig,
+        palette,
+        musicalScale,
+        ...sharedVideoFields,
+        captions: buildPhysicsPopSeoCaptions(scenario, brand.handle, {
+          channelName: brand.channelName,
+          youtubeUrl,
+        }),
+      };
+    } else if (remix.template === "wrecking-reveal-3d" && remix.wreckingRevealConfig) {
+      const scenario: WreckingRevealScenarioTemplate = {
+        id: remix.id,
+        title: remix.title,
+        hook: remix.hook,
+        config: remix.wreckingRevealConfig,
+      };
+      rawJob = {
+        jobId: `${dateStamp}-${seq}-${remix.id}`,
+        createdAt: now.toISOString(),
+        template: "wrecking-reveal-3d",
+        matchupId: remix.id,
+        channelName: brand.channelName,
+        seriesTag: `${brand.channelName.toUpperCase()} | GUESS THE PICTURE`,
+        handle: brand.handle,
+        youtubeUrl,
+        watermarkText,
+        title: remix.title,
+        hook: remix.hook,
+        wreckingRevealConfig: remix.wreckingRevealConfig,
+        palette,
+        musicalScale,
+        ...sharedVideoFields,
+        captions: buildWreckingRevealSeoCaptions(scenario, brand.handle, {
+          channelName: brand.channelName,
+          youtubeUrl,
+        }),
+      };
+    } else if (remix.template === "maze-fill" && remix.mazeFillConfig) {
+      const scenario: MazeFillScenarioTemplate = {
+        id: remix.id,
+        title: remix.title,
+        hook: remix.hook,
+        config: remix.mazeFillConfig,
+      };
+      rawJob = {
+        jobId: `${dateStamp}-${seq}-${remix.id}`,
+        createdAt: now.toISOString(),
+        template: "maze-fill",
+        matchupId: remix.id,
+        channelName: brand.channelName,
+        seriesTag: `${brand.channelName.toUpperCase()} | MAZE FILL`,
+        handle: brand.handle,
+        youtubeUrl,
+        watermarkText,
+        title: remix.title,
+        hook: remix.hook,
+        mazeFillConfig: remix.mazeFillConfig,
+        palette,
+        musicalScale,
+        ...sharedVideoFields,
+        captions: buildMazeFillSeoCaptions(scenario, brand.handle, {
+          channelName: brand.channelName,
+          youtubeUrl,
+        }),
+      };
+    } else if (remix.left && remix.right) {
+      const matchup: MatchupTemplate = {
+        id: remix.id,
+        title: remix.title,
+        hook: remix.hook,
+        themeTag: remix.themeTag ?? "CREATIVE REMIX",
+        left: remix.left,
+        right: remix.right,
+        customPlateHPs: remix.customPlateHPs,
+      };
+      const plateHPs = calibratePlateHPs(matchup);
+      rawJob = {
+        jobId: `${dateStamp}-${seq}-${remix.id}`,
+        createdAt: now.toISOString(),
+        template: "math-race-3d",
+        matchupId: remix.id,
+        channelName: brand.channelName,
+        seriesTag: brand.seriesTag,
+        handle: brand.handle,
+        youtubeUrl,
+        watermarkText,
+        title: remix.title,
+        hook: remix.hook,
+        left: {
+          ...remix.left,
+          colorHex: palette.leftColor,
+          glowHex: palette.leftGlow,
+          accentHex: palette.leftAccent,
+        },
+        right: {
+          ...remix.right,
+          colorHex: palette.rightColor,
+          glowHex: palette.rightGlow,
+          accentHex: palette.rightAccent,
+        },
+        plateHPs,
+        palette,
+        musicalScale,
+        ...sharedVideoFields,
+        captions: buildPlatformSeoCaptions(matchup, brand.handle, {
+          channelName: brand.channelName,
+          youtubeUrl,
+        }),
+      };
+    } else {
+      throw new Error(`Invalid customRemix payload for template ${remix.template}`);
+    }
+  } else if (targetTemplate === "physics-pop") {
     const { scenario, cycleIndex } = pickNextPhysicsPopScenario(
       history,
       options.matchupId,

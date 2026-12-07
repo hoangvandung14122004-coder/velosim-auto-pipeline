@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { syncRemoteHistory } from "../planner/historySync.js";
 import {
+  generateMathRaceJob,
   inferTemplateFromMatchupId,
   loadHistory,
   pickNextMatchup,
@@ -11,7 +12,12 @@ import {
   pickNextTemplate,
   pickNextWreckingRevealScenario,
 } from "../planner/ideaGenerator.js";
-import type { TemplateId } from "../planner/schemas.js";
+import {
+  CustomRemixSpecSchema,
+  type CustomRemixSpec,
+  type TemplateId,
+} from "../planner/schemas.js";
+import { validateSimulationDryRun } from "../renderer/dryRunValidator.js";
 import {
   getNextGoldenSlotUtc,
   loadGoldenHours,
@@ -24,6 +30,7 @@ export interface CloudTriggerPayload {
   requestId: string;
   template?: TemplateId;
   matchupId: string;
+  customRemix?: CustomRemixSpec;
   dryRunPublish: boolean;
   allowRepeat?: boolean;
   requestedAt: string;
@@ -118,16 +125,61 @@ function pickScenarioForCloud(
   return { template: "math-race-3d", matchupId: matchup.id };
 }
 
+export async function validateCustomRemixDryRun(
+  rootDir: string,
+  customRemix: CustomRemixSpec
+): Promise<{ winner: string; durationSec: number }> {
+  const probeJob = await generateMathRaceJob({
+    rootDir,
+    customRemix,
+    width: 720,
+    height: 1280,
+    fps: 30,
+    allowRepeat: true,
+  });
+  const qa = validateSimulationDryRun(probeJob);
+  if (!qa.valid || qa.winner === null) {
+    throw new Error(
+      `Custom remix "${customRemix.id}" failed dry-run QA: ${qa.reason ?? "unknown error"}`
+    );
+  }
+  return { winner: qa.winner, durationSec: qa.durationSec };
+}
+
 export function buildCloudTriggerPayload(
   rootDir: string,
   options: {
     template?: TemplateId;
     matchupId?: string;
+    customRemix?: CustomRemixSpec;
     dryRunPublish?: boolean;
     allowRepeat?: boolean;
   } = {}
 ): CloudTriggerPayload {
   const queue = loadGoldenQueue(rootDir);
+  if (options.customRemix) {
+    const remix = CustomRemixSpecSchema.parse(options.customRemix);
+    const history = loadHistory(rootDir);
+    const usedIds = new Set<string>([
+      ...history.usedMatchupIds,
+      ...history.jobs.map((j) => j.matchupId),
+      ...queue.map((q) => q.matchupId),
+    ]);
+    if (!options.allowRepeat && usedIds.has(remix.id)) {
+      throw new Error(`Remix "${remix.id}" was already used or is already queued.`);
+    }
+    const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+    return {
+      requestId: `${stamp}-${remix.id}`,
+      template: remix.template,
+      matchupId: remix.id,
+      customRemix: remix,
+      dryRunPublish: Boolean(options.dryRunPublish),
+      ...(options.allowRepeat ? { allowRepeat: true } : {}),
+      requestedAt: new Date().toISOString(),
+    };
+  }
+
   const reservedTemplates = queue
     .map((q) => q.template)
     .filter((t): t is TemplateId => Boolean(t));
@@ -157,10 +209,15 @@ export async function dispatchCloudPipeline(
   options: {
     template?: TemplateId;
     matchupId?: string;
+    customRemix?: CustomRemixSpec;
     dryRunPublish?: boolean;
     allowRepeat?: boolean;
   } = {}
 ): Promise<CloudTriggerPayload & { actionsUrl: string }> {
+  if (options.customRemix) {
+    await validateCustomRemixDryRun(rootDir, options.customRemix);
+  }
+
   try {
     execFileSync("git", ["pull", "--rebase", "--autostash", "origin", "main"], {
       cwd: rootDir,
@@ -209,10 +266,15 @@ export async function enqueueGoldenHourPipeline(
   options: {
     template?: TemplateId;
     matchupId?: string;
+    customRemix?: CustomRemixSpec;
     dryRunPublish?: boolean;
     allowRepeat?: boolean;
   } = {}
 ): Promise<{ item: GoldenQueueItem; queueLength: number }> {
+  if (options.customRemix) {
+    await validateCustomRemixDryRun(rootDir, options.customRemix);
+  }
+
   try {
     execFileSync("git", ["pull", "--rebase", "--autostash", "origin", "main"], {
       cwd: rootDir,
@@ -227,16 +289,38 @@ export async function enqueueGoldenHourPipeline(
 
   await syncRemoteHistory(rootDir);
   const queue = loadGoldenQueue(rootDir);
-  const reservedTemplates = queue
-    .map((q) => q.template)
-    .filter((t): t is TemplateId => Boolean(t));
-  const { template, matchupId } = pickScenarioForCloud(rootDir, {
-    template: options.template,
-    matchupId: options.matchupId,
-    allowRepeat: options.allowRepeat,
-    extraUsedIds: queue.map((q) => q.matchupId),
-    extraReservedTemplates: reservedTemplates,
-  });
+
+  let template: TemplateId;
+  let matchupId: string;
+  let parsedRemix: CustomRemixSpec | undefined;
+
+  if (options.customRemix) {
+    parsedRemix = CustomRemixSpecSchema.parse(options.customRemix);
+    const history = loadHistory(rootDir);
+    const usedIds = new Set<string>([
+      ...history.usedMatchupIds,
+      ...history.jobs.map((j) => j.matchupId),
+      ...queue.map((q) => q.matchupId),
+    ]);
+    if (!options.allowRepeat && usedIds.has(parsedRemix.id)) {
+      throw new Error(`Remix "${parsedRemix.id}" was already used or is already queued.`);
+    }
+    template = parsedRemix.template;
+    matchupId = parsedRemix.id;
+  } else {
+    const reservedTemplates = queue
+      .map((q) => q.template)
+      .filter((t): t is TemplateId => Boolean(t));
+    const picked = pickScenarioForCloud(rootDir, {
+      template: options.template,
+      matchupId: options.matchupId,
+      allowRepeat: options.allowRepeat,
+      extraUsedIds: queue.map((q) => q.matchupId),
+      extraReservedTemplates: reservedTemplates,
+    });
+    template = picked.template;
+    matchupId = picked.matchupId;
+  }
 
   const afterDate =
     queue.length > 0
@@ -250,6 +334,7 @@ export async function enqueueGoldenHourPipeline(
     queueId: `golden-${stamp}-${matchupId}`,
     template,
     matchupId,
+    ...(parsedRemix ? { customRemix: parsedRemix } : {}),
     dryRunPublish: Boolean(options.dryRunPublish),
     targetPublishUtc: nextSlot.publishAt.toISOString(),
     targetPublishVn: nextSlot.vnFormatted,

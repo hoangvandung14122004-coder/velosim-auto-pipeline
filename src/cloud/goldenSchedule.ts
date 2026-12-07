@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { TemplateId } from "../planner/schemas.js";
+import type { CustomRemixSpec, TemplateId } from "../planner/schemas.js";
 
 export interface GoldenHourSlot {
   id: string;
@@ -15,6 +15,7 @@ export interface GoldenQueueItem {
   queueId: string;
   template?: TemplateId;
   matchupId: string;
+  customRemix?: CustomRemixSpec;
   dryRunPublish: boolean;
   targetPublishUtc: string;
   targetPublishVn: string;
