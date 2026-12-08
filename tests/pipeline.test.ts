@@ -39,6 +39,9 @@ describe("Math Matchups & Evaluators", () => {
     expect(evaluateExpr("factorial_n", 9)).toBe(362880);
     expect(evaluateExpr("const_999", 5)).toBe(999);
     expect(evaluateExpr("const_10000", 9)).toBe(10000);
+    expect(evaluateExpr("const_50000", 5)).toBe(50000);
+    expect(evaluateExpr("factorial_n_plus_3", 1)).toBe(24);
+    expect(evaluateExpr("factorial_n_plus_3", 4)).toBe(5040);
     expect(evaluateExpr("pow_n_n", 4)).toBe(256);
   });
 

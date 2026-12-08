@@ -95,6 +95,8 @@ export function evaluateExpr(expr: ExprType, n: number): number {
       return 6666;
     case "const_10000":
       return 10000;
+    case "const_50000":
+      return 50000;
     case "linear_n":
       return n;
     case "square_n":
@@ -119,6 +121,8 @@ export function evaluateExpr(expr: ExprType, n: number): number {
       return Math.pow(n, n);
     case "factorial_n":
       return factorial(n);
+    case "factorial_n_plus_3":
+      return factorial(n + 3);
     case "fibonacci_n":
       return fibonacci(n + 1); // F_2=2, F_3=3, F_4=5, F_5=8, ...
     case "double_factorial_n":
@@ -750,6 +754,98 @@ export const MATH_MATCHUPS: MatchupTemplate[] = [
       powerExpr: "factorial_n",
     },
     customPlateHPs: [2, 10, 30, 120, 600, 3200, 22000, 180000, 1600000],
+  },
+  {
+    id: "n4-vs-n-factorial",
+    title: "Quartic Swarm vs n!",
+    hook: "n⁴ Balls vs n! Power — Can 1 ball outlast 6,561 balls?",
+    themeTag: "QUARTIC VS FACTORIAL",
+    left: {
+      label: "n⁴ Balls",
+      subtitle: "More Balls (Power = 1)",
+      formulaHtml: "n<sup>4</sup>",
+      formulaText: "n^4",
+      ballsExpr: "fourth_n",
+      powerExpr: "const_1",
+    },
+    right: {
+      label: "n! Power",
+      subtitle: "1 Ball (Factorial)",
+      formulaHtml: "n!",
+      formulaText: "n!",
+      ballsExpr: "const_1",
+      powerExpr: "factorial_n",
+    },
+    customPlateHPs: [3, 16, 75, 280, 1100, 4500, 22000, 120000, 1000000],
+  },
+  {
+    id: "nn-vs-n-plus-3-factorial",
+    title: "nⁿ vs (n+3)! Paradox",
+    hook: "Self Power (nⁿ) vs Head-Start (n+3)! — Watch the LAST glass!",
+    themeTag: "FINITE HORIZON PARADOX",
+    left: {
+      label: "nⁿ Power",
+      subtitle: "1 Ball (Self Power)",
+      formulaHtml: "n<sup>n</sup>",
+      formulaText: "n^n",
+      ballsExpr: "const_1",
+      powerExpr: "pow_n_n",
+    },
+    right: {
+      label: "(n+3)! Power",
+      subtitle: "1 Ball (+3 Head Start)",
+      formulaHtml: "(n+3)!",
+      formulaText: "(n+3)!",
+      ballsExpr: "const_1",
+      powerExpr: "factorial_n_plus_3",
+    },
+    customPlateHPs: [40, 300, 2000, 16000, 140000, 1400000, 15000000, 180000000, 2200000000],
+  },
+  {
+    id: "50000-constant-vs-nn",
+    title: "50,000 Swarm vs nⁿ",
+    hook: "50,000 Balls vs 1 Ball (nⁿ Power) — Blink and you'll miss Level 7!",
+    themeTag: "HYPER COMEBACK",
+    left: {
+      label: "50,000 Balls",
+      subtitle: "Constant 50,000",
+      formulaHtml: "50,000",
+      formulaText: "50,000",
+      ballsExpr: "const_50000",
+      powerExpr: "const_1",
+    },
+    right: {
+      label: "nⁿ Power",
+      subtitle: "1 Ball (nⁿ Power)",
+      formulaHtml: "n<sup>n</sup>",
+      formulaText: "n^n",
+      ballsExpr: "const_1",
+      powerExpr: "pow_n_n",
+    },
+    customPlateHPs: [4, 18, 120, 1100, 14000, 200000, 3500000, 70000000, 1600000000],
+  },
+  {
+    id: "n2-vs-2n",
+    title: "Square Swarm vs 2ⁿ",
+    hook: "More Balls (n²) vs More Power (2ⁿ) — Watch until the end!",
+    themeTag: "CLASSIC EXPONENTIAL",
+    left: {
+      label: "n² Balls",
+      subtitle: "More Balls (Power = 1)",
+      formulaHtml: "n<sup>2</sup>",
+      formulaText: "n^2",
+      ballsExpr: "square_n",
+      powerExpr: "const_1",
+    },
+    right: {
+      label: "2ⁿ Power",
+      subtitle: "1 Ball (Doubling Power)",
+      formulaHtml: "2<sup>n</sup>",
+      formulaText: "2^n",
+      ballsExpr: "const_1",
+      powerExpr: "pow_2_n",
+    },
+    customPlateHPs: [4, 12, 30, 65, 130, 260, 520, 1100, 2400],
   },
 ];
 
