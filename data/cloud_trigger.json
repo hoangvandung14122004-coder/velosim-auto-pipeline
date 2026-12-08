@@ -1,51 +1,7 @@
 {
-  "requestId": "20261207125714-remix-1000-vs-nn-violet-lime",
-  "template": "math-race-3d",
-  "matchupId": "remix-1000-vs-nn-violet-lime",
-  "customRemix": {
-    "id": "remix-1000-vs-nn-violet-lime",
-    "sourceUrl": "https://www.instagram.com/reel/DfVwgMQgUWv/",
-    "transformationNotes": [
-      "Upgraded 2D flat bars to 3D dual glass shafts with shattering glass plates & shockwaves",
-      "Changed formula from 9,999 vs n! to 1,000 Constant vs n^n hyper-exponential across 9 plates up to 1B HP",
-      "Flipped palette from cyan/red to violet-vs-lime on 3D cosmic studio background",
-      "Synthesized original Lydian marimba + glass-shatter ASMR audio",
-      "Rewrote hook, title, and captions with VeloSim logo & anti-theft watermark"
-    ],
-    "template": "math-race-3d",
-    "title": "1,000 Swarm vs nⁿ Titan",
-    "hook": "1,000 balls sprint ahead early — until nⁿ wakes up at Level 5!",
-    "themeTag": "HYPER-EXPONENTIAL COMEBACK",
-    "paletteId": "violet-vs-lime",
-    "musicalScale": "lydian",
-    "left": {
-      "label": "1,000 Balls",
-      "subtitle": "Constant 1,000 Swarm",
-      "formulaHtml": "1,000",
-      "formulaText": "1,000",
-      "ballsExpr": "const_1000",
-      "powerExpr": "const_1"
-    },
-    "right": {
-      "label": "nⁿ Power",
-      "subtitle": "1 Ball (Hyper Power)",
-      "formulaHtml": "n<sup>n</sup>",
-      "formulaText": "n^n",
-      "ballsExpr": "const_1",
-      "powerExpr": "pow_n_n"
-    },
-    "customPlateHPs": [
-      2,
-      12,
-      80,
-      750,
-      9000,
-      140000,
-      2500000,
-      50000000,
-      1000000000
-    ]
-  },
+  "requestId": "20261208133312-reveal-space-rocket",
+  "template": "wrecking-reveal-3d",
+  "matchupId": "reveal-space-rocket",
   "dryRunPublish": false,
-  "requestedAt": "2026-12-07T12:57:14.186Z"
+  "requestedAt": "2026-12-08T13:33:12.031Z"
 }
