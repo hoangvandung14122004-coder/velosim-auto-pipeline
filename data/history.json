@@ -8,7 +8,8 @@
     "pop-planetary-candy-crunch",
     "reveal-lighthouse-coast",
     "maze-hourglass-cyan",
-    "remix-1000-vs-nn-violet-lime"
+    "remix-1000-vs-nn-violet-lime",
+    "pop-planetary-neon-overdrive"
   ],
   "jobs": [
     {
@@ -128,6 +129,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/vToNWo-_f9o"
+    },
+    {
+      "jobId": "20261208-010-pop-planetary-neon-overdrive",
+      "matchupId": "pop-planetary-neon-overdrive",
+      "template": "physics-pop",
+      "signature": "physics-pop:pop-planetary-neon-overdrive",
+      "createdAt": "2026-12-08T03:13:52.663Z",
+      "winner": "shatter",
+      "durationSec": 26.917,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/v48wxP8vyzQ"
     }
   ]
 }
