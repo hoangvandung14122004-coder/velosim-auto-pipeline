@@ -1,57 +1,7 @@
 {
-  "requestId": "cron-47977050745",
-  "status": "completed",
-  "completedAt": "2026-12-08T03:29:10.503Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/47977050745",
-  "jobId": "20261208-010-pop-planetary-neon-overdrive",
-  "template": "physics-pop",
-  "matchupId": "pop-planetary-neon-overdrive",
-  "title": "Neon Gear Reactor",
-  "formulaVs": "[physics-pop] Neon Gear Reactor",
-  "winner": "shatter",
-  "durationSec": 26.917,
-  "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/v48wxP8vyzQ",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261208-010-pop-planetary-neon-overdrive-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261208-010-pop-planetary-neon-overdrive-thumbnail.jpg",
-  "results": [
-    {
-      "platform": "youtube",
-      "status": "published",
-      "id": "v48wxP8vyzQ",
-      "url": "https://youtube.com/shorts/v48wxP8vyzQ"
-    },
-    {
-      "platform": "instagram",
-      "status": "published",
-      "id": "18501587197111830"
-    },
-    {
-      "platform": "facebook",
-      "status": "published",
-      "id": "1899724961213581"
-    },
-    {
-      "platform": "tiktok",
-      "status": "published",
-      "id": "v_inbox_file~v2.7716769488871540737",
-      "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
-    },
-    {
-      "platform": "pinterest",
-      "status": "skipped",
-      "reason": "Missing PINTEREST_ACCESS_TOKEN or PINTEREST_BOARD_ID"
-    }
-  ],
-  "pinnedComments": {
-    "youtube": "At what ball count did you think it would shatter? Subscribe & comment your next physics experiment idea!",
-    "tiktok": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!",
-    "instagram": "At what % pressure did you know it was over? Full HD archive on YouTube (@velosim) — link in bio!",
-    "facebook": "How many balls did it take before breaking? Watch full HD on YouTube: https://www.youtube.com/@velosim"
-  },
-  "tiktokDraft": {
-    "title": "What happens when balls keep multiplying? Neon Gear Reactor",
-    "description": "What happens when the balls keep multiplying? (Neon Gear Reactor) Wait until pressure hits 100%… At what count did you think it would break? ▶ Watch full HD series & suggest tomorrow's simulation on YouTube: search \"VeloSim\" (@velosim) — link in bio! #physics #satisfying #oddlysatisfying #simulation #asmr #velosim",
-    "pinnedComment": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!"
-  }
+  "requestId": "20261207125714-remix-1000-vs-nn-violet-lime",
+  "status": "failed",
+  "completedAt": "2026-12-08T11:54:32.087Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/48048575265",
+  "reason": "Cloud worker step failed — inspect GitHub Actions run logs."
 }
