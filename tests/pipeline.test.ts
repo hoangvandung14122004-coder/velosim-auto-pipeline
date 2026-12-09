@@ -149,8 +149,8 @@ describe("Deterministic Simulation Dry-Run QA", () => {
     const qa = validateSimulationDryRun(job);
     expect(qa.valid).toBe(true);
     expect(qa.winner).toBe("right");
-    expect(qa.durationSec).toBeGreaterThanOrEqual(15);
-    expect(qa.durationSec).toBeLessThanOrEqual(45);
+    expect(qa.durationSec).toBeGreaterThanOrEqual(40);
+    expect(qa.durationSec).toBeLessThanOrEqual(75);
     expect(qa.audioEvents.length).toBeGreaterThan(20);
   });
 
@@ -325,8 +325,8 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       const qa = validateSimulationDryRun(job);
       expect(qa.valid, `physics-pop ${id} failed QA: ${qa.reason}`).toBe(true);
       expect(qa.winner).toBe("shatter");
-      expect(qa.durationSec).toBeGreaterThanOrEqual(14);
-      expect(qa.durationSec).toBeLessThanOrEqual(48);
+      expect(qa.durationSec).toBeGreaterThanOrEqual(45);
+      expect(qa.durationSec).toBeLessThanOrEqual(75);
       expect(job.captions.youtube.title.length).toBeLessThanOrEqual(70);
       expect(job.captions.pinterest.description).not.toContain("#");
     }
@@ -348,8 +348,8 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       const qa = validateSimulationDryRun(job);
       expect(qa.valid, `wrecking-reveal ${id} failed QA: ${qa.reason}`).toBe(true);
       expect(qa.winner).toBe("revealed");
-      expect(qa.durationSec).toBeGreaterThanOrEqual(16);
-      expect(qa.durationSec).toBeLessThanOrEqual(52);
+      expect(qa.durationSec).toBeGreaterThanOrEqual(45);
+      expect(qa.durationSec).toBeLessThanOrEqual(75);
 
       // Spoiler-free verification: revealName must never appear in titles/captions
       const revealName = job.wreckingRevealConfig!.revealName.toLowerCase();
@@ -395,8 +395,8 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       });
       const qa = validateSimulationDryRun(job);
       expect(qa.valid, `maze-fill ${id} failed QA: ${qa.reason}`).toBe(true);
-      expect(qa.durationSec).toBeGreaterThanOrEqual(16);
-      expect(qa.durationSec).toBeLessThanOrEqual(48);
+      expect(qa.durationSec).toBeGreaterThanOrEqual(45);
+      expect(qa.durationSec).toBeLessThanOrEqual(75);
       expect(job.captions.youtube.title.length).toBeLessThanOrEqual(70);
       expect(job.captions.pinterest.description).not.toContain("#");
       if (job.mazeFillConfig?.mode === "abc-cups") {

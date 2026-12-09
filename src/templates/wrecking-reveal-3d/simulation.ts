@@ -75,9 +75,9 @@ export class WreckingRevealSimulation {
   public audioEvents: AudioEvent[] = [];
 
   private rng: () => number;
-  private readonly introSec = 1.5;
-  private readonly swingDurationSec = 3.25;
-  private readonly revealHoldSec = 2.6;
+  private readonly introSec = 2.2;
+  private readonly swingDurationSec = 7.55;
+  private readonly revealHoldSec = 3.8;
   private lastPianoTime = -2.0;
   private lastClatterTime = -1.0;
   private revealSoundFired = false;

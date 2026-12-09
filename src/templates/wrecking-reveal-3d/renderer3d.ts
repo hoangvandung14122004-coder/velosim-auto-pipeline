@@ -24,14 +24,19 @@ export class WreckingRevealSceneController {
   private cableMesh!: THREE.Mesh;
   private dummy = new THREE.Object3D();
 
+  private isSoftwareWebGL(): boolean {
+    return /Linux/i.test(navigator.userAgent);
+  }
+
   public init(job: MathRaceJob): void {
     this.job = job;
     this.sim = new WreckingRevealSimulation(job);
+    const softwareGl = this.isSoftwareWebGL();
 
     const canvas = document.getElementById("webgl-canvas") as HTMLCanvasElement;
     this.renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: !softwareGl,
       alpha: false,
       powerPreference: "high-performance",
       preserveDrawingBuffer: true,
@@ -41,7 +46,7 @@ export class WreckingRevealSceneController {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.12;
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = !softwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
@@ -172,7 +177,12 @@ export class WreckingRevealSceneController {
     this.scene.add(this.brickInstanced);
 
     // Glossy obsidian metallic wrecking ball
-    const ballGeo = new THREE.SphereGeometry(this.sim.ballRadius, 40, 32);
+    const softwareGl = this.isSoftwareWebGL();
+    const ballGeo = new THREE.SphereGeometry(
+      this.sim.ballRadius,
+      softwareGl ? 24 : 40,
+      softwareGl ? 18 : 32
+    );
     const ballMat = new THREE.MeshStandardMaterial({
       color: cfg.ballColorHex,
       roughness: 0.14,

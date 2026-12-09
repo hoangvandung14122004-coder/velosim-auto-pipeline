@@ -68,6 +68,10 @@ class MathRaceSceneController implements SceneController {
 
   private dummy = new THREE.Object3D();
 
+  private isSoftwareWebGL(): boolean {
+    return /Linux/i.test(navigator.userAgent);
+  }
+
   public init(job: MathRaceJob): void {
     if (!job.left || !job.right) {
       throw new Error(`Job ${job.jobId} missing math-race-3d left/right config`);
@@ -76,6 +80,7 @@ class MathRaceSceneController implements SceneController {
     this.leftSide = job.left;
     this.rightSide = job.right;
     this.sim = new MathRaceSimulation(job);
+    const softwareGl = this.isSoftwareWebGL();
 
     const canvas = document.getElementById("webgl-canvas") as HTMLCanvasElement;
     const width = job.width;
@@ -83,7 +88,7 @@ class MathRaceSceneController implements SceneController {
 
     this.renderer = new THREE.WebGLRenderer({
       canvas,
-      antialias: true,
+      antialias: !softwareGl,
       alpha: false,
       powerPreference: "high-performance",
       preserveDrawingBuffer: true,
@@ -93,7 +98,7 @@ class MathRaceSceneController implements SceneController {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.15;
-    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.enabled = !softwareGl;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
@@ -287,7 +292,8 @@ class MathRaceSceneController implements SceneController {
     }
 
     // Instanced balls (left & right)
-    const sphereGeo = new THREE.SphereGeometry(1, 24, 18);
+    const softwareGl = this.isSoftwareWebGL();
+    const sphereGeo = new THREE.SphereGeometry(1, softwareGl ? 16 : 24, softwareGl ? 12 : 18);
     const leftBallMat = new THREE.MeshStandardMaterial({
       color: this.leftSide.accentHex,
       emissive: this.leftSide.glowHex,

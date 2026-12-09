@@ -138,7 +138,7 @@ export class MathRaceSimulation {
   public done = false;
 
   private rng: () => number;
-  private postWinHoldSec = 2.3;
+  private postWinHoldSec = 3.2;
   private leftSide: MatchupSide;
   private rightSide: MatchupSide;
   private plateHPs: number[];

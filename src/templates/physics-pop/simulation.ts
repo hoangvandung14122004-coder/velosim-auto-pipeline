@@ -107,7 +107,7 @@ export class PhysicsPopSimulation {
   public audioEvents: AudioEvent[] = [];
 
   private rng: () => number;
-  private nextSpawnAt = 0.55;
+  private nextSpawnAt = 0.85;
   private lastAudioPopTime = -1;
   private lastGearTickTime = -1;
   private orbitPhase = 0;
@@ -216,16 +216,16 @@ export class PhysicsPopSimulation {
       this.stepEffects(subDt);
     }
 
-    // Climax shatter check (smoothly paced to happen around 20s..27s)
+    // Climax shatter check (smoothly paced to happen around 54s..60s -> ~57..63s total)
     if (!this.shattered) {
       const ratio = this.balls.length / this.config.breakThreshold;
-      const timeStress = Math.max(0, (this.time - 14) / 14);
+      const timeStress = Math.max(0, (this.time - 32) / 28);
       this.stress = Math.min(1, Math.max(ratio * 0.92, timeStress * 0.85));
 
-      if (this.balls.length >= this.config.breakThreshold || this.time >= 26.5) {
+      if (this.balls.length >= this.config.breakThreshold || this.time >= 62.0) {
         this.triggerShatter(frameEvents);
       }
-    } else if (this.shatterTime !== null && this.time - this.shatterTime >= 2.35) {
+    } else if (this.shatterTime !== null && this.time - this.shatterTime >= 3.2) {
       this.done = true;
     }
 
@@ -286,18 +286,18 @@ export class PhysicsPopSimulation {
       });
     }
 
-    // Exponential ball growth wave calibrated to reach breakThreshold in ~21-24s
+    // Exponential ball growth wave calibrated to reach breakThreshold in ~54-59s (~60s total)
     if (this.time >= this.nextSpawnAt && this.balls.length < this.config.maxVisualBalls) {
       const progress = this.balls.length / this.config.breakThreshold;
-      const interval = Math.max(0.11, 0.58 - progress * 0.42);
+      const interval = Math.max(0.24, 1.24 - progress * 0.9);
       this.nextSpawnAt = this.time + interval;
 
       const batchSize =
         this.balls.length < 16
           ? 2
           : this.balls.length < 80
-            ? Math.max(3, Math.round(this.balls.length * 0.14))
-            : Math.min(48, Math.max(6, Math.round(this.balls.length * 0.08)));
+            ? Math.max(2, Math.round(this.balls.length * 0.12))
+            : Math.min(36, Math.max(5, Math.round(this.balls.length * 0.072)));
 
       this.spawnWave(batchSize, frameEvents);
     }

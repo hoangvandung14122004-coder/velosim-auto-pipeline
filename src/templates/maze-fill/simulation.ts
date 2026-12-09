@@ -48,9 +48,9 @@ export class MazeFillSimulation {
   public winningCup: CupId | null = null;
   public audioEvents: AudioEvent[] = [];
 
-  private readonly introSec = 1.4;
+  public readonly introSec = 1.8;
   private readonly fillDurationSec: number;
-  private readonly outroHoldSec = 2.6;
+  private readonly outroHoldSec = 3.2;
 
   private readonly cellStartNorm: number[];
   private readonly cellEndNorm: number[];
@@ -94,8 +94,8 @@ export class MazeFillSimulation {
       this.exitCols = null;
     }
 
-    // Calibrate fill duration cleanly to 23..27s so total video is ~27..31s
-    this.fillDurationSec = 23.0 + (Math.abs(this.config.mazeSeed) % 5);
+    // Calibrate fill duration cleanly to 52..58s so total video averages ~60s (57..63s)
+    this.fillDurationSec = 52.0 + (Math.abs(this.config.mazeSeed) % 7);
 
     const exitResult = this.precomputeFloodTimeline();
     if (this.exitCols && exitResult) {

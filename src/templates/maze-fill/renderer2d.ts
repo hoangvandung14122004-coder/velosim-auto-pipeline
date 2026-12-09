@@ -215,7 +215,7 @@ export class MazeFillSceneController {
       ctx.fillRect(tankX + 2, wy, tankW - 4, 2.5);
 
       // Pouring stream from tank down into maze entrance
-      if (this.sim.time > 1.35) {
+      if (this.sim.time >= this.sim.introSec - 0.05) {
         ctx.fillStyle = cfg.waterGlowHex;
         ctx.fillRect(
           inletX - cellSize * 0.18,

@@ -21,7 +21,7 @@ function validateMathRaceDryRun(job: MathRaceJob, maxSeconds: number): DryRunRes
   const sim = new MathRaceSimulation(job);
   const maxFrames = Math.ceil(maxSeconds * job.targetFps);
 
-  let peakActionFrame = Math.floor(job.targetFps * 8);
+  let peakActionFrame = Math.floor(job.targetFps * 24);
   let bestActionScore = -1;
 
   for (let f = 0; f < maxFrames; f++) {
@@ -67,7 +67,7 @@ function validateMathRaceDryRun(job: MathRaceJob, maxSeconds: number): DryRunRes
     };
   }
 
-  if (sim.time < 12) {
+  if (sim.time < 30) {
     return {
       valid: false,
       durationSec: sim.time,
@@ -75,11 +75,11 @@ function validateMathRaceDryRun(job: MathRaceJob, maxSeconds: number): DryRunRes
       winner: sim.winner,
       peakActionFrame,
       audioEvents: sim.audioEvents,
-      reason: `Duration too short (${sim.time.toFixed(1)}s < 12s)`,
+      reason: `Duration too short (${sim.time.toFixed(1)}s < 30s)`,
     };
   }
 
-  if (sim.time > 52) {
+  if (sim.time > 85) {
     return {
       valid: false,
       durationSec: sim.time,
@@ -87,7 +87,7 @@ function validateMathRaceDryRun(job: MathRaceJob, maxSeconds: number): DryRunRes
       winner: sim.winner,
       peakActionFrame,
       audioEvents: sim.audioEvents,
-      reason: `Duration too long (${sim.time.toFixed(1)}s > 52s)`,
+      reason: `Duration too long (${sim.time.toFixed(1)}s > 85s)`,
     };
   }
 
@@ -104,7 +104,7 @@ function validateMathRaceDryRun(job: MathRaceJob, maxSeconds: number): DryRunRes
 function validatePhysicsPopDryRun(job: MathRaceJob, maxSeconds: number): DryRunResult {
   const sim = new PhysicsPopSimulation(job);
   const maxFrames = Math.ceil(maxSeconds * job.targetFps);
-  let peakActionFrame = Math.floor(job.targetFps * 12);
+  let peakActionFrame = Math.floor(job.targetFps * 28);
 
   for (let f = 0; f < maxFrames; f++) {
     sim.step();
@@ -144,7 +144,7 @@ function validatePhysicsPopDryRun(job: MathRaceJob, maxSeconds: number): DryRunR
     };
   }
 
-  if (sim.time < 14 || sim.time > 48) {
+  if (sim.time < 40 || sim.time > 80) {
     return {
       valid: false,
       durationSec: sim.time,
@@ -169,7 +169,7 @@ function validatePhysicsPopDryRun(job: MathRaceJob, maxSeconds: number): DryRunR
 function validateWreckingRevealDryRun(job: MathRaceJob, maxSeconds: number): DryRunResult {
   const sim = new WreckingRevealSimulation(job);
   const maxFrames = Math.ceil(maxSeconds * job.targetFps);
-  let peakActionFrame = Math.floor(job.targetFps * 10);
+  let peakActionFrame = Math.floor(job.targetFps * 26);
   let pickedThumb = false;
 
   for (let f = 0; f < maxFrames; f++) {
@@ -198,7 +198,7 @@ function validateWreckingRevealDryRun(job: MathRaceJob, maxSeconds: number): Dry
     };
   }
 
-  if (sim.time < 16 || sim.time > 52) {
+  if (sim.time < 40 || sim.time > 82) {
     return {
       valid: false,
       durationSec: sim.time,
@@ -223,7 +223,7 @@ function validateWreckingRevealDryRun(job: MathRaceJob, maxSeconds: number): Dry
 function validateMazeFillDryRun(job: MathRaceJob, maxSeconds: number): DryRunResult {
   const sim = new MazeFillSimulation(job);
   const maxFrames = Math.ceil(maxSeconds * job.targetFps);
-  let peakActionFrame = Math.floor(job.targetFps * 14);
+  let peakActionFrame = Math.floor(job.targetFps * 30);
   let pickedThumb = false;
 
   for (let f = 0; f < maxFrames; f++) {
@@ -277,7 +277,7 @@ function validateMazeFillDryRun(job: MathRaceJob, maxSeconds: number): DryRunRes
     };
   }
 
-  if (sim.time < 16 || sim.time > 48) {
+  if (sim.time < 40 || sim.time > 80) {
     return {
       valid: false,
       durationSec: sim.time,
@@ -301,7 +301,7 @@ function validateMazeFillDryRun(job: MathRaceJob, maxSeconds: number): DryRunRes
 
 export function validateSimulationDryRun(
   job: MathRaceJob,
-  maxSeconds = 55
+  maxSeconds = 95
 ): DryRunResult {
   if (job.template === "physics-pop") {
     return validatePhysicsPopDryRun(job, maxSeconds);

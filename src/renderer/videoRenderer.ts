@@ -145,7 +145,7 @@ export async function renderMathRaceVideo(
       "-f",
       "image2pipe",
       "-vcodec",
-      "png",
+      "mjpeg",
       "-framerate",
       String(job.targetFps),
       "-i",
@@ -202,19 +202,16 @@ export async function renderMathRaceVideo(
         collectedAudioEvents.push(...stepRes.audioEvents);
       }
 
-      const pngBuf = await page.screenshot({
-        type: "png",
+      const frameBuf = await page.screenshot({
+        type: "jpeg",
+        quality: 96,
       });
 
       if (f === qa.peakActionFrame) {
-        const thumbBuf = await page.screenshot({
-          type: "jpeg",
-          quality: 96,
-        });
-        fs.writeFileSync(thumbnailPath, thumbBuf);
+        fs.writeFileSync(thumbnailPath, frameBuf);
       }
 
-      const canContinue = ffmpeg.stdin.write(pngBuf);
+      const canContinue = ffmpeg.stdin.write(frameBuf);
       if (!canContinue) {
         await new Promise<void>((resolve) => ffmpeg.stdin.once("drain", resolve));
       }

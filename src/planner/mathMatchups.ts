@@ -164,8 +164,8 @@ export function calibratePlateHPs(matchup: MatchupTemplate): number[] {
     const dpsRight =
       evaluateExpr(matchup.right.ballsExpr, n) * evaluateExpr(matchup.right.powerExpr, n);
     const maxDps = Math.max(dpsLeft, dpsRight);
-    // Ensure the faster side still needs ~3-5 bounces per plate for a 16-32s dramatic race
-    const multiplier = n <= 3 ? 2.8 : n <= 6 ? 3.6 : n < 9 ? 4.4 : 5.5;
+    // Ensure the faster side needs ~8-16 bounces per plate for a ~60s dramatic race
+    const multiplier = n <= 3 ? 8.2 : n <= 6 ? 10.6 : n < 9 ? 13.0 : 16.0;
     let hp = roundToNiceNumber(Math.max(2, maxDps * multiplier));
     if (hp <= prev) {
       hp = roundToNiceNumber(prev * 1.8 + 2);
@@ -198,7 +198,7 @@ export const MATH_MATCHUPS: MatchupTemplate[] = [
       ballsExpr: "const_1",
       powerExpr: "factorial_n",
     },
-    customPlateHPs: [2, 12, 40, 150, 600, 2500, 10000, 40000, 300000],
+    customPlateHPs: [8, 40, 130, 520, 2000, 8500, 34000, 140000, 1050000],
   },
   {
     id: "2n-vs-n3",
@@ -661,7 +661,7 @@ export const MATH_MATCHUPS: MatchupTemplate[] = [
       ballsExpr: "const_1",
       powerExpr: "pow_3_n",
     },
-    customPlateHPs: [8, 28, 90, 280, 900, 3200, 12000, 48000, 180000],
+    customPlateHPs: [24, 80, 250, 800, 2500, 9200, 35000, 140000, 520000],
   },
   {
     id: "10000-constant-vs-n-factorial",
@@ -684,7 +684,7 @@ export const MATH_MATCHUPS: MatchupTemplate[] = [
       ballsExpr: "const_1",
       powerExpr: "factorial_n",
     },
-    customPlateHPs: [3, 10, 36, 150, 700, 4000, 30000, 240000, 2200000],
+    customPlateHPs: [8, 25, 90, 380, 1800, 10000, 75000, 600000, 5500000],
   },
   {
     id: "6666-demon-swarm-vs-3n",
@@ -707,7 +707,7 @@ export const MATH_MATCHUPS: MatchupTemplate[] = [
       ballsExpr: "const_1",
       powerExpr: "pow_3_n",
     },
-    customPlateHPs: [12, 42, 135, 450, 1600, 6000, 22000, 85000, 320000],
+    customPlateHPs: [25, 85, 270, 900, 3200, 12000, 44000, 170000, 640000],
   },
   {
     id: "1000-constant-vs-nn",
@@ -730,7 +730,7 @@ export const MATH_MATCHUPS: MatchupTemplate[] = [
       ballsExpr: "const_1",
       powerExpr: "pow_n_n",
     },
-    customPlateHPs: [2, 12, 80, 750, 9000, 140000, 2500000, 50000000, 1000000000],
+    customPlateHPs: [8, 55, 360, 3400, 40000, 620000, 11000000, 220000000, 4500000000],
   },
   {
     id: "999-constant-vs-n-factorial",
@@ -753,7 +753,7 @@ export const MATH_MATCHUPS: MatchupTemplate[] = [
       ballsExpr: "const_1",
       powerExpr: "factorial_n",
     },
-    customPlateHPs: [2, 10, 30, 120, 600, 3200, 22000, 180000, 1600000],
+    customPlateHPs: [6, 28, 85, 340, 1700, 9000, 62000, 500000, 4500000],
   },
   {
     id: "n4-vs-n-factorial",
@@ -776,7 +776,7 @@ export const MATH_MATCHUPS: MatchupTemplate[] = [
       ballsExpr: "const_1",
       powerExpr: "factorial_n",
     },
-    customPlateHPs: [3, 16, 75, 280, 1100, 4500, 22000, 120000, 1000000],
+    customPlateHPs: [6, 32, 150, 560, 2200, 9000, 44000, 240000, 2000000],
   },
   {
     id: "nn-vs-n-plus-3-factorial",
@@ -799,7 +799,7 @@ export const MATH_MATCHUPS: MatchupTemplate[] = [
       ballsExpr: "const_1",
       powerExpr: "factorial_n_plus_3",
     },
-    customPlateHPs: [40, 300, 2000, 16000, 140000, 1400000, 15000000, 180000000, 2200000000],
+    customPlateHPs: [150, 1150, 7600, 60000, 530000, 5300000, 57000000, 680000000, 8300000000],
   },
   {
     id: "50000-constant-vs-nn",
@@ -822,7 +822,7 @@ export const MATH_MATCHUPS: MatchupTemplate[] = [
       ballsExpr: "const_1",
       powerExpr: "pow_n_n",
     },
-    customPlateHPs: [4, 18, 120, 1100, 14000, 200000, 3500000, 70000000, 1600000000],
+    customPlateHPs: [12, 58, 390, 3500, 44000, 640000, 11000000, 220000000, 5100000000],
   },
   {
     id: "n2-vs-2n",
@@ -845,7 +845,7 @@ export const MATH_MATCHUPS: MatchupTemplate[] = [
       ballsExpr: "const_1",
       powerExpr: "pow_2_n",
     },
-    customPlateHPs: [4, 12, 30, 65, 130, 260, 520, 1100, 2400],
+    customPlateHPs: [15, 42, 105, 230, 460, 920, 1850, 3900, 8500],
   },
 ];
 
