@@ -1,7 +1,7 @@
 {
-  "requestId": "20261208212406-reveal-space-rocket",
+  "requestId": "20261209063945-reveal-space-rocket",
   "status": "failed",
-  "completedAt": "2026-12-09T00:56:37.582Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/48195256359",
+  "completedAt": "2026-12-09T08:10:08.047Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/48245519877",
   "reason": "Cloud worker step failed — inspect GitHub Actions run logs."
 }
