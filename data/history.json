@@ -9,7 +9,8 @@
     "reveal-lighthouse-coast",
     "maze-hourglass-cyan",
     "remix-1000-vs-nn-violet-lime",
-    "pop-planetary-neon-overdrive"
+    "pop-planetary-neon-overdrive",
+    "reveal-space-rocket"
   ],
   "jobs": [
     {
@@ -145,6 +146,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/v48wxP8vyzQ"
+    },
+    {
+      "jobId": "20261209-011-reveal-space-rocket",
+      "matchupId": "reveal-space-rocket",
+      "template": "wrecking-reveal-3d",
+      "signature": "wrecking-reveal-3d:reveal-space-rocket",
+      "createdAt": "2026-12-09T12:03:00.015Z",
+      "winner": "revealed",
+      "durationSec": 58.85,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/_w6N8VLJJt0"
     }
   ]
 }
