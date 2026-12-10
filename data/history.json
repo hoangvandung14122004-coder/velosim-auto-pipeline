@@ -10,7 +10,8 @@
     "maze-hourglass-cyan",
     "remix-1000-vs-nn-violet-lime",
     "pop-planetary-neon-overdrive",
-    "reveal-space-rocket"
+    "reveal-space-rocket",
+    "maze-hourglass-aqua"
   ],
   "jobs": [
     {
@@ -162,6 +163,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/_w6N8VLJJt0"
+    },
+    {
+      "jobId": "20261210-012-maze-hourglass-aqua",
+      "matchupId": "maze-hourglass-aqua",
+      "template": "maze-fill",
+      "signature": "maze-fill:maze-hourglass-aqua",
+      "createdAt": "2026-12-10T04:40:41.407Z",
+      "winner": "filled",
+      "durationSec": 58,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/Tily6MeW2og"
     }
   ]
 }

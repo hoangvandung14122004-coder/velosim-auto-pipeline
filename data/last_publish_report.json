@@ -1,40 +1,40 @@
 {
-  "requestId": "cron-48297438919",
+  "requestId": "cron-48473633106",
   "status": "completed",
-  "completedAt": "2026-12-09T13:19:17.217Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/48297438919",
-  "jobId": "20261209-011-reveal-space-rocket",
-  "template": "wrecking-reveal-3d",
-  "matchupId": "reveal-space-rocket",
-  "title": "Guess The Picture",
-  "formulaVs": "[wrecking-reveal-3d] Guess The Picture",
-  "winner": "revealed",
-  "durationSec": 58.85,
+  "completedAt": "2026-12-10T05:09:24.114Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/48473633106",
+  "jobId": "20261210-012-maze-hourglass-aqua",
+  "template": "maze-fill",
+  "matchupId": "maze-hourglass-aqua",
+  "title": "Maze fill",
+  "formulaVs": "[maze-fill] Maze fill",
+  "winner": "filled",
+  "durationSec": 58,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/_w6N8VLJJt0",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261209-011-reveal-space-rocket-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261209-011-reveal-space-rocket-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/Tily6MeW2og",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261210-012-maze-hourglass-aqua-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261210-012-maze-hourglass-aqua-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "_w6N8VLJJt0",
-      "url": "https://youtube.com/shorts/_w6N8VLJJt0"
+      "id": "Tily6MeW2og",
+      "url": "https://youtube.com/shorts/Tily6MeW2og"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "17959486530336628"
+      "id": "17927498157452452"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1438556794713786"
+      "id": "1355902729967509"
     },
     {
       "platform": "tiktok",
       "status": "published",
-      "id": "v_inbox_file~v2.7717293000782645300",
+      "id": "v_inbox_file~v2.7717537518166870022",
       "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
     },
     {
@@ -44,14 +44,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Be honest: which Swing number did you recognize the picture? Subscribe to VeloSim & drop your score!",
-    "tiktok": "Did you guess it before Swing 5? Watch the full HD reveal collection on YouTube (@velosim) — link in bio!",
-    "instagram": "Comment your swing score (1–7) without spoiling! Full HD on YouTube (@velosim) — link in bio!",
-    "facebook": "Which swing gave it away for you? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "Which dead end did you think would fill last? Subscribe to VeloSim for daily calm physics!",
+    "tiktok": "Which dead end did you think would fill last? Full HD calming archive on YouTube (@velosim) — link in bio!",
+    "instagram": "Which dead end did you think would fill last? Full HD on YouTube (@velosim) — link in bio!",
+    "facebook": "Which dead end did you think would fill last? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "Watch the picture appear as a wrecking ball swings the wall away",
-    "description": "There's a hidden picture behind this brick wall. How many swings did it take you to guess it? Drop your swing number in the comments! ▶ Watch full HD relaxing reveals on YouTube: search \"VeloSim\" (@velosim) — link in bio! #satisfying #physics #destruction #blocks #guessthepicture #velosim",
-    "pinnedComment": "Did you guess it before Swing 5? Watch the full HD reveal collection on YouTube (@velosim) — link in bio!"
+    "title": "Maze fill — slow down and watch every dip fill",
+    "description": "Take a minute to slow down and breathe. Which dead end did you think would fill last? ▶ Watch full HD calming simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #maze #satisfying #relaxing #water #puzzle #velosim",
+    "pinnedComment": "Which dead end did you think would fill last? Full HD calming archive on YouTube (@velosim) — link in bio!"
   }
 }
