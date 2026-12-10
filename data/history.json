@@ -11,7 +11,8 @@
     "remix-1000-vs-nn-violet-lime",
     "pop-planetary-neon-overdrive",
     "reveal-space-rocket",
-    "maze-hourglass-aqua"
+    "maze-hourglass-aqua",
+    "fibonacci-vs-n3"
   ],
   "jobs": [
     {
@@ -179,6 +180,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/Tily6MeW2og"
+    },
+    {
+      "jobId": "20261210-013-fibonacci-vs-n3",
+      "matchupId": "fibonacci-vs-n3",
+      "template": "math-race-3d",
+      "signature": "fibonacci_n:const_1|const_1:cube_n",
+      "createdAt": "2026-12-10T14:54:18.205Z",
+      "winner": "right",
+      "durationSec": 49.5,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/w-ZvDUfprW8"
     }
   ]
 }

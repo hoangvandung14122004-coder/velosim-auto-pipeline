@@ -1,40 +1,40 @@
 {
-  "requestId": "cron-48473633106",
+  "requestId": "cron-48573316608",
   "status": "completed",
-  "completedAt": "2026-12-10T05:09:24.114Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/48473633106",
-  "jobId": "20261210-012-maze-hourglass-aqua",
-  "template": "maze-fill",
-  "matchupId": "maze-hourglass-aqua",
-  "title": "Maze fill",
-  "formulaVs": "[maze-fill] Maze fill",
-  "winner": "filled",
-  "durationSec": 58,
+  "completedAt": "2026-12-10T15:54:37.096Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/48573316608",
+  "jobId": "20261210-013-fibonacci-vs-n3",
+  "template": "math-race-3d",
+  "matchupId": "fibonacci-vs-n3",
+  "title": "Golden Sequence vs Cubic",
+  "formulaVs": "Fib(n) vs n^3",
+  "winner": "right",
+  "durationSec": 49.5,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/Tily6MeW2og",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261210-012-maze-hourglass-aqua-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261210-012-maze-hourglass-aqua-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/w-ZvDUfprW8",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261210-013-fibonacci-vs-n3-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261210-013-fibonacci-vs-n3-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "Tily6MeW2og",
-      "url": "https://youtube.com/shorts/Tily6MeW2og"
+      "id": "w-ZvDUfprW8",
+      "url": "https://youtube.com/shorts/w-ZvDUfprW8"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "17927498157452452"
+      "id": "17917446099585506"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1355902729967509"
+      "id": "1137234235763378"
     },
     {
       "platform": "tiktok",
       "status": "published",
-      "id": "v_inbox_file~v2.7717537518166870022",
+      "id": "v_inbox_file~v2.7717703861541095430",
       "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
     },
     {
@@ -44,14 +44,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Which dead end did you think would fill last? Subscribe to VeloSim for daily calm physics!",
-    "tiktok": "Which dead end did you think would fill last? Full HD calming archive on YouTube (@velosim) — link in bio!",
-    "instagram": "Which dead end did you think would fill last? Full HD on YouTube (@velosim) — link in bio!",
-    "facebook": "Which dead end did you think would fill last? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "Be honest: which side did you pick before Level 5 — Fib(n) or n^3? Subscribe & comment tomorrow's matchup!",
+    "tiktok": "Team Fib(n) or Team n^3? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!",
+    "instagram": "Did you expect that ending? Comment your guess & watch the full HD archive on YouTube (@velosim) — link in bio!",
+    "facebook": "Which side are you on: F(n) Balls or n³ Power? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "Maze fill — slow down and watch every dip fill",
-    "description": "Take a minute to slow down and breathe. Which dead end did you think would fill last? ▶ Watch full HD calming simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #maze #satisfying #relaxing #water #puzzle #velosim",
-    "pinnedComment": "Which dead end did you think would fill last? Full HD calming archive on YouTube (@velosim) — link in bio!"
+    "title": "Fib(n) vs n^3 Math Simulation — Who wins?",
+    "description": "Fib(n) vs n^3 3D Math Race (Golden Sequence vs Cubic). Wait for Level 2… Who did you bet on before Level 5? ▶ Watch full HD series & request tomorrow's battle on YouTube: search \"VeloSim\" (@velosim) — link in bio! #math #simulation #oddlysatisfying #physics #mathquiz #velosim",
+    "pinnedComment": "Team Fib(n) or Team n^3? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!"
   }
 }
