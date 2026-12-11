@@ -12,7 +12,8 @@
     "pop-planetary-neon-overdrive",
     "reveal-space-rocket",
     "maze-hourglass-aqua",
-    "fibonacci-vs-n3"
+    "fibonacci-vs-n3",
+    "pop-planetary-gold-reactor"
   ],
   "jobs": [
     {
@@ -196,6 +197,21 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/w-ZvDUfprW8"
+    },
+    {
+      "jobId": "20261211-014-pop-planetary-gold-reactor",
+      "matchupId": "pop-planetary-gold-reactor",
+      "template": "physics-pop",
+      "signature": "physics-pop:pop-planetary-gold-reactor",
+      "createdAt": "2026-12-11T06:50:46.266Z",
+      "winner": "shatter",
+      "durationSec": 58.467,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/rhgLh3hsYno"
     }
   ]
 }
