@@ -1,46 +1,7 @@
 {
-  "requestId": "20261213193821-remix-hydraulic-forge-shatter-20261214",
-  "template": "physics-pop",
-  "matchupId": "remix-hydraulic-forge-shatter-20261214",
-  "customRemix": {
-    "id": "remix-hydraulic-forge-shatter-20261214",
-    "sourceUrl": "https://www.instagram.com/reel/DgxHbx9hs-4/",
-    "transformationNotes": [
-      "Mechanic twist: replaced vertical two-arm claw pincer with VeloSim's toothed hydraulic-press piston (multiplyFactor 3, outerTeeth 54, innerTeeth 16).",
-      "Palette flip: shifted from midnight purple + emerald-teal claw + terracotta bumper to arctic slate-navy (ice-vs-ember), champagne-titanium metal (#e5d3b3), sapphire-ice accent (#38bdf8), and an arctic-coral-gold ball palette.",
-      "Pacing & climax recalibration: swapped 12 discrete grab cycles for continuous 3x pressure buildup peaking at breakThreshold 890 / maxVisualBalls 960 with a structural shatter breakout.",
-      "Audio: 100% procedural VeloSim ASMR synthesis in Lydian scale (no reference audio reused).",
-      "Branding & hook: original title 'Hydraulic Piston Overload', original hook 'How many 3x splits before the steel press snaps?', VeloSim HUD, logo, anti-theft watermark, and @velosim YouTube funnel."
-    ],
-    "template": "physics-pop",
-    "title": "Hydraulic Piston Overload",
-    "hook": "How many 3x splits before the steel press snaps?",
-    "themeTag": "HYDRAULIC PRESS",
-    "paletteId": "ice-vs-ember",
-    "musicalScale": "lydian",
-    "physicsPopConfig": {
-      "variant": "hydraulic-press",
-      "variantLabel": "HYDRAULIC FORGE",
-      "multiplyFactor": 3,
-      "maxVisualBalls": 960,
-      "breakThreshold": 890,
-      "outerTeeth": 54,
-      "innerTeeth": 16,
-      "ringCount": 4,
-      "polygonSides": 6,
-      "ballPalette": [
-        "#38bdf8",
-        "#fb7185",
-        "#fbbf24",
-        "#f8fafc",
-        "#fb923c",
-        "#60a5fa"
-      ],
-      "metalColorHex": "#e5d3b3",
-      "accentHex": "#38bdf8",
-      "minimalHud": false
-    }
-  },
+  "requestId": "20261213200531-maze-hourglass-glacier",
+  "template": "maze-fill",
+  "matchupId": "maze-hourglass-glacier",
   "dryRunPublish": false,
-  "requestedAt": "2026-12-13T19:38:21.481Z"
+  "requestedAt": "2026-12-13T20:05:31.065Z"
 }
