@@ -1,40 +1,40 @@
 {
-  "requestId": "cron-49118217489",
+  "requestId": "20261213193821-remix-hydraulic-forge-shatter-20261214",
   "status": "completed",
-  "completedAt": "2026-12-13T15:14:48.450Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/49118217489",
-  "jobId": "20261213-015-reveal-saturn-rings",
-  "template": "wrecking-reveal-3d",
-  "matchupId": "reveal-saturn-rings",
-  "title": "Guess The Picture",
-  "formulaVs": "[wrecking-reveal-3d] Guess The Picture",
-  "winner": "revealed",
-  "durationSec": 58.85,
+  "completedAt": "2026-12-13T20:07:09.530Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/49154482263",
+  "jobId": "20261213-016-remix-hydraulic-forge-shatter-20261214",
+  "template": "physics-pop",
+  "matchupId": "remix-hydraulic-forge-shatter-20261214",
+  "title": "Hydraulic Piston Overload",
+  "formulaVs": "[physics-pop] Hydraulic Piston Overload",
+  "winner": "shatter",
+  "durationSec": 63.1,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/_JXlAmIVJv8",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261213-015-reveal-saturn-rings-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261213-015-reveal-saturn-rings-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/-hvgUGeQjQ8",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261213-016-remix-hydraulic-forge-shatter-20261214-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261213-016-remix-hydraulic-forge-shatter-20261214-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "_JXlAmIVJv8",
-      "url": "https://youtube.com/shorts/_JXlAmIVJv8"
+      "id": "-hvgUGeQjQ8",
+      "url": "https://youtube.com/shorts/-hvgUGeQjQ8"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "17979986183943173"
+      "id": "18140862280669921"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "3447295985463327"
+      "id": "2684081868718616"
     },
     {
       "platform": "tiktok",
       "status": "published",
-      "id": "v_inbox_file~v2.7718807094287337492",
+      "id": "v_inbox_file~v2.7718882535639435265",
       "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
     },
     {
@@ -44,14 +44,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Be honest: which Swing number did you recognize the picture? Subscribe to VeloSim & drop your score!",
-    "tiktok": "Did you guess it before Swing 5? Watch the full HD reveal collection on YouTube (@velosim) — link in bio!",
-    "instagram": "Comment your swing score (1–7) without spoiling! Full HD on YouTube (@velosim) — link in bio!",
-    "facebook": "Which swing gave it away for you? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "At what ball count did you think it would shatter? Subscribe & comment your next physics experiment idea!",
+    "tiktok": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!",
+    "instagram": "At what % pressure did you know it was over? Full HD archive on YouTube (@velosim) — link in bio!",
+    "facebook": "How many balls did it take before breaking? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "Watch the picture appear as a wrecking ball swings the wall away",
-    "description": "There's a hidden picture behind this brick wall. How many swings did it take you to guess it? Drop your swing number in the comments! ▶ Watch full HD relaxing reveals on YouTube: search \"VeloSim\" (@velosim) — link in bio! #satisfying #physics #destruction #blocks #guessthepicture #velosim",
-    "pinnedComment": "Did you guess it before Swing 5? Watch the full HD reveal collection on YouTube (@velosim) — link in bio!"
+    "title": "What happens when balls keep multiplying? Hydraulic Piston Overload",
+    "description": "What happens when the balls keep multiplying? (Hydraulic Piston Overload) Wait until pressure hits 100%… At what count did you think it would break? ▶ Watch full HD series & suggest tomorrow's simulation on YouTube: search \"VeloSim\" (@velosim) — link in bio! #physics #satisfying #oddlysatisfying #simulation #asmr #velosim",
+    "pinnedComment": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!"
   }
 }
