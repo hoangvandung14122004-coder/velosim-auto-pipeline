@@ -13,7 +13,8 @@
     "reveal-space-rocket",
     "maze-hourglass-aqua",
     "fibonacci-vs-n3",
-    "pop-planetary-gold-reactor"
+    "pop-planetary-gold-reactor",
+    "reveal-saturn-rings"
   ],
   "jobs": [
     {
@@ -212,6 +213,22 @@
         "facebook"
       ],
       "youtubeUrl": "https://youtube.com/shorts/rhgLh3hsYno"
+    },
+    {
+      "jobId": "20261213-015-reveal-saturn-rings",
+      "matchupId": "reveal-saturn-rings",
+      "template": "wrecking-reveal-3d",
+      "signature": "wrecking-reveal-3d:reveal-saturn-rings",
+      "createdAt": "2026-12-13T13:56:23.071Z",
+      "winner": "revealed",
+      "durationSec": 58.85,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/_JXlAmIVJv8"
     }
   ]
 }
