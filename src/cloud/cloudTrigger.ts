@@ -9,6 +9,7 @@ import {
   pickNextMatchup,
   pickNextMazeFillScenario,
   pickNextPhysicsPopScenario,
+  pickNextScaleZoomScenario,
   pickNextTemplate,
   pickNextWreckingRevealScenario,
 } from "../planner/ideaGenerator.js";
@@ -141,6 +142,13 @@ function pickScenarioForCloud(
       extraUsedIds: options.extraUsedIds,
     });
     return { template: "maze-fill", matchupId: scenario.id };
+  }
+  if (targetTemplate === "scale-zoom") {
+    const { scenario } = pickNextScaleZoomScenario(history, options.matchupId, {
+      forbidRepeat,
+      extraUsedIds: options.extraUsedIds,
+    });
+    return { template: "scale-zoom", matchupId: scenario.id };
   }
   const { matchup } = pickNextMatchup(history, options.matchupId, {
     forbidRepeat,

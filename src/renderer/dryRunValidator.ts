@@ -6,6 +6,7 @@ import {
 import { PhysicsPopSimulation } from "../templates/physics-pop/simulation.js";
 import { WreckingRevealSimulation } from "../templates/wrecking-reveal-3d/simulation.js";
 import { MazeFillSimulation } from "../templates/maze-fill/simulation.js";
+import { ScaleZoomSimulation } from "../templates/scale-zoom/simulation.js";
 
 export interface DryRunResult {
   valid: boolean;
@@ -299,6 +300,75 @@ function validateMazeFillDryRun(job: MathRaceJob, maxSeconds: number): DryRunRes
   };
 }
 
+function validateScaleZoomDryRun(job: MathRaceJob, maxSeconds: number): DryRunResult {
+  const sim = new ScaleZoomSimulation(job);
+  const maxFrames = Math.ceil(maxSeconds * job.targetFps);
+  let peakActionFrame = Math.floor(job.targetFps * 28);
+  let pickedPeak = false;
+
+  for (let f = 0; f < maxFrames; f++) {
+    sim.step();
+
+    if (
+      Number.isNaN(sim.thicknessMm) ||
+      Number.isNaN(sim.viewHeightMm) ||
+      Number.isNaN(sim.currentStepFloat)
+    ) {
+      return {
+        valid: false,
+        durationSec: sim.time,
+        totalFrames: sim.frame,
+        winner: null,
+        peakActionFrame,
+        audioEvents: sim.audioEvents,
+        reason: "NaN value detected in scale-zoom",
+      };
+    }
+
+    if (!pickedPeak && sim.phase === "climax") {
+      peakActionFrame = f;
+      pickedPeak = true;
+    }
+
+    if (sim.done) {
+      break;
+    }
+  }
+
+  if (!sim.done || sim.winner === null) {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: null,
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: `Scale-zoom did not finish within ${maxSeconds}s`,
+    };
+  }
+
+  if (sim.time < 30 || sim.time > 75) {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: sim.winner,
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: `Scale-zoom duration out of range (${sim.time.toFixed(1)}s)`,
+    };
+  }
+
+  return {
+    valid: true,
+    durationSec: Number(sim.time.toFixed(3)),
+    totalFrames: sim.frame,
+    winner: sim.winner,
+    peakActionFrame,
+    audioEvents: sim.audioEvents,
+  };
+}
+
 export function validateSimulationDryRun(
   job: MathRaceJob,
   maxSeconds = 95
@@ -311,6 +381,9 @@ export function validateSimulationDryRun(
   }
   if (job.template === "maze-fill") {
     return validateMazeFillDryRun(job, maxSeconds);
+  }
+  if (job.template === "scale-zoom") {
+    return validateScaleZoomDryRun(job, maxSeconds);
   }
   return validateMathRaceDryRun(job, maxSeconds);
 }

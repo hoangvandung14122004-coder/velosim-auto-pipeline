@@ -25,6 +25,11 @@ import {
   type MazeFillScenarioTemplate,
 } from "./mazeFillScenarios.js";
 import {
+  SCALE_ZOOM_SCENARIOS,
+  generateProceduralScaleZoomScenario,
+  type ScaleZoomScenarioTemplate,
+} from "./scaleZoomScenarios.js";
+import {
   loadReservedGoldenQueueIds,
   scanLocalOutputUsedIds,
 } from "./historySync.js";
@@ -40,6 +45,7 @@ import {
   buildMazeFillSeoCaptions,
   buildPhysicsPopSeoCaptions,
   buildPlatformSeoCaptions,
+  buildScaleZoomSeoCaptions,
   buildWreckingRevealSeoCaptions,
 } from "./seoEngine.js";
 import { validateSimulationDryRun } from "../renderer/dryRunValidator.js";
@@ -92,6 +98,7 @@ export const TEMPLATE_ROTATION: TemplateId[] = [
   "physics-pop",
   "wrecking-reveal-3d",
   "maze-fill",
+  "scale-zoom",
 ];
 
 export function resolveTemplateAlias(input?: string): TemplateId | undefined {
@@ -119,6 +126,14 @@ export function resolveTemplateAlias(input?: string): TemplateId | undefined {
     clean === "cups"
   ) {
     return "maze-fill";
+  }
+  if (
+    clean === "scale" ||
+    clean === "fold" ||
+    clean === "zoom" ||
+    clean === "scale-zoom"
+  ) {
+    return "scale-zoom";
   }
   return undefined;
 }
@@ -169,6 +184,13 @@ export function inferTemplateFromMatchupId(
     MAZE_FILL_SCENARIOS.some((s) => s.id === matchupId)
   ) {
     return "maze-fill";
+  }
+  if (
+    matchupId.startsWith("scale-") ||
+    matchupId.startsWith("proc-scale-") ||
+    SCALE_ZOOM_SCENARIOS.some((s) => s.id === matchupId)
+  ) {
+    return "scale-zoom";
   }
   if (
     matchupId.startsWith("proc-") ||
@@ -389,6 +411,36 @@ export function pickNextMazeFillScenario(
   };
 }
 
+export function pickNextScaleZoomScenario(
+  history: HistoryRecord,
+  requestedId?: string,
+  options?: { forbidRepeat?: boolean; extraUsedIds?: Iterable<string> }
+): { scenario: ScaleZoomScenarioTemplate; cycleIndex: number } {
+  const usedSet = buildUsedIdSet(history, options?.extraUsedIds);
+  if (requestedId) {
+    if ((options?.forbidRepeat ?? false) && usedSet.has(requestedId)) {
+      throw new Error(`Scenario "${requestedId}" was already used in a previous video.`);
+    }
+    const found = SCALE_ZOOM_SCENARIOS.find((s) => s.id === requestedId);
+    if (!found) {
+      throw new Error(
+        `Unknown scale-zoom scenario "${requestedId}". Available: ${SCALE_ZOOM_SCENARIOS.map((s) => s.id).join(", ")}`
+      );
+    }
+    return { scenario: found, cycleIndex: history.jobs.length };
+  }
+
+  const unused = SCALE_ZOOM_SCENARIOS.filter((s) => !usedSet.has(s.id));
+  if (unused.length > 0) {
+    return { scenario: unused[0], cycleIndex: history.jobs.length };
+  }
+
+  return {
+    scenario: generateProceduralScaleZoomScenario(usedSet, history.jobs.length),
+    cycleIndex: history.jobs.length,
+  };
+}
+
 async function maybePolishWithGemini(
   job: MathRaceJob,
   apiKey: string | undefined
@@ -406,7 +458,9 @@ async function maybePolishWithGemini(
           ? `multiplying balls physics simulation "${job.title}"`
           : job.template === "maze-fill"
             ? `calming water maze fill simulation "${job.title}" (DO NOT spoil which cup wins or which dead end fills last)`
-            : `mystery 3D wrecking-ball brick-wall picture reveal (DO NOT reveal or spoil what the hidden picture is)`;
+            : job.template === "scale-zoom"
+              ? `exponential doubling cosmic scale visualizer "${job.title}" (DO NOT spoil the exact final fold count in the title)`
+              : `mystery 3D wrecking-ball brick-wall picture reveal (DO NOT reveal or spoil what the hidden picture is)`;
 
     const prompt = [
       "You are a viral short-form STEM social media copywriter.",
@@ -631,6 +685,34 @@ export async function generateMathRaceJob(
           youtubeUrl,
         }),
       };
+    } else if (remix.template === "scale-zoom" && remix.scaleZoomConfig) {
+      const scenario: ScaleZoomScenarioTemplate = {
+        id: remix.id,
+        title: remix.title,
+        hook: remix.hook,
+        config: remix.scaleZoomConfig,
+      };
+      rawJob = {
+        jobId: `${dateStamp}-${seq}-${remix.id}`,
+        createdAt: now.toISOString(),
+        template: "scale-zoom",
+        matchupId: remix.id,
+        channelName: brand.channelName,
+        seriesTag: `${brand.channelName.toUpperCase()} | SCALE ZOOM`,
+        handle: brand.handle,
+        youtubeUrl,
+        watermarkText,
+        title: remix.title,
+        hook: remix.hook,
+        scaleZoomConfig: remix.scaleZoomConfig,
+        palette,
+        musicalScale,
+        ...sharedVideoFields,
+        captions: buildScaleZoomSeoCaptions(scenario, brand.handle, {
+          channelName: brand.channelName,
+          youtubeUrl,
+        }),
+      };
     } else if (remix.left && remix.right) {
       const matchup: MatchupTemplate = {
         id: remix.id,
@@ -761,6 +843,35 @@ export async function generateMathRaceJob(
       musicalScale,
       ...sharedVideoFields,
       captions: buildMazeFillSeoCaptions(scenario, brand.handle, {
+        channelName: brand.channelName,
+        youtubeUrl,
+      }),
+    };
+  } else if (targetTemplate === "scale-zoom") {
+    const { scenario, cycleIndex } = pickNextScaleZoomScenario(
+      history,
+      options.matchupId,
+      { forbidRepeat, extraUsedIds }
+    );
+    const palette = PALETTE_PRESETS[cycleIndex % PALETTE_PRESETS.length];
+    const musicalScale = MUSICAL_SCALES[cycleIndex % MUSICAL_SCALES.length];
+    rawJob = {
+      jobId: `${dateStamp}-${seq}-${scenario.id}`,
+      createdAt: now.toISOString(),
+      template: "scale-zoom",
+      matchupId: scenario.id,
+      channelName: brand.channelName,
+      seriesTag: `${brand.channelName.toUpperCase()} | SCALE ZOOM`,
+      handle: brand.handle,
+      youtubeUrl,
+      watermarkText,
+      title: scenario.title,
+      hook: scenario.hook,
+      scaleZoomConfig: scenario.config,
+      palette,
+      musicalScale,
+      ...sharedVideoFields,
+      captions: buildScaleZoomSeoCaptions(scenario, brand.handle, {
         channelName: brand.channelName,
         youtubeUrl,
       }),

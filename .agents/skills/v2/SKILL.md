@@ -51,7 +51,7 @@ description: >-
    - If the target URL is blocked or cannot be opened in the browser, report clearly or ask the user to describe the video/paste a screenshot instead of guessing unvisited content.
 
 3. **Design (or Build) the Matching Mechanic & Transformed `CustomRemixSpec` JSON**:
-   - Check if VeloSim already has the exact visual mechanic in `math-race-3d`, `physics-pop` (`planetary-gear | escape-rings | shrinking-polygon | pendulum-mixer | twin-gear-crusher | hydraulic-press | claw-grabber`), `wrecking-reveal-3d`, or `maze-fill`.
+   - Check if VeloSim already has the exact visual mechanic in `math-race-3d`, `physics-pop` (`planetary-gear | escape-rings | shrinking-polygon | pendulum-mixer | twin-gear-crusher | hydraulic-press | claw-grabber`), `wrecking-reveal-3d`, `maze-fill`, or `scale-zoom`.
    - If the reference introduces a genuinely new visual/physics mechanic not yet supported, implement the new variant/template in `src/`, add tests, verify (`npm run typecheck && npm test && npx vite build`), and push to `origin main` so GitHub Cloud has the code.
    - Apply all 5 anti-plagiarism transformations and document them in `transformationNotes` (array of concise strings).
    - Pick a unique kebab-case `id` (e.g. `remix-claw-arctic-surge-20261214`) matching `/^[a-z0-9-]+$/`.
@@ -60,6 +60,7 @@ description: >-
      - `physics-pop`: `physicsPopConfig` (`variant` in `planetary-gear | escape-rings | shrinking-polygon | pendulum-mixer | twin-gear-crusher | hydraulic-press | claw-grabber`, `minimalHud: true` when matching clean visual style; `claw-grabber` also supports `totalGrabs`, `chamberBgTopHex`, `chamberBgBottomHex`, `bumperColorHex`, `clawColorHex`)
      - `wrecking-reveal-3d`: `wreckingRevealConfig` (choose an `artworkId` from [artworks.ts](file:///Applications/Dung/VND/src/templates/wrecking-reveal-3d/artworks.ts), `totalSwings` 6–9)
      - `maze-fill`: `mazeFillConfig` (`mode` in `hourglass-fill | oval-fill | abc-cups`, `cols` 13–29, `rows` 19–39, `mazeSeed`)
+     - `scale-zoom`: `scaleZoomConfig` (`mode` in `paper-fold | foil-fold | card-stack`, `baseUnitLabel`, `baseThicknessMm`, `multiplier`, `targetSteps`, `hookMilestoneId`, colors)
    - Present a short **Bảng biến tấu chống đạo nhái (Video mẫu vs Bản VeloSim)** to the user so they can see every deliberate change made.
 
 4. **Write Remix Spec & Dispatch to GitHub Cloud**:

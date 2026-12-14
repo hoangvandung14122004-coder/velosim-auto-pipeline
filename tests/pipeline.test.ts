@@ -24,6 +24,7 @@ import {
 } from "../src/planner/mathMatchups.js";
 import { PHYSICS_POP_SCENARIOS } from "../src/planner/physicsPopScenarios.js";
 import { MAZE_FILL_SCENARIOS } from "../src/planner/mazeFillScenarios.js";
+import { SCALE_ZOOM_SCENARIOS } from "../src/planner/scaleZoomScenarios.js";
 import { MathRaceJobSchema, type CustomRemixSpec } from "../src/planner/schemas.js";
 import { formatSeoPackMarkdown } from "../src/planner/seoEngine.js";
 import { WRECKING_REVEAL_SCENARIOS } from "../src/planner/wreckingRevealScenarios.js";
@@ -433,7 +434,29 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
     expect(MAZE_FILL_SCENARIOS.length).toBeGreaterThanOrEqual(15);
   });
 
-  it("auto-rotates cleanly across all 4 genres without repeats", async () => {
+  it("passes dry-run QA and SEO checks for scale-zoom", async () => {
+    for (const id of ["scale-fold-saturn-obsidian", "scale-fold-sun-emerald"]) {
+      const job = await generateMathRaceJob({
+        rootDir: process.cwd(),
+        template: "scale-zoom",
+        matchupId: id,
+        width: 720,
+        height: 1280,
+        fps: 30,
+        allowRepeat: true,
+      });
+      const qa = validateSimulationDryRun(job);
+      expect(qa.valid, `scale-zoom ${id} failed QA: ${qa.reason}`).toBe(true);
+      expect(qa.winner).toBe("universe");
+      expect(qa.durationSec).toBeGreaterThanOrEqual(35);
+      expect(qa.durationSec).toBeLessThanOrEqual(60);
+      expect(job.captions.youtube.title.length).toBeLessThanOrEqual(70);
+      expect(job.captions.pinterest.description).not.toContain("#");
+    }
+    expect(SCALE_ZOOM_SCENARIOS.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("auto-rotates cleanly across all 5 genres without repeats", async () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vnd-rotate-"));
     fs.mkdirSync(path.join(tmpRoot, "config"), { recursive: true });
     fs.mkdirSync(path.join(tmpRoot, "data"), { recursive: true });
@@ -449,7 +472,7 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
 
     const templates: string[] = [];
     const ids: string[] = [];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 6; i++) {
       const job = await generateMathRaceJob({
         rootDir: tmpRoot,
         autoRotateTemplates: true,
@@ -464,12 +487,13 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       "physics-pop",
       "wrecking-reveal-3d",
       "maze-fill",
+      "scale-zoom",
       "math-race-3d",
     ]);
-    expect(new Set(ids).size).toBe(5);
+    expect(new Set(ids).size).toBe(6);
   });
 
-  it("defaults to 60fps 2K output and passes 60fps dry-run QA across all 4 templates", async () => {
+  it("defaults to 60fps 2K output and passes 60fps dry-run QA across all 5 templates", async () => {
     const defaultJob = await generateMathRaceJob({
       rootDir: process.cwd(),
       matchupId: "3n-vs-n-factorial",
@@ -484,13 +508,14 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
     expect(defaultJob.videoPreset).toBe("medium");
 
     const samples: Array<{
-      template: "math-race-3d" | "physics-pop" | "wrecking-reveal-3d" | "maze-fill";
+      template: "math-race-3d" | "physics-pop" | "wrecking-reveal-3d" | "maze-fill" | "scale-zoom";
       matchupId: string;
     }> = [
       { template: "math-race-3d", matchupId: "3n-vs-n-factorial" },
       { template: "physics-pop", matchupId: "pop-planetary-candy-crunch" },
       { template: "wrecking-reveal-3d", matchupId: "reveal-lighthouse-coast" },
       { template: "maze-fill", matchupId: "maze-hourglass-cyan" },
+      { template: "scale-zoom", matchupId: "scale-fold-saturn-obsidian" },
     ];
 
     for (const s of samples) {

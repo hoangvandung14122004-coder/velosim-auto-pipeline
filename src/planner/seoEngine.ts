@@ -3,6 +3,7 @@ import type { PhysicsPopScenarioTemplate } from "./physicsPopScenarios.js";
 import type { MathRaceJob, PlatformCaption } from "./schemas.js";
 import type { WreckingRevealScenarioTemplate } from "./wreckingRevealScenarios.js";
 import type { MazeFillScenarioTemplate } from "./mazeFillScenarios.js";
+import type { ScaleZoomScenarioTemplate } from "./scaleZoomScenarios.js";
 
 export interface BrandSeoOptions {
   channelName?: string;
@@ -675,6 +676,124 @@ export function buildMazeFillSeoCaptions(
       ),
       description: fbDesc,
       hashtags: ["#maze", "#satisfying", "#relaxing", "#water", "#velosim"],
+      pinnedComment: `${questionLine} Watch full HD on YouTube: ${youtubeUrl}`,
+      recommendedPostUtc: scheduleStr,
+    },
+    pinterest: {
+      title: pinTitle,
+      description: pinDesc,
+      hashtags: [],
+      altText: pinAlt,
+      recommendedPostUtc: scheduleStr,
+    },
+  };
+}
+
+export function buildScaleZoomSeoCaptions(
+  scenario: ScaleZoomScenarioTemplate,
+  handle: string,
+  brand?: BrandSeoOptions
+): MathRaceJob["captions"] {
+  const channelName = brand?.channelName ?? "VeloSim";
+  const youtubeUrl = brand?.youtubeUrl ?? "https://www.youtube.com/@velosim";
+  const scheduleStr = "14:00 UTC";
+  const questionLine = `Guess before the zoom speeds up: ${scenario.hook}`;
+
+  const ytTitle = clampText(
+    `${scenario.hook} (Exponential Scale) #shorts #space #math`,
+    70
+  );
+
+  const ytDesc = [
+    scenario.hook,
+    "",
+    `Start with one ${scenario.config.baseUnitLabel} and keep doubling it (${scenario.config.multiplier}x each step).`,
+    "Watch how fast exponential growth climbs past everyday objects, Earth, our solar system, and the Milky Way.",
+    questionLine,
+    "",
+    `▶ Subscribe to ${channelName} (${handle}) on YouTube for daily STEM & scale simulations: ${youtubeUrl}`,
+    "",
+    "#shorts #math #space #exponentialgrowth #science #velosim",
+  ].join("\n");
+
+  const ttDesc = [
+    scenario.hook,
+    `Every fold doubles a ${scenario.config.baseUnitLabel}.`,
+    `▶ Watch full HD math & space simulations on YouTube: search "${channelName}" (${handle}) — link in bio!`,
+    "#math #space #exponentialgrowth #science #satisfying #velosim",
+  ].join(" ");
+
+  const igDesc = [
+    scenario.hook,
+    "",
+    `Every fold multiplies thickness by ${scenario.config.multiplier}x — watch how fast it leaves Earth behind.`,
+    "Save this Reel and comment your guess before it hits the cosmic scale!",
+    `▶ Full HD simulations on YouTube: ${channelName} (${handle}) — tap the YouTube link in bio!`,
+    ".",
+    ".",
+    "#math #space #exponentialgrowth #science #physics #reels #velosim",
+  ].join("\n");
+
+  const fbDesc = [
+    scenario.hook,
+    "",
+    questionLine,
+    `▶ Watch full HD & subscribe on YouTube: ${channelName} (${youtubeUrl}) | ${handle}`,
+    "",
+    "#math #space #exponentialgrowth #science #velosim",
+  ].join("\n");
+
+  const pinTitle = clampText(
+    `${scenario.title} — Exponential Growth Cosmic Scale Visualizer`,
+    95
+  );
+  const pinDesc = [
+    `Visualizing exponential doubling from a single ${scenario.config.baseUnitLabel} across Earth, planets, galaxies, and the observable universe.`,
+    `Watch the full HD math and space series on ${channelName} (${handle}) on YouTube.`,
+    "Great for STEM learners and fans of cosmic scale comparisons.",
+  ].join(" ");
+  const pinAlt = clampText(
+    `Vertical exponential scale visualizer by ${channelName} comparing doubling thickness from ${scenario.config.baseUnitLabel} against human, planetary, and cosmic landmarks.`,
+    450
+  );
+
+  return {
+    youtube: {
+      title: ytTitle,
+      description: ytDesc,
+      hashtags: ["#shorts", "#math", "#space", "#exponentialgrowth", "#science"],
+      tags: [
+        "velosim",
+        "exponential growth",
+        "paper folding",
+        "cosmic scale",
+        "math visualization",
+        "space comparison",
+        "powers of 2",
+        "youtube shorts science",
+        "satisfying math",
+      ],
+      pinnedComment: `Be honest: did you guess how many folds it takes before the zoom took off? Subscribe to ${channelName}!`,
+      recommendedPostUtc: scheduleStr,
+    },
+    tiktok: {
+      title: clampText(scenario.hook, 100),
+      description: ttDesc,
+      hashtags: ["#math", "#space", "#exponentialgrowth", "#science", "#velosim"],
+      pinnedComment: `${questionLine} Full HD STEM archive on YouTube (${handle}) — link in bio!`,
+      recommendedPostUtc: scheduleStr,
+    },
+    instagram: {
+      title: clampText(`${scenario.title} | Exponential Scale`, 90),
+      description: igDesc,
+      hashtags: ["#math", "#space", "#exponentialgrowth", "#science", "#physics", "#reels", "#velosim"],
+      pinnedComment: `${questionLine} Full HD on YouTube (${handle}) — link in bio!`,
+      recommendedPostUtc: scheduleStr,
+    },
+    facebook: {
+      title: clampText(scenario.hook, 90),
+      description: fbDesc,
+      hashtags: ["#math", "#space", "#exponentialgrowth", "#science", "#velosim"],
       pinnedComment: `${questionLine} Watch full HD on YouTube: ${youtubeUrl}`,
       recommendedPostUtc: scheduleStr,
     },

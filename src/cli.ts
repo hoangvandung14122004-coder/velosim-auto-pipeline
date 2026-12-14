@@ -121,7 +121,7 @@ async function main() {
     console.log(
       [
         "Usage:",
-        "  tsx src/cli.ts v [--template <math|pop|reveal|maze>] [--matchup <id>] [--dry-run-publish] [--golden] [--allow-repeat]",
+        "  tsx src/cli.ts v [--template <math|pop|reveal|maze|scale>] [--matchup <id>] [--dry-run-publish] [--golden] [--allow-repeat]",
         "  tsx src/cli.ts v2 --remix-file <path/to/remix.json> [--dry-run-publish] [--golden] [--allow-repeat]",
         "  tsx src/cli.ts schedule-info",
         "  tsx src/cli.ts cloud-status [--request-id <id>]",
@@ -162,7 +162,7 @@ async function main() {
     const templateArg = getFlag(args, "template");
     const template = resolveTemplateAlias(templateArg);
     if (templateArg && !template) {
-      throw new Error(`Unknown template "${templateArg}". Use: math | pop | reveal | maze`);
+      throw new Error(`Unknown template "${templateArg}". Use: math | pop | reveal | maze | scale`);
     }
     const matchupId = getFlag(args, "matchup");
     const dryRunPublish = hasFlag(args, "dry-run-publish") || hasFlag(args, "dry-run");

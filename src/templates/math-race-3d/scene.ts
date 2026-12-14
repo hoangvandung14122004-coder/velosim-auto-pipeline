@@ -5,6 +5,7 @@ import velosimLogoUrl from "./velosim-logo.png";
 import { PhysicsPopSceneController } from "../physics-pop/renderer2d.js";
 import { WreckingRevealSceneController } from "../wrecking-reveal-3d/renderer3d.js";
 import { MazeFillSceneController } from "../maze-fill/renderer2d.js";
+import { ScaleZoomSceneController } from "../scale-zoom/renderer2d.js";
 import {
   FINISH_FLOOR_Y,
   LEFT_SHAFT_X,
@@ -686,6 +687,7 @@ function setupSharedBranding(job: MathRaceJob): void {
     const hideTitle =
       job.template === "wrecking-reveal-3d" ||
       job.template === "maze-fill" ||
+      job.template === "scale-zoom" ||
       (job.template === "physics-pop" && Boolean(job.physicsPopConfig?.minimalHud));
     titleEl.style.display = hideTitle ? "none" : "block";
   }
@@ -733,7 +735,8 @@ function setupSharedBranding(job: MathRaceJob): void {
   const isPop = job.template === "physics-pop";
   const isReveal = job.template === "wrecking-reveal-3d";
   const isMaze = job.template === "maze-fill";
-  const is2D = isPop || isMaze;
+  const isScale = job.template === "scale-zoom";
+  const is2D = isPop || isMaze || isScale;
 
   if (webglCanvas) webglCanvas.style.display = is2D ? "none" : "block";
   if (canvas2d) canvas2d.style.display = is2D ? "block" : "none";
@@ -767,6 +770,8 @@ window.__initScene = (job: MathRaceJob) => {
     activeController = new WreckingRevealSceneController();
   } else if (job.template === "maze-fill") {
     activeController = new MazeFillSceneController();
+  } else if (job.template === "scale-zoom") {
+    activeController = new ScaleZoomSceneController();
   } else {
     activeController = new MathRaceSceneController();
   }

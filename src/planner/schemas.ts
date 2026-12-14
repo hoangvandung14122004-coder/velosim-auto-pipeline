@@ -5,6 +5,7 @@ export const TemplateIdSchema = z.enum([
   "physics-pop",
   "wrecking-reveal-3d",
   "maze-fill",
+  "scale-zoom",
 ]);
 export type TemplateId = z.infer<typeof TemplateIdSchema>;
 
@@ -110,6 +111,23 @@ export const MazeFillConfigSchema = z.object({
 
 export type MazeFillConfig = z.infer<typeof MazeFillConfigSchema>;
 
+export const ScaleZoomConfigSchema = z.object({
+  mode: z.enum(["paper-fold", "foil-fold", "card-stack"]),
+  baseUnitLabel: z.string().min(1),
+  baseThicknessMm: z.number().positive(),
+  multiplier: z.number().min(1.5).max(4),
+  targetSteps: z.number().int().min(45).max(115),
+  hookMilestoneId: z.string().min(1),
+  bgTopHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  bgBottomHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  columnCoreHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  columnGlowHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  readoutHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  accentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+});
+
+export type ScaleZoomConfig = z.infer<typeof ScaleZoomConfigSchema>;
+
 export const PlatformCaptionSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
@@ -158,6 +176,7 @@ export const MathRaceJobSchema = z
     physicsPopConfig: PhysicsPopConfigSchema.optional(),
     wreckingRevealConfig: WreckingRevealConfigSchema.optional(),
     mazeFillConfig: MazeFillConfigSchema.optional(),
+    scaleZoomConfig: ScaleZoomConfigSchema.optional(),
     palette: PalettePresetSchema,
     musicalScale: MusicalScaleSchema,
     targetFps: z.number().int().min(24).max(60),
@@ -215,6 +234,13 @@ export const MathRaceJobSchema = z
           message: "maze-fill jobs require mazeFillConfig",
         });
       }
+    } else if (val.template === "scale-zoom") {
+      if (!val.scaleZoomConfig) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "scale-zoom jobs require scaleZoomConfig",
+        });
+      }
     }
   });
 
@@ -239,6 +265,7 @@ export const CustomRemixSpecSchema = z
     physicsPopConfig: PhysicsPopConfigSchema.optional(),
     wreckingRevealConfig: WreckingRevealConfigSchema.optional(),
     mazeFillConfig: MazeFillConfigSchema.optional(),
+    scaleZoomConfig: ScaleZoomConfigSchema.optional(),
   })
   .superRefine((val, ctx) => {
     if (val.template === "math-race-3d" && (!val.left || !val.right)) {
@@ -263,6 +290,12 @@ export const CustomRemixSpecSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "maze-fill remix requires mazeFillConfig",
+      });
+    }
+    if (val.template === "scale-zoom" && !val.scaleZoomConfig) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "scale-zoom remix requires scaleZoomConfig",
       });
     }
   });

@@ -204,6 +204,30 @@ export function resolveV2AutoRemix(
       wallAccentHex: theme.accent,
       ballColorHex: theme.claw,
     };
+  } else if (base.template === "scale-zoom" && base.scaleZoomConfig) {
+    const theme = AUTO_CHAMBER_THEMES[idx % AUTO_CHAMBER_THEMES.length];
+    const milestones = [
+      { id: "sun", label: "Sun" },
+      { id: "saturn", label: "Saturn" },
+      { id: "pluto", label: "Pluto" },
+      { id: "milky-way", label: "the Milky Way" },
+    ];
+    const ms = milestones[idx % milestones.length];
+    const thickChoices = [0.08, 0.09, 0.1, 0.12];
+    const thickness = thickChoices[idx % thickChoices.length];
+    varied.hook = `How many folds to reach ${ms.label}?`;
+    varied.scaleZoomConfig = {
+      ...base.scaleZoomConfig,
+      baseThicknessMm: thickness,
+      baseUnitLabel: `${thickness} mm sheet`,
+      targetSteps: 103 + (idx % 4),
+      hookMilestoneId: ms.id,
+      bgTopHex: theme.bgTop,
+      bgBottomHex: theme.bgBottom,
+      columnGlowHex: theme.claw,
+      readoutHex: theme.bumper,
+      accentHex: theme.accent,
+    };
   }
 
   return CustomRemixSpecSchema.parse(varied);
