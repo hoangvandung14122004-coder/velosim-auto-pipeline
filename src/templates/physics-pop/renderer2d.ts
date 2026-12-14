@@ -20,11 +20,19 @@ export class PhysicsPopSceneController {
     this.ctx.imageSmoothingEnabled = true;
     this.ctx.imageSmoothingQuality = "high";
 
-    if (this.sim.config.minimalHud) {
+    if (this.sim.config.minimalHud || this.sim.config.variant === "claw-grabber") {
       const popHud = document.getElementById("hud-physics-pop");
       const titleEl = document.getElementById("hud-title");
       if (popHud) popHud.style.display = "none";
       if (titleEl) titleEl.style.display = "none";
+    }
+
+    if (this.sim.config.variant === "claw-grabber") {
+      const bottomBar = document.getElementById("bottom-brand-bar");
+      if (bottomBar) {
+        bottomBar.style.bottom = "2.6%";
+        bottomBar.style.padding = "5px 14px";
+      }
     }
 
     this.draw();
@@ -56,6 +64,12 @@ export class PhysicsPopSceneController {
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const w = this.job.width;
     const h = this.job.height;
+
+    if (this.sim.config.variant === "claw-grabber") {
+      this.drawClawGrabberScene(ctx, w, h);
+      return;
+    }
+
     const cx = w * 0.5;
     const cy = h * 0.55;
     const scale = w * 0.42;
@@ -420,5 +434,311 @@ export class PhysicsPopSceneController {
     }
 
     ctx.restore();
+  }
+
+  private drawClawGrabberScene(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number
+  ): void {
+    const cfg = this.sim.config;
+    const bgTop = cfg.chamberBgTopHex ?? "#091124";
+    const bgBottom = cfg.chamberBgBottomHex ?? "#122342";
+    const clawHex = cfg.clawColorHex ?? "#38bdf8";
+    const bumperHex = cfg.bumperColorHex ?? "#f97316";
+
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, bgTop);
+    bgGrad.addColorStop(1, bgBottom);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const cy = h * 0.495;
+    const scale = w * 0.435;
+
+    if (this.sim.stress > 0.25) {
+      const auraAlpha = this.sim.shattered ? 0.24 : (this.sim.stress - 0.25) * 0.24;
+      const aura = ctx.createRadialGradient(cx, cy, scale * 0.15, cx, cy, scale * 1.35);
+      aura.addColorStop(0, this.hexToRgba(cfg.accentHex, auraAlpha));
+      aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, w, h);
+    }
+
+    // Top hook title above the chamber
+    this.drawWrappedHookTitle(ctx, this.job.hook || this.job.title, w, h * 0.145);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // 1. Frosted tall chamber outline + angled funnel base
+    const chamberPath = () => {
+      ctx.beginPath();
+      ctx.moveTo(-0.84 * scale, -0.96 * scale);
+      ctx.lineTo(0.84 * scale, -0.96 * scale);
+      ctx.lineTo(0.84 * scale, 0.5 * scale);
+      ctx.lineTo(0.28 * scale, 0.86 * scale);
+      ctx.lineTo(-0.28 * scale, 0.86 * scale);
+      ctx.lineTo(-0.84 * scale, 0.5 * scale);
+      ctx.closePath();
+    };
+
+    chamberPath();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.035)";
+    ctx.fill();
+
+    ctx.save();
+    ctx.shadowColor = this.hexToRgba(cfg.accentHex, 0.45);
+    ctx.shadowBlur = Math.max(8, scale * 0.035);
+    chamberPath();
+    ctx.strokeStyle = "rgba(226, 232, 240, 0.82)";
+    ctx.lineWidth = Math.max(4, scale * 0.022);
+    ctx.lineJoin = "round";
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. Central 3D-beveled bottom bumper
+    const bx = -0.28 * scale;
+    const by = 0.74 * scale;
+    const bw = 0.56 * scale;
+    const bh = 0.12 * scale;
+    const bmpGrad = ctx.createLinearGradient(0, by, 0, by + bh);
+    bmpGrad.addColorStop(0, "#ffffff");
+    bmpGrad.addColorStop(0.22, bumperHex);
+    bmpGrad.addColorStop(1, "#0f172a");
+    ctx.fillStyle = bmpGrad;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, Math.max(4, scale * 0.025));
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.45)";
+    ctx.lineWidth = Math.max(1.5, scale * 0.006);
+    ctx.stroke();
+
+    // 3. Glowing motion trails
+    for (const tr of this.sim.clawTrails) {
+      ctx.beginPath();
+      ctx.moveTo(tr.px * scale, tr.py * scale);
+      ctx.lineTo(tr.x * scale, tr.y * scale);
+      ctx.strokeStyle = this.hexToRgba(tr.color, Math.max(0, tr.alpha * 0.55));
+      ctx.lineWidth = Math.max(2, scale * 0.014);
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+
+    // 4. Articulated 2-arm mechanical claw
+    this.drawMechanicalClaw(ctx, scale, this.sim.clawRodY, this.sim.clawOpenAngle, clawHex, cfg.metalColorHex);
+
+    // 5. Pop rings
+    for (const pr of this.sim.popRings) {
+      ctx.beginPath();
+      ctx.arc(pr.x * scale, pr.y * scale, pr.r * scale, 0, Math.PI * 2);
+      ctx.strokeStyle = pr.color;
+      ctx.globalAlpha = Math.max(0, pr.alpha);
+      ctx.lineWidth = Math.max(2, scale * 0.008);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // 6. Glossy balls
+    for (const b of this.sim.balls) {
+      const bxBall = b.x * scale;
+      const byBall = b.y * scale;
+      const br = Math.max(2.5, b.r * scale);
+      ctx.beginPath();
+      ctx.arc(bxBall, byBall, br, 0, Math.PI * 2);
+      ctx.fillStyle = b.color;
+      ctx.fill();
+      ctx.lineWidth = Math.max(0.8, br * 0.12);
+      ctx.strokeStyle = "rgba(0, 0, 0, 0.28)";
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(bxBall - br * 0.28, byBall - br * 0.28, br * 0.3, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.62)";
+      ctx.fill();
+    }
+
+    // 7. Sparks
+    for (const sp of this.sim.sparks) {
+      ctx.beginPath();
+      ctx.arc(sp.x * scale, sp.y * scale, Math.max(2, scale * 0.012), 0, Math.PI * 2);
+      ctx.fillStyle = sp.color;
+      ctx.globalAlpha = Math.max(0, sp.life);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+
+    // 8. Bottom 3-Column HUD: BALLS | GRABS | LAST GRAB
+    this.drawClawBottomHud(ctx, w, h);
+  }
+
+  private drawMechanicalClaw(
+    ctx: CanvasRenderingContext2D,
+    scale: number,
+    rodY: number,
+    openAngle: number,
+    clawHex: string,
+    metalHex: string
+  ): void {
+    const hubY = rodY * scale;
+    const topY = -0.96 * scale;
+
+    // Vertical suspension rod
+    const rodW = Math.max(5, scale * 0.036);
+    const rodGrad = ctx.createLinearGradient(-rodW * 0.5, 0, rodW * 0.5, 0);
+    rodGrad.addColorStop(0, "#475569");
+    rodGrad.addColorStop(0.5, "#f8fafc");
+    rodGrad.addColorStop(1, "#475569");
+    ctx.fillStyle = rodGrad;
+    ctx.fillRect(-rodW * 0.5, topY, rodW, Math.max(4, hubY - topY));
+
+    const upperLen = 0.29 * scale;
+    const lowerLen = 0.26 * scale;
+    const spread = 0.28 + openAngle * 0.92;
+    const inward = 0.52 - openAngle * 0.25;
+
+    for (const dir of [-1, 1] as const) {
+      const elbowX = dir * Math.sin(spread) * upperLen;
+      const elbowY = hubY + Math.cos(spread) * upperLen;
+      const tipX = elbowX - dir * Math.sin(inward) * lowerLen;
+      const tipY = elbowY + Math.cos(inward) * lowerLen;
+
+      ctx.save();
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      // Translucent outer glow + main glossy arm
+      ctx.beginPath();
+      ctx.moveTo(0, hubY);
+      ctx.lineTo(elbowX, elbowY);
+      ctx.lineTo(tipX, tipY);
+      ctx.strokeStyle = this.hexToRgba(clawHex, 0.85);
+      ctx.lineWidth = Math.max(8, scale * 0.056);
+      ctx.stroke();
+
+      // Inner specular highlight line
+      ctx.beginPath();
+      ctx.moveTo(0, hubY);
+      ctx.lineTo(elbowX, elbowY);
+      ctx.lineTo(tipX, tipY);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+      ctx.lineWidth = Math.max(2, scale * 0.015);
+      ctx.stroke();
+
+      // Elbow joint pin
+      ctx.beginPath();
+      ctx.arc(elbowX, elbowY, Math.max(4, scale * 0.032), 0, Math.PI * 2);
+      ctx.fillStyle = metalHex;
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Center hub collar
+    ctx.beginPath();
+    ctx.arc(0, hubY, Math.max(7, scale * 0.052), 0, Math.PI * 2);
+    ctx.fillStyle = metalHex;
+    ctx.fill();
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  private drawWrappedHookTitle(
+    ctx: CanvasRenderingContext2D,
+    text: string,
+    w: number,
+    centerY: number
+  ): void {
+    const fontSize = Math.round(w * 0.048);
+    ctx.save();
+    ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ffffff";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+    ctx.shadowBlur = 10;
+
+    const maxWidth = w * 0.84;
+    const words = text.split(/\s+/);
+    const lines: string[] = [];
+    let current = "";
+    for (const word of words) {
+      const probe = current ? `${current} ${word}` : word;
+      if (ctx.measureText(probe).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = probe;
+      }
+    }
+    if (current) lines.push(current);
+
+    const trimmed = lines.slice(0, 2);
+    const lineHeight = fontSize * 1.22;
+    const startY = centerY - ((trimmed.length - 1) * lineHeight) * 0.5;
+    trimmed.forEach((line, idx) => {
+      ctx.fillText(line, w * 0.5, startY + idx * lineHeight);
+    });
+    ctx.restore();
+  }
+
+  private drawClawBottomHud(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number
+  ): void {
+    const yVal = h * 0.81;
+    const yLbl = h * 0.848;
+    const cols = [
+      {
+        x: w * 0.22,
+        value: this.sim.clawLogicalBalls.toLocaleString("en-US"),
+        label: "BALLS",
+        color: "#ffffff",
+      },
+      {
+        x: w * 0.5,
+        value: `${this.sim.clawGrabsCompleted}/${this.sim.clawTotalGrabs}`,
+        label: "GRABS",
+        color: "#ffffff",
+      },
+      {
+        x: w * 0.78,
+        value: `+${this.sim.clawLastGrabDelta.toLocaleString("en-US")}`,
+        label: "LAST GRAB",
+        color: this.sim.config.accentHex,
+      },
+    ];
+
+    const valSize = Math.round(w * 0.056);
+    const lblSize = Math.round(w * 0.022);
+
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const col of cols) {
+      ctx.font = `900 ${valSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif`;
+      ctx.fillStyle = col.color;
+      ctx.fillText(col.value, col.x, yVal);
+
+      ctx.font = `700 ${lblSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif`;
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText(col.label, col.x, yLbl);
+    }
+    ctx.restore();
+  }
+
+  private hexToRgba(hex: string, alpha: number): string {
+    const clean = hex.replace("#", "");
+    const r = parseInt(clean.slice(0, 2), 16) || 255;
+    const g = parseInt(clean.slice(2, 4), 16) || 255;
+    const b = parseInt(clean.slice(4, 6), 16) || 255;
+    return `rgba(${r}, ${g}, ${b}, ${Math.max(0, Math.min(1, alpha)).toFixed(3)})`;
   }
 }

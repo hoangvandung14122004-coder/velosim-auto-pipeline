@@ -19,6 +19,10 @@ import {
 } from "../planner/schemas.js";
 import { validateSimulationDryRun } from "../renderer/dryRunValidator.js";
 import {
+  pickUnusedV2AutoScenario,
+  registerV2Blueprint,
+} from "../planner/v2Library.js";
+import {
   getNextGoldenSlotUtc,
   loadGoldenHours,
   loadGoldenQueue,
@@ -90,12 +94,32 @@ function pickScenarioForCloud(
   const history = loadHistory(rootDir);
   const forbidRepeat = !options.allowRepeat;
   const inferred = options.matchupId
-    ? inferTemplateFromMatchupId(options.matchupId)
+    ? inferTemplateFromMatchupId(options.matchupId, rootDir)
     : undefined;
   const targetTemplate: TemplateId =
     options.template ??
     inferred ??
     pickNextTemplate(history, options.extraReservedTemplates);
+
+  if (!options.matchupId) {
+    const usedSet = new Set<string>([
+      ...history.usedMatchupIds,
+      ...history.jobs.map((j) => j.matchupId),
+      ...(options.extraUsedIds ?? []),
+    ]);
+    const v2Auto = pickUnusedV2AutoScenario(
+      rootDir,
+      targetTemplate,
+      usedSet,
+      history.jobs.length
+    );
+    const sameTemplateCount = history.jobs.filter(
+      (j) => (j.template ?? "math-race-3d") === targetTemplate
+    ).length;
+    if (v2Auto && (v2Auto.variantIndex === 1 || sameTemplateCount % 2 === 1)) {
+      return { template: targetTemplate, matchupId: v2Auto.scenarioId };
+    }
+  }
 
   if (targetTemplate === "physics-pop") {
     const { scenario } = pickNextPhysicsPopScenario(history, options.matchupId, {
@@ -231,13 +255,20 @@ export async function dispatchCloudPipeline(
   }
 
   await syncRemoteHistory(rootDir);
+  if (options.customRemix) {
+    registerV2Blueprint(rootDir, options.customRemix);
+  }
   const payload = buildCloudTriggerPayload(rootDir, options);
 
   const triggerPath = path.join(rootDir, "data", "cloud_trigger.json");
   fs.mkdirSync(path.dirname(triggerPath), { recursive: true });
   fs.writeFileSync(triggerPath, JSON.stringify(payload, null, 2) + "\n", "utf8");
 
-  execFileSync("git", ["add", "data/cloud_trigger.json", "data/history.json"], {
+  const filesToAdd = ["data/cloud_trigger.json", "data/history.json"];
+  if (fs.existsSync(path.join(rootDir, "data", "v2_library.json"))) {
+    filesToAdd.push("data/v2_library.json");
+  }
+  execFileSync("git", ["add", ...filesToAdd], {
     cwd: rootDir,
     stdio: "inherit",
   });
@@ -288,6 +319,9 @@ export async function enqueueGoldenHourPipeline(
   }
 
   await syncRemoteHistory(rootDir);
+  if (options.customRemix) {
+    registerV2Blueprint(rootDir, options.customRemix);
+  }
   const queue = loadGoldenQueue(rootDir);
 
   let template: TemplateId;
@@ -345,7 +379,11 @@ export async function enqueueGoldenHourPipeline(
   queue.push(item);
   saveGoldenQueue(rootDir, queue);
 
-  execFileSync("git", ["add", "data/golden_queue.json", "data/history.json"], {
+  const filesToAdd = ["data/golden_queue.json", "data/history.json"];
+  if (fs.existsSync(path.join(rootDir, "data", "v2_library.json"))) {
+    filesToAdd.push("data/v2_library.json");
+  }
+  execFileSync("git", ["add", ...filesToAdd], {
     cwd: rootDir,
     stdio: "inherit",
   });

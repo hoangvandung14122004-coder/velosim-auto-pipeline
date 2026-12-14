@@ -28,6 +28,11 @@ import { MathRaceJobSchema, type CustomRemixSpec } from "../src/planner/schemas.
 import { formatSeoPackMarkdown } from "../src/planner/seoEngine.js";
 import { WRECKING_REVEAL_SCENARIOS } from "../src/planner/wreckingRevealScenarios.js";
 import { validateSimulationDryRun } from "../src/renderer/dryRunValidator.js";
+import {
+  pickUnusedV2AutoScenario,
+  registerV2Blueprint,
+} from "../src/planner/v2Library.js";
+import { PhysicsPopSimulation } from "../src/templates/physics-pop/simulation.js";
 import { WreckingRevealSimulation } from "../src/templates/wrecking-reveal-3d/simulation.js";
 
 describe("Math Matchups & Evaluators", () => {
@@ -303,7 +308,7 @@ describe("Cloud Dispatch & Local Render Guard", () => {
 });
 
 describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
-  it("passes dry-run QA and SEO checks across all 6 physics-pop variants", async () => {
+  it("passes dry-run QA and SEO checks across all 7 physics-pop variants", async () => {
     const representativeIds = [
       "pop-planetary-candy-crunch",
       "pop-rings-5layer-neon",
@@ -311,6 +316,7 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       "pop-mixer-dual-turbine",
       "pop-crusher-twin-steel",
       "pop-press-hydraulic-candy",
+      "pop-claw-arctic-surge",
     ];
     for (const id of representativeIds) {
       const job = await generateMathRaceJob({
@@ -330,7 +336,24 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       expect(job.captions.youtube.title.length).toBeLessThanOrEqual(70);
       expect(job.captions.pinterest.description).not.toContain("#");
     }
-    expect(PHYSICS_POP_SCENARIOS.length).toBeGreaterThanOrEqual(26);
+    expect(PHYSICS_POP_SCENARIOS.length).toBeGreaterThanOrEqual(29);
+
+    const clawJob = await generateMathRaceJob({
+      rootDir: process.cwd(),
+      template: "physics-pop",
+      matchupId: "pop-claw-arctic-surge",
+      width: 720,
+      height: 1280,
+      fps: 30,
+      allowRepeat: true,
+    });
+    const clawSim = new PhysicsPopSimulation(clawJob);
+    while (!clawSim.done && clawSim.frame < 30 * 70) {
+      clawSim.step();
+    }
+    expect(clawSim.done).toBe(true);
+    expect(clawSim.clawGrabsCompleted).toBe(12);
+    expect(clawSim.clawLogicalBalls).toBeGreaterThan(1000);
   });
 
   it("passes dry-run QA and spoiler-free SEO checks for wrecking-reveal-3d", async () => {
@@ -606,5 +629,71 @@ describe("/v2 Custom Remix Pipeline", () => {
     expect(() =>
       buildCloudTriggerPayload(tmpRoot, { customRemix: popRemix })
     ).toThrow(/already used/);
+  });
+
+  it("auto-promotes registered /v2 blueprints into /v non-repeating variations", async () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vnd-v2-promote-"));
+    fs.mkdirSync(path.join(tmpRoot, "config"), { recursive: true });
+    fs.mkdirSync(path.join(tmpRoot, "data"), { recursive: true });
+    fs.copyFileSync(
+      path.join(process.cwd(), "config", "brand.json"),
+      path.join(tmpRoot, "config", "brand.json")
+    );
+    fs.writeFileSync(
+      path.join(tmpRoot, "data", "history.json"),
+      JSON.stringify({ usedMatchupIds: [], jobs: [] }),
+      "utf8"
+    );
+
+    const clawRemix: CustomRemixSpec = {
+      id: "remix-test-claw-promote",
+      sourceUrl: "https://www.instagram.com/reel/DgxHbx9hs-4/",
+      transformationNotes: ["Added claw-grabber mechanic with arctic flip"],
+      template: "physics-pop",
+      title: "Claw Pincer Test",
+      hook: "Can 12 grabs reach 20,000 balls?",
+      paletteId: "ice-vs-ember",
+      musicalScale: "lydian",
+      physicsPopConfig: {
+        variant: "claw-grabber",
+        variantLabel: "ARCTIC CLAW",
+        multiplyFactor: 2.3,
+        maxVisualBalls: 900,
+        breakThreshold: 840,
+        outerTeeth: 48,
+        innerTeeth: 16,
+        ringCount: 4,
+        polygonSides: 6,
+        ballPalette: ["#38bdf8", "#fb7185", "#fbbf24", "#f8fafc"],
+        metalColorHex: "#e2e8f0",
+        accentHex: "#38bdf8",
+        totalGrabs: 12,
+        chamberBgTopHex: "#071022",
+        chamberBgBottomHex: "#102446",
+        bumperColorHex: "#ef4444",
+        clawColorHex: "#38bdf8",
+      },
+    };
+
+    registerV2Blueprint(tmpRoot, clawRemix);
+    const pick1 = pickUnusedV2AutoScenario(tmpRoot, "physics-pop", new Set(), 0);
+    expect(pick1?.scenarioId).toBe("v2auto-remix-test-claw-promote-1");
+
+    const job1 = await generateMathRaceJob({
+      rootDir: tmpRoot,
+      matchupId: pick1!.scenarioId,
+      width: 720,
+      height: 1280,
+      fps: 30,
+    });
+    expect(job1.template).toBe("physics-pop");
+    expect(job1.physicsPopConfig?.variant).toBe("claw-grabber");
+    const qa1 = validateSimulationDryRun(job1);
+    expect(qa1.valid, `v2auto job failed QA: ${qa1.reason}`).toBe(true);
+
+    recordPlannedJobInHistory(tmpRoot, job1);
+    const used = new Set([job1.matchupId]);
+    const pick2 = pickUnusedV2AutoScenario(tmpRoot, "physics-pop", used, 1);
+    expect(pick2?.scenarioId).toBe("v2auto-remix-test-claw-promote-2");
   });
 });

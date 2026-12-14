@@ -242,6 +242,7 @@ async function main() {
       console.log(`  Target VN:     ${queued.item.targetPublishVn}`);
       console.log(`  Target UTC:    ${queued.item.targetPublishUtc}`);
       console.log(`  Queue Size:    ${queued.queueLength}`);
+      console.log("  Auto-promote:  Registered in data/v2_library.json for /v auto-rotation");
       return;
     }
 
@@ -264,6 +265,7 @@ async function main() {
     console.log(
       `  Mode:          ${dispatched.dryRunPublish ? "Cloud Dry-Run (No Social Post)" : "Cloud Render & Publish (0% local CPU/GPU)"}`
     );
+    console.log("  Auto-promote:  Registered in data/v2_library.json for /v auto-rotation");
     console.log(`  Actions URL:   ${dispatched.actionsUrl}`);
     console.log(`  Check status:  npm run v:status -- --request-id ${dispatched.requestId}`);
     return;

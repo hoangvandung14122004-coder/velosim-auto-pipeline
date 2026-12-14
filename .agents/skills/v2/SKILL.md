@@ -15,11 +15,20 @@ description: >-
 > **0% Local Render Rule:** NEVER run local rendering (`npm run render`, `npm run run-one`, `npm run cloud:worker`) or pass `--force-local` on the user's Mac. All rendering, audio synthesis, and publishing MUST run on GitHub Actions Cloud (`ubuntu-latest`).
 
 > [!IMPORTANT]
+> **Mechanic Fidelity Rule (Build Missing Mechanics First):**
+> Always match the **core visual & physical mechanic** of the user's reference video (e.g., mechanical claw grabber `claw-grabber`, twin gears, hydraulic press, wrecking wall, water maze).
+> If the reference video uses a mechanic that does not yet exist in VeloSim's templates/variants, **build and test a dedicated new variant in `src/` first** (schema + simulation + renderer + dry-run QA tests + `npm run typecheck` + `npm test` + `npx vite build`, and commit/push to `origin main`) before dispatching to GitHub Cloud — never force-fit a totally unrelated mechanic.
+
+> [!IMPORTANT]
+> **Auto-Promotion to `/v` (`data/v2_library.json`):**
+> Every `/v2` remix dispatched or queued for Golden Hour is automatically registered in `data/v2_library.json`. Once registered, `/v` and automated Golden Hour cron runs automatically generate fresh non-repeating variations (flipped palettes, scales, grab/swing counts, seeds, and hooks) of that reference blueprint!
+
+> [!IMPORTANT]
 > **Anti-Plagiarism Rule (Mandatory 5-Point Transformation):**
-> Never clone a reference video 1:1. Every `/v2` remix MUST transform **all 5 dimensions** below so the resulting video is clearly original to **VeloSim (`@velosim`)**:
-> 1. **Mechanic / Parameter Twist:** Change the math functions/formula (`math-race-3d`), mechanical variant/gear geometry/multiply factor (`physics-pop`), hidden voxel artwork & swing count (`wrecking-reveal-3d`), or maze shape/grid dimensions/seed (`maze-fill`).
-> 2. **Palette & Visual Identity Flip:** Use a distinctly different color palette, background, water/ball colors, or wall material from the reference video.
-> 3. **Pacing & Climax Recalibration:** Adjust `customPlateHPs`, `breakThreshold` / `maxVisualBalls`, `totalSwings`, or `mazeSeed` so the turning point and duration are uniquely paced.
+> Never clone a reference video 1:1. Every `/v2` remix MUST preserve the core mechanic while transforming **all 5 dimensions** below so the resulting video is clearly original to **VeloSim (`@velosim`)**:
+> 1. **Parameter & Geometry Twist:** Change math functions (`math-race-3d`), multiply factor / gear teeth / `totalGrabs` (`physics-pop`), hidden voxel artwork & swing count (`wrecking-reveal-3d`), or maze shape/grid dimensions/seed (`maze-fill`).
+> 2. **Palette & Visual Identity Flip:** Use a distinctly different color palette, background, claw/bumper/water/ball colors, or wall material from the reference video.
+> 3. **Pacing & Climax Recalibration:** Adjust `customPlateHPs`, `breakThreshold` / `maxVisualBalls` / `totalGrabs`, `totalSwings`, or `mazeSeed` so the turning point and climax are uniquely paced.
 > 4. **100% Procedural Original ASMR Audio:** Synthesize fresh audio on VeloSim (`pentatonic`, `major`, or `lydian`) — never reuse or rip audio from the reference video.
 > 5. **Original Hook, Title & VeloSim Branding:** Write a brand-new hook, title, spoiler-free description, and comment trigger. Every video automatically carries the VeloSim logo, anti-theft floating watermark, and YouTube `@velosim` funnel. Never copy the reference caption verbatim.
 
@@ -41,13 +50,14 @@ description: >-
      - Colors, HUD style, on-screen text, pacing/climax, and original caption/hook.
    - If the target URL is blocked or cannot be opened in the browser, report clearly or ask the user to describe the video/paste a screenshot instead of guessing unvisited content.
 
-3. **Design the Transformed `CustomRemixSpec` JSON**:
-   - Choose the best matching VeloSim template: `"math-race-3d"`, `"physics-pop"`, `"wrecking-reveal-3d"`, or `"maze-fill"`.
+3. **Design (or Build) the Matching Mechanic & Transformed `CustomRemixSpec` JSON**:
+   - Check if VeloSim already has the exact visual mechanic in `math-race-3d`, `physics-pop` (`planetary-gear | escape-rings | shrinking-polygon | pendulum-mixer | twin-gear-crusher | hydraulic-press | claw-grabber`), `wrecking-reveal-3d`, or `maze-fill`.
+   - If the reference introduces a genuinely new visual/physics mechanic not yet supported, implement the new variant/template in `src/`, add tests, verify (`npm run typecheck && npm test && npx vite build`), and push to `origin main` so GitHub Cloud has the code.
    - Apply all 5 anti-plagiarism transformations and document them in `transformationNotes` (array of concise strings).
-   - Pick a unique kebab-case `id` (e.g. `remix-twin-gear-emerald-20261207`) matching `/^[a-z0-9-]+$/`.
+   - Pick a unique kebab-case `id` (e.g. `remix-claw-arctic-surge-20261214`) matching `/^[a-z0-9-]+$/`.
    - Ensure the JSON strictly satisfies `CustomRemixSpecSchema` in [schemas.ts](file:///Applications/Dung/VND/src/planner/schemas.ts):
      - `math-race-3d`: `left`, `right`, optional `customPlateHPs` (9 monotonic positive numbers)
-     - `physics-pop`: `physicsPopConfig` (`variant` in `planetary-gear | escape-rings | shrinking-polygon | pendulum-mixer | twin-gear-crusher | hydraulic-press`, `minimalHud: true` when matching clean visual style)
+     - `physics-pop`: `physicsPopConfig` (`variant` in `planetary-gear | escape-rings | shrinking-polygon | pendulum-mixer | twin-gear-crusher | hydraulic-press | claw-grabber`, `minimalHud: true` when matching clean visual style; `claw-grabber` also supports `totalGrabs`, `chamberBgTopHex`, `chamberBgBottomHex`, `bumperColorHex`, `clawColorHex`)
      - `wrecking-reveal-3d`: `wreckingRevealConfig` (choose an `artworkId` from [artworks.ts](file:///Applications/Dung/VND/src/templates/wrecking-reveal-3d/artworks.ts), `totalSwings` 6–9)
      - `maze-fill`: `mazeFillConfig` (`mode` in `hourglass-fill | oval-fill | abc-cups`, `cols` 13–29, `rows` 19–39, `mazeSeed`)
    - Present a short **Bảng biến tấu chống đạo nhái (Video mẫu vs Bản VeloSim)** to the user so they can see every deliberate change made.

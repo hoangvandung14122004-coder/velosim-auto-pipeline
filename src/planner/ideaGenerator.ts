@@ -43,6 +43,12 @@ import {
   buildWreckingRevealSeoCaptions,
 } from "./seoEngine.js";
 import { validateSimulationDryRun } from "../renderer/dryRunValidator.js";
+import {
+  loadV2Library,
+  parseV2AutoScenarioId,
+  pickUnusedV2AutoScenario,
+  resolveV2AutoRemix,
+} from "./v2Library.js";
 
 export interface BrandConfig {
   channelName: string;
@@ -133,7 +139,16 @@ export function pickNextTemplate(
   return TEMPLATE_ROTATION[(idx + 1) % TEMPLATE_ROTATION.length];
 }
 
-export function inferTemplateFromMatchupId(matchupId: string): TemplateId | undefined {
+export function inferTemplateFromMatchupId(
+  matchupId: string,
+  rootDir = process.cwd()
+): TemplateId | undefined {
+  const v2Auto = parseV2AutoScenarioId(matchupId);
+  if (v2Auto) {
+    const lib = loadV2Library(rootDir);
+    const entry = lib.entries.find((e) => e.id === v2Auto.blueprintId);
+    if (entry) return entry.template;
+  }
   if (
     matchupId.startsWith("pop-") ||
     matchupId.startsWith("proc-pop-") ||
@@ -455,13 +470,38 @@ export async function generateMathRaceJob(
   ];
   const forbidRepeat = options.allowRepeat ? false : (options.forbidRepeat ?? true);
 
-  const inferredTemplate = options.matchupId
-    ? inferTemplateFromMatchupId(options.matchupId)
-    : undefined;
+  const resolvedAutoRemix =
+    !options.customRemix && options.matchupId?.startsWith("v2auto-")
+      ? resolveV2AutoRemix(rootDir, options.matchupId) ?? undefined
+      : undefined;
+  const effectiveCustomRemix = options.customRemix ?? resolvedAutoRemix;
+
+  const inferredTemplate = effectiveCustomRemix
+    ? effectiveCustomRemix.template
+    : options.matchupId
+      ? inferTemplateFromMatchupId(options.matchupId, rootDir)
+      : undefined;
   const targetTemplate: TemplateId =
     options.template ??
     inferredTemplate ??
     (options.autoRotateTemplates ? pickNextTemplate(history) : "math-race-3d");
+
+  let finalCustomRemix = effectiveCustomRemix;
+  if (!finalCustomRemix && !options.matchupId) {
+    const usedSet = buildUsedIdSet(history, extraUsedIds);
+    const v2Auto = pickUnusedV2AutoScenario(
+      rootDir,
+      targetTemplate,
+      usedSet,
+      history.jobs.length
+    );
+    const sameTemplateCount = history.jobs.filter(
+      (j) => (j.template ?? "math-race-3d") === targetTemplate
+    ).length;
+    if (v2Auto && (v2Auto.variantIndex === 1 || sameTemplateCount % 2 === 1)) {
+      finalCustomRemix = resolveV2AutoRemix(rootDir, v2Auto.scenarioId) ?? undefined;
+    }
+  }
 
   const now = new Date();
   const dateStamp = now.toISOString().slice(0, 10).replace(/-/g, "");
@@ -492,8 +532,8 @@ export async function generateMathRaceJob(
 
   let rawJob: MathRaceJob;
 
-  if (options.customRemix) {
-    const remix = CustomRemixSpecSchema.parse(options.customRemix);
+  if (finalCustomRemix) {
+    const remix = CustomRemixSpecSchema.parse(finalCustomRemix);
     const usedSet = buildUsedIdSet(history, extraUsedIds);
     if (forbidRepeat && usedSet.has(remix.id)) {
       throw new Error(`Remix "${remix.id}" was already used in a previous video.`);

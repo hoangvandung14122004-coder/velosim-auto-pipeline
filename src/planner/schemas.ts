@@ -59,6 +59,7 @@ export const PhysicsPopConfigSchema = z.object({
     "pendulum-mixer",
     "twin-gear-crusher",
     "hydraulic-press",
+    "claw-grabber",
   ]),
   variantLabel: z.string().min(1),
   multiplyFactor: z.number().min(2).max(4),
@@ -72,6 +73,11 @@ export const PhysicsPopConfigSchema = z.object({
   metalColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   accentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   minimalHud: z.boolean().optional(),
+  totalGrabs: z.number().int().min(8).max(16).optional(),
+  chamberBgTopHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  chamberBgBottomHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  bumperColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  clawColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
 });
 
 export type PhysicsPopConfig = z.infer<typeof PhysicsPopConfigSchema>;

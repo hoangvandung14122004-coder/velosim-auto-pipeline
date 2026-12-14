@@ -28,6 +28,15 @@ export interface PopSpark {
   color: string;
 }
 
+export interface ClawTrail {
+  x: number;
+  y: number;
+  px: number;
+  py: number;
+  color: string;
+  alpha: number;
+}
+
 export interface GearShard {
   x: number;
   y: number;
@@ -99,6 +108,16 @@ export class PhysicsPopSimulation {
   public popRings: PopRingFx[] = [];
   public sparks: PopSpark[] = [];
   public shards: GearShard[] = [];
+  public clawTrails: ClawTrail[] = [];
+
+  public clawTotalGrabs = 12;
+  public clawGrabsCompleted = 0;
+  public clawLogicalBalls = 1;
+  public clawLastGrabDelta = 0;
+  public clawRodY = -0.78;
+  public clawOpenAngle = 0.82;
+  public clawPhase: "descend" | "clamp" | "lift" | "release" = "descend";
+  public clawCycleProgress = 0;
 
   public stress = 0;
   public shattered = false;
@@ -112,6 +131,10 @@ export class PhysicsPopSimulation {
   private lastGearTickTime = -1;
   private orbitPhase = 0;
   private spatialBuckets = new Map<number, number[]>();
+  private clawCycleDuration = 3.29;
+  private clawCycleElapsed = 0;
+  private clawClampAudioPlayed = false;
+  private clawReleaseTriggered = false;
 
   constructor(private readonly job: MathRaceJob) {
     if (!job.physicsPopConfig) {
@@ -122,14 +145,25 @@ export class PhysicsPopSimulation {
     this.rng = createRng(job.matchupId);
 
     this.initVariantGeometry();
-    this.balls.push({
-      x: 0.0,
-      y: -0.42,
-      vx: 0.45,
-      vy: 0.05,
-      r: 0.025,
-      color: this.config.ballPalette[0],
-    });
+    if (this.config.variant === "claw-grabber") {
+      this.balls.push({
+        x: 0.0,
+        y: 0.38,
+        vx: 0.16,
+        vy: -0.05,
+        r: 0.068,
+        color: this.config.ballPalette[0],
+      });
+    } else {
+      this.balls.push({
+        x: 0.0,
+        y: -0.42,
+        vx: 0.45,
+        vy: 0.05,
+        r: 0.025,
+        color: this.config.ballPalette[0],
+      });
+    }
   }
 
   private initVariantGeometry(): void {
@@ -181,6 +215,17 @@ export class PhysicsPopSimulation {
     } else if (variant === "hydraulic-press") {
       this.innerGears = [];
       this.pistonY = -0.78;
+    } else if (variant === "claw-grabber") {
+      this.innerGears = [];
+      this.clawTotalGrabs = this.config.totalGrabs ?? 12;
+      this.clawCycleDuration = 43.0 / this.clawTotalGrabs;
+      this.clawCycleElapsed = 0;
+      this.clawRodY = -0.78;
+      this.clawOpenAngle = 0.82;
+      this.clawPhase = "descend";
+      this.clawLogicalBalls = 1;
+      this.clawGrabsCompleted = 0;
+      this.clawLastGrabDelta = 0;
     } else if (variant === "escape-rings") {
       this.escapeRings = [];
       for (let i = 0; i < ringCount; i++) {
@@ -217,7 +262,11 @@ export class PhysicsPopSimulation {
     }
 
     // Climax shatter check (smoothly paced to happen around 54s..60s -> ~57..63s total)
-    if (!this.shattered) {
+    if (this.config.variant === "claw-grabber") {
+      if (this.shattered && this.shatterTime !== null && this.time - this.shatterTime >= 3.6) {
+        this.done = true;
+      }
+    } else if (!this.shattered) {
       const ratio = this.balls.length / this.config.breakThreshold;
       const timeStress = Math.max(0, (this.time - 32) / 28);
       this.stress = Math.min(1, Math.max(ratio * 0.92, timeStress * 0.85));
@@ -239,6 +288,11 @@ export class PhysicsPopSimulation {
     if (this.shattered) return;
 
     const { variant } = this.config;
+    if (variant === "claw-grabber") {
+      this.stepClawGrabberMechanics(dt, frameEvents);
+      return;
+    }
+
     this.outerAngle += dt * 0.52;
     this.orbitPhase += dt * 1.15;
 
@@ -359,6 +413,194 @@ export class PhysicsPopSimulation {
     }
   }
 
+  private stepClawGrabberMechanics(dt: number, frameEvents: AudioEvent[]): void {
+    this.clawCycleElapsed += dt;
+    const p = Math.min(1, this.clawCycleElapsed / this.clawCycleDuration);
+    this.clawCycleProgress = p;
+
+    const easeInOut = (t: number) =>
+      t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+    if (p < 0.32) {
+      this.clawPhase = "descend";
+      const k = easeInOut(p / 0.32);
+      this.clawRodY = -0.78 + k * (0.24 - -0.78);
+      this.clawOpenAngle = 0.82;
+    } else if (p < 0.56) {
+      this.clawPhase = "clamp";
+      const k = easeInOut((p - 0.32) / 0.24);
+      this.clawRodY = 0.24;
+      this.clawOpenAngle = 0.82 - k * (0.82 - 0.16);
+      if (!this.clawClampAudioPlayed) {
+        this.clawClampAudioPlayed = true;
+        frameEvents.push({
+          time: this.time,
+          type: "gear",
+          side: "center",
+          level: Math.max(1, Math.min(9, Math.ceil(((this.clawGrabsCompleted + 1) / this.clawTotalGrabs) * 9))),
+          intensity: 0.48,
+          pan: 0,
+        });
+      }
+    } else if (p < 0.76) {
+      this.clawPhase = "lift";
+      const k = easeInOut((p - 0.56) / 0.2);
+      this.clawRodY = 0.24 - k * (0.24 - -0.08);
+      this.clawOpenAngle = 0.16;
+    } else {
+      this.clawPhase = "release";
+      const k = easeInOut((p - 0.76) / 0.24);
+      this.clawOpenAngle = 0.16 + Math.min(1, k * 2.2) * (0.86 - 0.16);
+      this.clawRodY = -0.08 - k * (0.78 - 0.08);
+
+      if (!this.clawReleaseTriggered) {
+        this.clawReleaseTriggered = true;
+        this.triggerClawGrabRelease(frameEvents);
+      }
+    }
+
+    // Gently pull balls inside claw pocket during clamp & lift
+    if (this.clawPhase === "clamp" || this.clawPhase === "lift") {
+      const pocketX = 0;
+      const pocketY = this.clawRodY + 0.24;
+      for (const b of this.balls) {
+        const dx = pocketX - b.x;
+        const dy = pocketY - b.y;
+        const d = Math.hypot(dx, dy);
+        if (d < 0.42 && d > 1e-4) {
+          const pull = this.clawPhase === "clamp" ? 3.2 : 5.4;
+          b.vx += (dx / d) * pull * dt;
+          b.vy += (dy / d) * pull * dt;
+        }
+      }
+    }
+
+    if (this.clawCycleElapsed >= this.clawCycleDuration && !this.shattered) {
+      this.clawCycleElapsed = 0;
+      this.clawClampAudioPlayed = false;
+      this.clawReleaseTriggered = false;
+    }
+  }
+
+  private triggerClawGrabRelease(frameEvents: AudioEvent[]): void {
+    this.clawGrabsCompleted += 1;
+    const grabIdx = this.clawGrabsCompleted;
+    this.stress = Math.min(1, grabIdx / this.clawTotalGrabs);
+
+    const factor =
+      1.05 +
+      Math.max(0, this.config.multiplyFactor - 2) * 0.35 +
+      this.rng() * 0.18;
+    const growth = Math.max(2, Math.round(this.clawLogicalBalls * factor));
+    this.clawLastGrabDelta = growth;
+    this.clawLogicalBalls += growth;
+
+    const palette = this.config.ballPalette;
+    const genColor = palette[grabIdx % palette.length];
+    const progress = grabIdx / this.clawTotalGrabs;
+    const targetVisualCount = Math.min(
+      this.config.maxVisualBalls,
+      Math.round(Math.pow(progress, 2.2) * this.config.maxVisualBalls) + grabIdx * 3
+    );
+    const toSpawn = Math.max(
+      2,
+      Math.min(140, targetVisualCount - this.balls.length)
+    );
+    const radius = Math.max(0.017, 0.058 - progress * 0.041);
+    const originX = 0;
+    const originY = this.clawRodY + 0.22;
+
+    for (let i = 0; i < toSpawn && this.balls.length < this.config.maxVisualBalls; i++) {
+      const ang = this.rng() * Math.PI * 2;
+      const spd = 0.85 + this.rng() * (1.2 + progress * 0.9);
+      const nx = Math.max(-0.78, Math.min(0.78, originX + Math.cos(ang) * 0.05));
+      const ny = Math.max(-0.9, Math.min(0.65, originY + Math.sin(ang) * 0.05));
+      this.balls.push({
+        x: nx,
+        y: ny,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.25,
+        r: radius,
+        color: genColor,
+      });
+      this.totalPoppedCount += 1;
+    }
+
+    // Crisp white spark burst + expanding pop rings
+    const sparkCount = Math.min(36, 10 + grabIdx * 2);
+    for (let s = 0; s < sparkCount && this.sparks.length < 220; s++) {
+      const sa = this.rng() * Math.PI * 2;
+      const spd = 1.0 + this.rng() * 1.9;
+      this.sparks.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(sa) * spd,
+        vy: Math.sin(sa) * spd - 0.2,
+        life: 0.9,
+        color: "#ffffff",
+      });
+    }
+    if (this.popRings.length < 48) {
+      this.popRings.push({
+        x: originX,
+        y: originY,
+        r: 0.06,
+        maxR: 0.26 + progress * 0.2,
+        alpha: 0.95,
+        color: genColor,
+      });
+    }
+
+    const lvl = Math.max(1, Math.min(9, Math.ceil(progress * 9)));
+    frameEvents.push({
+      time: this.time,
+      type: grabIdx % 3 === 0 ? "break" : "pop",
+      side: "center",
+      level: lvl,
+      intensity: Math.min(1, 0.45 + progress * 0.55),
+      pan: 0,
+    });
+
+    if (grabIdx >= this.clawTotalGrabs) {
+      this.triggerClawClimax(frameEvents);
+    }
+  }
+
+  private triggerClawClimax(frameEvents: AudioEvent[]): void {
+    this.shattered = true;
+    this.shatterTime = this.time;
+    this.stress = 1;
+
+    frameEvents.push({
+      time: this.time,
+      type: "shatter",
+      side: "center",
+      level: 9,
+      intensity: 1,
+      pan: 0,
+    });
+
+    for (const b of this.balls) {
+      const ang = Math.atan2(b.y - 0.1, b.x) + (this.rng() - 0.5) * 0.45;
+      const spd = 1.5 + this.rng() * 2.1;
+      b.vx = Math.cos(ang) * spd;
+      b.vy = Math.sin(ang) * spd - 0.55;
+    }
+
+    for (let s = 0; s < 140; s++) {
+      const ang = this.rng() * Math.PI * 2;
+      const spd = 1.1 + this.rng() * 2.6;
+      this.sparks.push({
+        x: (this.rng() - 0.5) * 0.35,
+        y: 0.12 + (this.rng() - 0.5) * 0.25,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.2,
+        life: 1.0,
+        color: s % 3 === 0 ? "#ffffff" : this.config.accentHex,
+      });
+    }
+  }
+
   private stepBalls(dt: number, frameEvents: AudioEvent[]): void {
     const gravity = 2.45;
     const outerLimit =
@@ -367,6 +609,8 @@ export class PhysicsPopSimulation {
         : 0.885;
 
     for (const b of this.balls) {
+      const prevX = b.x;
+      const prevY = b.y;
       b.vy += gravity * dt;
       b.x += b.vx * dt;
       b.y += b.vy * dt;
@@ -377,6 +621,21 @@ export class PhysicsPopSimulation {
         const s = 2.8 / speed;
         b.vx *= s;
         b.vy *= s;
+      }
+
+      if (this.config.variant === "claw-grabber") {
+        this.collideBallInClawChamber(b);
+        if (speed > 0.65 && this.clawTrails.length < 240 && this.rng() < 0.35) {
+          this.clawTrails.push({
+            x: b.x,
+            y: b.y,
+            px: prevX,
+            py: prevY,
+            color: b.color,
+            alpha: 0.72,
+          });
+        }
+        continue;
       }
 
       if (!this.shattered) {
@@ -503,6 +762,85 @@ export class PhysicsPopSimulation {
             }
           }
         }
+      }
+    }
+  }
+
+  private collideBallInClawChamber(b: PopBall): void {
+    const leftWall = -0.84;
+    const rightWall = 0.84;
+    const topWall = -0.96;
+    const bottomWall = 0.86;
+    const rest = 0.82;
+
+    if (b.x - b.r < leftWall) {
+      b.x = leftWall + b.r;
+      if (b.vx < 0) b.vx = -b.vx * rest;
+    } else if (b.x + b.r > rightWall) {
+      b.x = rightWall - b.r;
+      if (b.vx > 0) b.vx = -b.vx * rest;
+    }
+
+    if (b.y - b.r < topWall) {
+      b.y = topWall + b.r;
+      if (b.vy < 0) b.vy = -b.vy * rest;
+    } else if (b.y + b.r > bottomWall) {
+      b.y = bottomWall - b.r;
+      if (b.vy > 0) b.vy = -b.vy * rest;
+    }
+
+    // Angled bottom funnel segments: left (-0.84, 0.50)->(-0.28, 0.86) and right (0.84, 0.50)->(0.28, 0.86)
+    const segments: Array<[number, number, number, number]> = [
+      [-0.84, 0.5, -0.28, 0.86],
+      [0.84, 0.5, 0.28, 0.86],
+    ];
+    for (const [x1, y1, x2, y2] of segments) {
+      const sx = x2 - x1;
+      const sy = y2 - y1;
+      const lenSq = sx * sx + sy * sy;
+      const t = Math.max(0, Math.min(1, ((b.x - x1) * sx + (b.y - y1) * sy) / lenSq));
+      const cx = x1 + t * sx;
+      const cy = y1 + t * sy;
+      const dx = b.x - cx;
+      const dy = b.y - cy;
+      const dist = Math.hypot(dx, dy) || 1e-6;
+      const minD = b.r + 0.015;
+      if (dist < minD) {
+        const nx = dx / dist;
+        const ny = dy / dist;
+        b.x = cx + nx * minD;
+        b.y = cy + ny * minD;
+        const dot = b.vx * nx + b.vy * ny;
+        if (dot < 0) {
+          b.vx -= (1 + rest) * dot * nx;
+          b.vy -= (1 + rest) * dot * ny;
+        }
+      }
+    }
+
+    // Central rectangular bumper: x in [-0.28, 0.28], y in [0.74, 0.86]
+    const bxMin = -0.28;
+    const bxMax = 0.28;
+    const byMin = 0.74;
+    const byMax = 0.86;
+    const closestX = Math.max(bxMin, Math.min(bxMax, b.x));
+    const closestY = Math.max(byMin, Math.min(byMax, b.y));
+    const dx = b.x - closestX;
+    const dy = b.y - closestY;
+    const d = Math.hypot(dx, dy);
+    if (d < b.r) {
+      let nx = 0;
+      let ny = -1;
+      if (d > 1e-5) {
+        nx = dx / d;
+        ny = dy / d;
+      }
+      b.x = closestX + nx * b.r;
+      b.y = closestY + ny * b.r;
+      const dot = b.vx * nx + b.vy * ny;
+      if (dot < 0) {
+        b.vx -= 1.88 * dot * nx;
+        b.vy -= 1.88 * dot * ny;
       }
     }
   }
@@ -656,6 +994,14 @@ export class PhysicsPopSimulation {
       sh.y += sh.vy * dt;
       sh.vy += 1.8 * dt;
       sh.angle += sh.vAngle * dt;
+    }
+
+    for (let i = this.clawTrails.length - 1; i >= 0; i--) {
+      const tr = this.clawTrails[i];
+      tr.alpha -= dt * 3.8;
+      if (tr.alpha <= 0) {
+        this.clawTrails.splice(i, 1);
+      }
     }
   }
 }
