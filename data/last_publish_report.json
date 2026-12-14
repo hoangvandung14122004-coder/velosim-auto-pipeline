@@ -1,56 +1,7 @@
 {
-  "requestId": "20261214010111-remix-claw-arctic-surge-20261214",
-  "status": "completed",
-  "completedAt": "2026-12-14T02:01:29.698Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/49188848278",
-  "jobId": "20261214-017-remix-claw-arctic-surge-20261214",
-  "template": "physics-pop",
-  "matchupId": "remix-claw-arctic-surge-20261214",
-  "title": "Arctic Claw Multiplier",
-  "formulaVs": "[physics-pop] Arctic Claw Multiplier",
-  "winner": "shatter",
-  "durationSec": 45.833,
-  "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/IvUY9jMMang",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261214-017-remix-claw-arctic-surge-20261214-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261214-017-remix-claw-arctic-surge-20261214-thumbnail.jpg",
-  "results": [
-    {
-      "platform": "youtube",
-      "status": "published",
-      "id": "IvUY9jMMang",
-      "url": "https://youtube.com/shorts/IvUY9jMMang"
-    },
-    {
-      "platform": "instagram",
-      "status": "published",
-      "id": "18118334087196879"
-    },
-    {
-      "platform": "facebook",
-      "status": "published",
-      "id": "1179696905016089"
-    },
-    {
-      "platform": "tiktok",
-      "status": "failed",
-      "reason": "TikTok init failed (400): {\"error\":{\"code\":\"invalid_params\",\"message\":\"The chunk size is invalid\",\"log_id\":\"20261214100129B75941B086716CEA0DBA\"}}"
-    },
-    {
-      "platform": "pinterest",
-      "status": "skipped",
-      "reason": "Missing PINTEREST_ACCESS_TOKEN or PINTEREST_BOARD_ID"
-    }
-  ],
-  "pinnedComments": {
-    "youtube": "At what ball count did you think it would shatter? Subscribe & comment your next physics experiment idea!",
-    "tiktok": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!",
-    "instagram": "At what % pressure did you know it was over? Full HD archive on YouTube (@velosim) — link in bio!",
-    "facebook": "How many balls did it take before breaking? Watch full HD on YouTube: https://www.youtube.com/@velosim"
-  },
-  "tiktokDraft": {
-    "title": "What happens when balls keep multiplying? Arctic Claw Multiplier",
-    "description": "What happens when the balls keep multiplying? (Arctic Claw Multiplier) Wait until pressure hits 100%… At what count did you think it would break? ▶ Watch full HD series & suggest tomorrow's simulation on YouTube: search \"VeloSim\" (@velosim) — link in bio! #physics #satisfying #oddlysatisfying #simulation #asmr #velosim",
-    "pinnedComment": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!"
-  }
+  "requestId": "20261214015555-remix-scale-cards-pluto-crimson-20261214",
+  "status": "failed",
+  "completedAt": "2026-12-14T06:08:55.176Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/49213732996",
+  "reason": "Cloud worker step failed — inspect GitHub Actions run logs."
 }
