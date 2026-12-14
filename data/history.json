@@ -16,7 +16,8 @@
     "pop-planetary-gold-reactor",
     "reveal-saturn-rings",
     "remix-hydraulic-forge-shatter-20261214",
-    "maze-hourglass-glacier"
+    "maze-hourglass-glacier",
+    "remix-claw-arctic-surge-20261214"
   ],
   "jobs": [
     {
@@ -247,6 +248,21 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/-hvgUGeQjQ8"
+    },
+    {
+      "jobId": "20261214-017-remix-claw-arctic-surge-20261214",
+      "matchupId": "remix-claw-arctic-surge-20261214",
+      "template": "physics-pop",
+      "signature": "physics-pop:remix-claw-arctic-surge-20261214",
+      "createdAt": "2026-12-14T01:02:20.694Z",
+      "winner": "shatter",
+      "durationSec": 45.833,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/IvUY9jMMang"
     }
   ]
 }
