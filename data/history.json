@@ -17,7 +17,8 @@
     "reveal-saturn-rings",
     "remix-hydraulic-forge-shatter-20261214",
     "maze-hourglass-glacier",
-    "remix-claw-arctic-surge-20261214"
+    "remix-claw-arctic-surge-20261214",
+    "reveal-mount-fuji"
   ],
   "jobs": [
     {
@@ -263,6 +264,22 @@
         "facebook"
       ],
       "youtubeUrl": "https://youtube.com/shorts/IvUY9jMMang"
+    },
+    {
+      "jobId": "20261214-018-reveal-mount-fuji",
+      "matchupId": "reveal-mount-fuji",
+      "template": "wrecking-reveal-3d",
+      "signature": "wrecking-reveal-3d:reveal-mount-fuji",
+      "createdAt": "2026-12-14T14:57:14.063Z",
+      "winner": "revealed",
+      "durationSec": 58.85,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/tgQAWVCKUh8"
     }
   ]
 }

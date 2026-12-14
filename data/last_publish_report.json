@@ -1,7 +1,57 @@
 {
-  "requestId": "20261214015555-remix-scale-cards-pluto-crimson-20261214",
-  "status": "failed",
-  "completedAt": "2026-12-14T06:08:55.176Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/49213732996",
-  "reason": "Cloud worker step failed — inspect GitHub Actions run logs."
+  "requestId": "cron-49315119959",
+  "status": "completed",
+  "completedAt": "2026-12-14T16:10:04.651Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/49315119959",
+  "jobId": "20261214-018-reveal-mount-fuji",
+  "template": "wrecking-reveal-3d",
+  "matchupId": "reveal-mount-fuji",
+  "title": "Guess The Picture",
+  "formulaVs": "[wrecking-reveal-3d] Guess The Picture",
+  "winner": "revealed",
+  "durationSec": 58.85,
+  "dryRun": false,
+  "youtubeFunnelUrl": "https://youtube.com/shorts/tgQAWVCKUh8",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261214-018-reveal-mount-fuji-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261214-018-reveal-mount-fuji-thumbnail.jpg",
+  "results": [
+    {
+      "platform": "youtube",
+      "status": "published",
+      "id": "tgQAWVCKUh8",
+      "url": "https://youtube.com/shorts/tgQAWVCKUh8"
+    },
+    {
+      "platform": "instagram",
+      "status": "published",
+      "id": "17988105404897801"
+    },
+    {
+      "platform": "facebook",
+      "status": "published",
+      "id": "4787007291622396"
+    },
+    {
+      "platform": "tiktok",
+      "status": "published",
+      "id": "v_inbox_file~v2.7719192412735948821",
+      "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
+    },
+    {
+      "platform": "pinterest",
+      "status": "skipped",
+      "reason": "Missing PINTEREST_ACCESS_TOKEN or PINTEREST_BOARD_ID"
+    }
+  ],
+  "pinnedComments": {
+    "youtube": "Be honest: which Swing number did you recognize the picture? Subscribe to VeloSim & drop your score!",
+    "tiktok": "Did you guess it before Swing 5? Watch the full HD reveal collection on YouTube (@velosim) — link in bio!",
+    "instagram": "Comment your swing score (1–7) without spoiling! Full HD on YouTube (@velosim) — link in bio!",
+    "facebook": "Which swing gave it away for you? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+  },
+  "tiktokDraft": {
+    "title": "Watch the picture appear as a wrecking ball swings the wall away",
+    "description": "There's a hidden picture behind this brick wall. How many swings did it take you to guess it? Drop your swing number in the comments! ▶ Watch full HD relaxing reveals on YouTube: search \"VeloSim\" (@velosim) — link in bio! #satisfying #physics #destruction #blocks #guessthepicture #velosim",
+    "pinnedComment": "Did you guess it before Swing 5? Watch the full HD reveal collection on YouTube (@velosim) — link in bio!"
+  }
 }
