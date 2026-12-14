@@ -1,7 +1,50 @@
 {
-  "requestId": "20261213202138-reveal-mount-fuji",
-  "template": "wrecking-reveal-3d",
-  "matchupId": "reveal-mount-fuji",
+  "requestId": "20261214010111-remix-claw-arctic-surge-20261214",
+  "template": "physics-pop",
+  "matchupId": "remix-claw-arctic-surge-20261214",
+  "customRemix": {
+    "id": "remix-claw-arctic-surge-20261214",
+    "sourceUrl": "https://www.instagram.com/reel/DgxHbx9hs-4/",
+    "transformationNotes": [
+      "Mechanic fidelity & twist: implemented dedicated claw-grabber 2-arm mechanical pincer in tall funnel chamber with central bottom bumper, set multiplyFactor 2.3 and 12 animated grab cycles.",
+      "Palette & visual identity flip: shifted from midnight purple + emerald-teal claw + terracotta bumper to arctic sapphire-navy (#071022-#102446), sapphire-ice claw (#38bdf8), crimson bottom bumper (#ef4444), and arctic-coral-gold ball progression.",
+      "Pacing & climax recalibration: calibrated 12 grab cycles (~45.7s total) with shrinking ball generations, radial spark bursts, glowing motion trails, and a 12th-grab fountain explosion.",
+      "Audio: 100% procedural VeloSim ASMR synthesis in Lydian scale (no reference audio reused).",
+      "Branding & hook: original title 'Arctic Claw Multiplier', original hook 'Can 12 claw grabs hit 20,000 balls?', 3-column BALLS/GRABS/LAST GRAB HUD, VeloSim logo, anti-theft watermark, and @velosim funnel."
+    ],
+    "template": "physics-pop",
+    "title": "Arctic Claw Multiplier",
+    "hook": "Can 12 claw grabs hit 20,000 balls?",
+    "themeTag": "CLAW GRABBER",
+    "paletteId": "ice-vs-ember",
+    "musicalScale": "lydian",
+    "physicsPopConfig": {
+      "variant": "claw-grabber",
+      "variantLabel": "ARCTIC CLAW",
+      "multiplyFactor": 2.3,
+      "maxVisualBalls": 900,
+      "breakThreshold": 840,
+      "outerTeeth": 48,
+      "innerTeeth": 16,
+      "ringCount": 4,
+      "polygonSides": 6,
+      "ballPalette": [
+        "#38bdf8",
+        "#fb7185",
+        "#fbbf24",
+        "#f8fafc",
+        "#fb923c",
+        "#60a5fa"
+      ],
+      "metalColorHex": "#e2e8f0",
+      "accentHex": "#38bdf8",
+      "totalGrabs": 12,
+      "chamberBgTopHex": "#071022",
+      "chamberBgBottomHex": "#102446",
+      "bumperColorHex": "#ef4444",
+      "clawColorHex": "#38bdf8"
+    }
+  },
   "dryRunPublish": false,
-  "requestedAt": "2026-12-13T20:21:38.461Z"
+  "requestedAt": "2026-12-14T01:01:11.872Z"
 }
