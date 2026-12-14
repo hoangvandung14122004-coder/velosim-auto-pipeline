@@ -1,50 +1,38 @@
 {
-  "requestId": "20261214010111-remix-claw-arctic-surge-20261214",
-  "template": "physics-pop",
-  "matchupId": "remix-claw-arctic-surge-20261214",
+  "requestId": "20261214011741-remix-scale-saturn-obsidian-20261214",
+  "template": "scale-zoom",
+  "matchupId": "remix-scale-saturn-obsidian-20261214",
   "customRemix": {
-    "id": "remix-claw-arctic-surge-20261214",
-    "sourceUrl": "https://www.instagram.com/reel/DgxHbx9hs-4/",
+    "id": "remix-scale-saturn-obsidian-20261214",
+    "sourceUrl": "https://www.instagram.com/reel/DfHcMoIpfup/",
     "transformationNotes": [
-      "Mechanic fidelity & twist: implemented dedicated claw-grabber 2-arm mechanical pincer in tall funnel chamber with central bottom bumper, set multiplyFactor 2.3 and 12 animated grab cycles.",
-      "Palette & visual identity flip: shifted from midnight purple + emerald-teal claw + terracotta bumper to arctic sapphire-navy (#071022-#102446), sapphire-ice claw (#38bdf8), crimson bottom bumper (#ef4444), and arctic-coral-gold ball progression.",
-      "Pacing & climax recalibration: calibrated 12 grab cycles (~45.7s total) with shrinking ball generations, radial spark bursts, glowing motion trails, and a 12th-grab fountain explosion.",
+      "Mechanic fidelity & parameter twist: implemented dedicated scale-zoom exponential doubling visualizer, shifted starting thickness from 0.1 mm paper to 0.08 mm foil sheet, targetSteps 104, and changed milestone hook target from Mars (49 folds) to Saturn.",
+      "Palette flip: shifted from violet-indigo + cream-gold paper + mint readout to deep obsidian-teal cosmos (#050d14-#0c2233), ice-cyan plasma beam (#e0f7ff/#38bdf8), and warm amber-gold live readout (#fbbf24).",
+      "Pacing & climax recalibration: calibrated ~39.3s total runtime (32.5s logarithmic zoom climb, 2.6s cosmic universe climax, 4.2s rewind punchline).",
       "Audio: 100% procedural VeloSim ASMR synthesis in Lydian scale (no reference audio reused).",
-      "Branding & hook: original title 'Arctic Claw Multiplier', original hook 'Can 12 claw grabs hit 20,000 balls?', 3-column BALLS/GRABS/LAST GRAB HUD, VeloSim logo, anti-theft watermark, and @velosim funnel."
+      "Branding & hook: original title 'How Many Folds to Saturn?', original hook 'How many folds to reach Saturn?', VeloSim logo, anti-theft watermark, and @velosim YouTube funnel."
     ],
-    "template": "physics-pop",
-    "title": "Arctic Claw Multiplier",
-    "hook": "Can 12 claw grabs hit 20,000 balls?",
-    "themeTag": "CLAW GRABBER",
+    "template": "scale-zoom",
+    "title": "How Many Folds to Saturn?",
+    "hook": "How many folds to reach Saturn?",
+    "themeTag": "SCALE ZOOM",
     "paletteId": "ice-vs-ember",
     "musicalScale": "lydian",
-    "physicsPopConfig": {
-      "variant": "claw-grabber",
-      "variantLabel": "ARCTIC CLAW",
-      "multiplyFactor": 2.3,
-      "maxVisualBalls": 900,
-      "breakThreshold": 840,
-      "outerTeeth": 48,
-      "innerTeeth": 16,
-      "ringCount": 4,
-      "polygonSides": 6,
-      "ballPalette": [
-        "#38bdf8",
-        "#fb7185",
-        "#fbbf24",
-        "#f8fafc",
-        "#fb923c",
-        "#60a5fa"
-      ],
-      "metalColorHex": "#e2e8f0",
-      "accentHex": "#38bdf8",
-      "totalGrabs": 12,
-      "chamberBgTopHex": "#071022",
-      "chamberBgBottomHex": "#102446",
-      "bumperColorHex": "#ef4444",
-      "clawColorHex": "#38bdf8"
+    "scaleZoomConfig": {
+      "mode": "foil-fold",
+      "baseUnitLabel": "0.08 mm foil sheet",
+      "baseThicknessMm": 0.08,
+      "multiplier": 2,
+      "targetSteps": 104,
+      "hookMilestoneId": "saturn",
+      "bgTopHex": "#050d14",
+      "bgBottomHex": "#0c2233",
+      "columnCoreHex": "#e0f7ff",
+      "columnGlowHex": "#38bdf8",
+      "readoutHex": "#fbbf24",
+      "accentHex": "#38bdf8"
     }
   },
   "dryRunPublish": false,
-  "requestedAt": "2026-12-14T01:01:11.872Z"
+  "requestedAt": "2026-12-14T01:17:41.032Z"
 }
