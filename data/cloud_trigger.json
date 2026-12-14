@@ -1,38 +1,38 @@
 {
-  "requestId": "20261214011741-remix-scale-saturn-obsidian-20261214",
+  "requestId": "20261214015555-remix-scale-cards-pluto-crimson-20261214",
   "template": "scale-zoom",
-  "matchupId": "remix-scale-saturn-obsidian-20261214",
+  "matchupId": "remix-scale-cards-pluto-crimson-20261214",
   "customRemix": {
-    "id": "remix-scale-saturn-obsidian-20261214",
-    "sourceUrl": "https://www.instagram.com/reel/DfHcMoIpfup/",
+    "id": "remix-scale-cards-pluto-crimson-20261214",
+    "sourceUrl": "https://www.instagram.com/reel/DfXSSrCJC2L/",
     "transformationNotes": [
-      "Mechanic fidelity & parameter twist: implemented dedicated scale-zoom exponential doubling visualizer, shifted starting thickness from 0.1 mm paper to 0.08 mm foil sheet, targetSteps 104, and changed milestone hook target from Mars (49 folds) to Saturn.",
-      "Palette flip: shifted from violet-indigo + cream-gold paper + mint readout to deep obsidian-teal cosmos (#050d14-#0c2233), ice-cyan plasma beam (#e0f7ff/#38bdf8), and warm amber-gold live readout (#fbbf24).",
-      "Pacing & climax recalibration: calibrated ~39.3s total runtime (32.5s logarithmic zoom climb, 2.6s cosmic universe climax, 4.2s rewind punchline).",
-      "Audio: 100% procedural VeloSim ASMR synthesis in Lydian scale (no reference audio reused).",
-      "Branding & hook: original title 'How Many Folds to Saturn?', original hook 'How many folds to reach Saturn?', VeloSim logo, anti-theft watermark, and @velosim YouTube funnel."
+      "Parameter & geometry twist: flipped from halving an A4 paper strip down to a proton (48 cuts) to exponential doubling of a 0.30 mm playing card stack (card-stack, multiplier 2) scaling up to Pluto (~55 doublings) and the Observable Universe (102 steps).",
+      "Palette & visual identity flip: shifted from dark teal blueprint grid + cosmic purple + warm ivory bar + mint counter to deep volcanic plum-obsidian (#120810-#27111e), champagne-ivory beam (#fff1e6) with crimson-coral glow (#fb7185), solar gold readout (#fde047), and ember orange accent (#fb923c).",
+      "Pacing & climax recalibration: calibrated 102 doubling steps with Pluto as the primary hook milestone (hookMilestoneId: 'pluto'), logarithmic climb through Earth/Moon/Mars/Saturn/Pluto to Universe climax and punchline rewind.",
+      "Audio: 100% procedural VeloSim ASMR synthesis in Pentatonic scale (no reference audio reused).",
+      "Branding & hook: original title 'How Many Card Doublings to Pluto?', original hook 'How many doublings to reach Pluto?', VeloSim logo, anti-theft floating watermark, and @velosim YouTube funnel."
     ],
     "template": "scale-zoom",
-    "title": "How Many Folds to Saturn?",
-    "hook": "How many folds to reach Saturn?",
+    "title": "How Many Card Doublings to Pluto?",
+    "hook": "How many doublings to reach Pluto?",
     "themeTag": "SCALE ZOOM",
     "paletteId": "ice-vs-ember",
-    "musicalScale": "lydian",
+    "musicalScale": "pentatonic",
     "scaleZoomConfig": {
-      "mode": "foil-fold",
-      "baseUnitLabel": "0.08 mm foil sheet",
-      "baseThicknessMm": 0.08,
+      "mode": "card-stack",
+      "baseUnitLabel": "0.30 mm playing card",
+      "baseThicknessMm": 0.3,
       "multiplier": 2,
-      "targetSteps": 104,
-      "hookMilestoneId": "saturn",
-      "bgTopHex": "#050d14",
-      "bgBottomHex": "#0c2233",
-      "columnCoreHex": "#e0f7ff",
-      "columnGlowHex": "#38bdf8",
-      "readoutHex": "#fbbf24",
-      "accentHex": "#38bdf8"
+      "targetSteps": 102,
+      "hookMilestoneId": "pluto",
+      "bgTopHex": "#120810",
+      "bgBottomHex": "#27111e",
+      "columnCoreHex": "#fff1e6",
+      "columnGlowHex": "#fb7185",
+      "readoutHex": "#fde047",
+      "accentHex": "#fb923c"
     }
   },
-  "dryRunPublish": false,
-  "requestedAt": "2026-12-14T01:17:41.032Z"
+  "dryRunPublish": true,
+  "requestedAt": "2026-12-14T01:55:55.893Z"
 }

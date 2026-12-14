@@ -85,6 +85,43 @@
           "accentHex": "#38bdf8"
         }
       }
+    },
+    {
+      "id": "remix-scale-cards-pluto-crimson-20261214",
+      "addedAt": "2026-12-14T01:55:55.892Z",
+      "sourceUrl": "https://www.instagram.com/reel/DfXSSrCJC2L/",
+      "template": "scale-zoom",
+      "spec": {
+        "id": "remix-scale-cards-pluto-crimson-20261214",
+        "sourceUrl": "https://www.instagram.com/reel/DfXSSrCJC2L/",
+        "transformationNotes": [
+          "Parameter & geometry twist: flipped from halving an A4 paper strip down to a proton (48 cuts) to exponential doubling of a 0.30 mm playing card stack (card-stack, multiplier 2) scaling up to Pluto (~55 doublings) and the Observable Universe (102 steps).",
+          "Palette & visual identity flip: shifted from dark teal blueprint grid + cosmic purple + warm ivory bar + mint counter to deep volcanic plum-obsidian (#120810-#27111e), champagne-ivory beam (#fff1e6) with crimson-coral glow (#fb7185), solar gold readout (#fde047), and ember orange accent (#fb923c).",
+          "Pacing & climax recalibration: calibrated 102 doubling steps with Pluto as the primary hook milestone (hookMilestoneId: 'pluto'), logarithmic climb through Earth/Moon/Mars/Saturn/Pluto to Universe climax and punchline rewind.",
+          "Audio: 100% procedural VeloSim ASMR synthesis in Pentatonic scale (no reference audio reused).",
+          "Branding & hook: original title 'How Many Card Doublings to Pluto?', original hook 'How many doublings to reach Pluto?', VeloSim logo, anti-theft floating watermark, and @velosim YouTube funnel."
+        ],
+        "template": "scale-zoom",
+        "title": "How Many Card Doublings to Pluto?",
+        "hook": "How many doublings to reach Pluto?",
+        "themeTag": "SCALE ZOOM",
+        "paletteId": "ice-vs-ember",
+        "musicalScale": "pentatonic",
+        "scaleZoomConfig": {
+          "mode": "card-stack",
+          "baseUnitLabel": "0.30 mm playing card",
+          "baseThicknessMm": 0.3,
+          "multiplier": 2,
+          "targetSteps": 102,
+          "hookMilestoneId": "pluto",
+          "bgTopHex": "#120810",
+          "bgBottomHex": "#27111e",
+          "columnCoreHex": "#fff1e6",
+          "columnGlowHex": "#fb7185",
+          "readoutHex": "#fde047",
+          "accentHex": "#fb923c"
+        }
+      }
     }
   ]
 }
