@@ -1,7 +1,7 @@
 {
   "requestId": "20261215072405-remix-helix-obsidian-gold-20261215",
   "status": "failed",
-  "completedAt": "2026-12-15T12:30:01.581Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/49524467670",
+  "completedAt": "2026-12-15T21:22:55.646Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/49632562684",
   "reason": "Cloud worker step failed — inspect GitHub Actions run logs."
 }
