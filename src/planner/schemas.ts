@@ -61,6 +61,7 @@ export const PhysicsPopConfigSchema = z.object({
     "twin-gear-crusher",
     "hydraulic-press",
     "claw-grabber",
+    "double-pendulum",
   ]),
   variantLabel: z.string().min(1),
   multiplyFactor: z.number().min(2).max(4),
@@ -75,10 +76,16 @@ export const PhysicsPopConfigSchema = z.object({
   accentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   minimalHud: z.boolean().optional(),
   totalGrabs: z.number().int().min(8).max(16).optional(),
+  totalBlocks: z.number().int().min(48).max(160).optional(),
   chamberBgTopHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   chamberBgBottomHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   bumperColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
   clawColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  pendulumColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  pileColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  pileShadowHex: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
+  blockShape: z.enum(["hex", "diamond", "square"]).optional(),
+  hookSubtitle: z.string().min(1).optional(),
 });
 
 export type PhysicsPopConfig = z.infer<typeof PhysicsPopConfigSchema>;

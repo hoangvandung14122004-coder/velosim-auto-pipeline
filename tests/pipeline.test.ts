@@ -309,7 +309,7 @@ describe("Cloud Dispatch & Local Render Guard", () => {
 });
 
 describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
-  it("passes dry-run QA and SEO checks across all 7 physics-pop variants", async () => {
+  it("passes dry-run QA and SEO checks across all 8 physics-pop variants", async () => {
     const representativeIds = [
       "pop-planetary-candy-crunch",
       "pop-rings-5layer-neon",
@@ -318,6 +318,7 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       "pop-crusher-twin-steel",
       "pop-press-hydraulic-candy",
       "pop-claw-arctic-surge",
+      "pop-double-pendulum-ember-prisms",
     ];
     for (const id of representativeIds) {
       const job = await generateMathRaceJob({
@@ -337,7 +338,21 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       expect(job.captions.youtube.title.length).toBeLessThanOrEqual(70);
       expect(job.captions.pinterest.description).not.toContain("#");
     }
-    expect(PHYSICS_POP_SCENARIOS.length).toBeGreaterThanOrEqual(29);
+    expect(PHYSICS_POP_SCENARIOS.length).toBeGreaterThanOrEqual(31);
+
+    const pendJob = await generateMathRaceJob({
+      rootDir: process.cwd(),
+      template: "physics-pop",
+      matchupId: "pop-double-pendulum-ember-prisms",
+      width: 720,
+      height: 1280,
+      fps: 30,
+      allowRepeat: true,
+    });
+    const pendQa = validateSimulationDryRun(pendJob);
+    expect(pendQa.valid).toBe(true);
+    expect(pendQa.winner).toBe("shatter");
+    expect(pendQa.audioEvents.length).toBeGreaterThanOrEqual(60);
 
     const clawJob = await generateMathRaceJob({
       rootDir: process.cwd(),

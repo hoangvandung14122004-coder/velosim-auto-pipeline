@@ -20,14 +20,21 @@ export class PhysicsPopSceneController {
     this.ctx.imageSmoothingEnabled = true;
     this.ctx.imageSmoothingQuality = "high";
 
-    if (this.sim.config.minimalHud || this.sim.config.variant === "claw-grabber") {
+    if (
+      this.sim.config.minimalHud ||
+      this.sim.config.variant === "claw-grabber" ||
+      this.sim.config.variant === "double-pendulum"
+    ) {
       const popHud = document.getElementById("hud-physics-pop");
       const titleEl = document.getElementById("hud-title");
       if (popHud) popHud.style.display = "none";
       if (titleEl) titleEl.style.display = "none";
     }
 
-    if (this.sim.config.variant === "claw-grabber") {
+    if (
+      this.sim.config.variant === "claw-grabber" ||
+      this.sim.config.variant === "double-pendulum"
+    ) {
       const bottomBar = document.getElementById("bottom-brand-bar");
       if (bottomBar) {
         bottomBar.style.bottom = "2.6%";
@@ -67,6 +74,11 @@ export class PhysicsPopSceneController {
 
     if (this.sim.config.variant === "claw-grabber") {
       this.drawClawGrabberScene(ctx, w, h);
+      return;
+    }
+
+    if (this.sim.config.variant === "double-pendulum") {
+      this.drawDoublePendulumScene(ctx, w, h);
       return;
     }
 
@@ -731,6 +743,410 @@ export class PhysicsPopSceneController {
       ctx.fillStyle = "#94a3b8";
       ctx.fillText(col.label, col.x, yLbl);
     }
+    ctx.restore();
+  }
+
+  private drawDoublePendulumScene(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number
+  ): void {
+    const cfg = this.sim.config;
+    const bgTop = cfg.chamberBgTopHex ?? "#140914";
+    const bgBottom = cfg.chamberBgBottomHex ?? "#26101c";
+    const pendHex = cfg.pendulumColorHex ?? "#fff3d6";
+    const pileHex = cfg.pileColorHex ?? "#fb923c";
+    const pileShadow = cfg.pileShadowHex ?? "#7c2d12";
+    const blockShape = cfg.blockShape ?? "hex";
+    const progress =
+      this.sim.pendulumTotalBlocks > 0
+        ? this.sim.pendulumBlocksBroken / this.sim.pendulumTotalBlocks
+        : 0;
+
+    // 1. Deep gradient backdrop + subtle warm radial bloom
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, bgTop);
+    bgGrad.addColorStop(1, bgBottom);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const scale = w * 0.46;
+
+    const aura = ctx.createRadialGradient(
+      cx,
+      cy - 0.18 * scale,
+      scale * 0.08,
+      cx,
+      cy,
+      scale * 1.65
+    );
+    aura.addColorStop(0, this.hexToRgba(cfg.accentHex, 0.08 + progress * 0.14));
+    aura.addColorStop(1, "rgba(0, 0, 0, 0)");
+    ctx.fillStyle = aura;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle ambient drifting particles
+    ctx.save();
+    for (let i = 0; i < 28; i++) {
+      const px = ((i * 197.3 + this.sim.time * (8 + (i % 5) * 3)) % w + w) % w;
+      const py = ((i * 311.7 + this.sim.time * (14 + (i % 4) * 5)) % h + h) % h;
+      const r = 0.8 + (i % 3) * 0.55;
+      ctx.beginPath();
+      ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fillStyle = this.hexToRgba("#ffffff", 0.08 + (i % 4) * 0.03);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // 2. Corner fractal crystalline tendrils growing with progress
+    this.drawCornerTendrils(ctx, w, h, progress, cfg.accentHex);
+
+    // 3. Playfield space (blocks, rings, flakes, pendulum, rising dune)
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // 3a. Target crystal prisms
+    for (const blk of this.sim.pendulumBlocks) {
+      if (blk.broken || this.sim.time < blk.appearTime) continue;
+      const age = this.sim.time - blk.appearTime;
+      const popIn = Math.min(1, age / 0.32);
+      const easeScale = 0.4 + 0.6 * (1 - Math.pow(1 - popIn, 3));
+      const bx = blk.x * scale;
+      const by = blk.y * scale;
+      const br = blk.size * scale * easeScale;
+
+      ctx.save();
+      ctx.translate(bx, by);
+      ctx.rotate(blk.angle);
+      ctx.globalAlpha = Math.min(1, age / 0.25);
+
+      const traceShape = () => {
+        ctx.beginPath();
+        if (blockShape === "hex") {
+          for (let s = 0; s < 6; s++) {
+            const a = (s / 6) * Math.PI * 2;
+            const px = Math.cos(a) * br;
+            const py = Math.sin(a) * br;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+        } else if (blockShape === "diamond") {
+          ctx.moveTo(0, -br * 1.15);
+          ctx.lineTo(br * 0.88, 0);
+          ctx.lineTo(0, br * 1.15);
+          ctx.lineTo(-br * 0.88, 0);
+          ctx.closePath();
+        } else {
+          const half = br * 0.84;
+          ctx.roundRect(-half, -half, half * 2, half * 2, br * 0.22);
+        }
+      };
+
+      ctx.shadowColor = this.hexToRgba(blk.color, 0.55);
+      ctx.shadowBlur = Math.max(6, br * 0.55);
+      traceShape();
+      ctx.fillStyle = this.hexToRgba(blk.color, 0.34);
+      ctx.fill();
+
+      // Diagonal specular sheen clipped inside prism
+      ctx.save();
+      traceShape();
+      ctx.clip();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.24)";
+      ctx.rotate(-0.65);
+      ctx.fillRect(-br * 0.55, -br * 1.5, br * 0.28, br * 3.0);
+      ctx.fillRect(br * 0.05, -br * 1.5, br * 0.14, br * 3.0);
+      ctx.restore();
+
+      ctx.shadowBlur = 0;
+      traceShape();
+      ctx.strokeStyle = this.hexToRgba(blk.color, 0.95);
+      ctx.lineWidth = Math.max(1.5, scale * 0.008);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    // 3b. Expanding shockwave rings
+    for (const pr of this.sim.popRings) {
+      ctx.beginPath();
+      ctx.arc(pr.x * scale, pr.y * scale, pr.r * scale, 0, Math.PI * 2);
+      ctx.strokeStyle = pr.color;
+      ctx.globalAlpha = Math.max(0, pr.alpha);
+      ctx.lineWidth = Math.max(2, scale * 0.01);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    // 3c. Falling ember/crystal star flakes
+    for (const fl of this.sim.pendulumFlakes) {
+      const fx = fl.x * scale;
+      const fy = fl.y * scale;
+      const fs = Math.max(2.2, fl.size * scale);
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.rotate(fl.rot);
+      ctx.globalAlpha = fl.alpha;
+      ctx.fillStyle = fl.color;
+      ctx.beginPath();
+      for (let p = 0; p < 4; p++) {
+        const a = (p / 4) * Math.PI * 2;
+        const aMid = a + Math.PI / 4;
+        if (p === 0) ctx.moveTo(Math.cos(a) * fs, Math.sin(a) * fs);
+        else ctx.lineTo(Math.cos(a) * fs, Math.sin(a) * fs);
+        ctx.lineTo(Math.cos(aMid) * fs * 0.36, Math.sin(aMid) * fs * 0.36);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 3d. Rising bottom ember/crystal dune
+    this.drawPendulumPile(ctx, w, h, scale, pileHex, pileShadow, bgBottom);
+
+    // 3e. Chaotic double pendulum (trail + rods + glowing joints)
+    const trail = this.sim.pendulumTrail;
+    if (trail.length > 1) {
+      ctx.save();
+      ctx.lineCap = "round";
+      for (let i = 1; i < trail.length; i++) {
+        const prev = trail[i - 1];
+        const curr = trail[i];
+        ctx.beginPath();
+        ctx.moveTo(prev.x * scale, prev.y * scale);
+        ctx.lineTo(curr.x * scale, curr.y * scale);
+        ctx.strokeStyle = this.hexToRgba(cfg.accentHex, curr.alpha * 0.45);
+        ctx.lineWidth = Math.max(1.5, scale * 0.016 * curr.alpha);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    const px = this.sim.pendulumPivot.x * scale;
+    const py = this.sim.pendulumPivot.y * scale;
+    const jx = this.sim.pendulumJoint.x * scale;
+    const jy = this.sim.pendulumJoint.y * scale;
+    const tx = this.sim.pendulumTip.x * scale;
+    const ty = this.sim.pendulumTip.y * scale;
+
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.shadowColor = this.hexToRgba(pendHex, 0.8);
+    ctx.shadowBlur = Math.max(10, scale * 0.045);
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(jx, jy);
+    ctx.lineTo(tx, ty);
+    ctx.strokeStyle = pendHex;
+    ctx.lineWidth = Math.max(4, scale * 0.024);
+    ctx.stroke();
+
+    // Inner bright filament core
+    ctx.shadowBlur = 0;
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.lineTo(jx, jy);
+    ctx.lineTo(tx, ty);
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = Math.max(1.8, scale * 0.009);
+    ctx.stroke();
+
+    // Pivot cap, mid-joint orb, and glowing tip bob
+    const drawOrb = (ox: number, oy: number, r: number, color: string) => {
+      ctx.beginPath();
+      ctx.arc(ox, oy, r, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = Math.max(1.2, r * 0.22);
+      ctx.stroke();
+    };
+    drawOrb(px, py, Math.max(5, scale * 0.028), "#e2e8f0");
+    drawOrb(jx, jy, Math.max(6, scale * 0.032), pendHex);
+    ctx.shadowColor = this.hexToRgba(cfg.accentHex, 0.9);
+    ctx.shadowBlur = Math.max(12, scale * 0.055);
+    drawOrb(tx, ty, Math.max(7, scale * 0.038), "#ffffff");
+    ctx.restore();
+
+    ctx.restore();
+
+    // 4. Minimal Top-Center HUD (Hook subtitle + live prism counter)
+    this.drawPendulumTopHud(ctx, w, h, cfg.accentHex, cfg.hookSubtitle);
+  }
+
+  private drawCornerTendrils(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    progress: number,
+    accentHex: string
+  ): void {
+    const growth = Math.min(1, 0.08 + progress * 0.95);
+    const maxLen = w * 0.24 * growth;
+    const alpha = 0.16 + progress * 0.34;
+
+    const drawBranch = (
+      x: number,
+      y: number,
+      angle: number,
+      len: number,
+      depth: number
+    ) => {
+      if (depth <= 0 || len < 4) return;
+      const nx = x + Math.cos(angle) * len;
+      const ny = y + Math.sin(angle) * len;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(nx, ny);
+      ctx.lineWidth = Math.max(0.8, depth * 0.9);
+      ctx.strokeStyle = this.hexToRgba(accentHex, alpha * (depth / 3));
+      ctx.stroke();
+
+      drawBranch(nx, ny, angle - 0.42, len * 0.68, depth - 1);
+      drawBranch(nx, ny, angle + 0.38, len * 0.64, depth - 1);
+    };
+
+    ctx.save();
+    ctx.lineCap = "round";
+    // Top-left cluster
+    drawBranch(0, h * 0.03, 0.62, maxLen, 3);
+    drawBranch(w * 0.06, 0, 1.05, maxLen * 0.85, 3);
+    // Top-right cluster
+    drawBranch(w, h * 0.03, Math.PI - 0.62, maxLen, 3);
+    drawBranch(w * 0.94, 0, Math.PI - 1.05, maxLen * 0.85, 3);
+    ctx.restore();
+  }
+
+  private drawPendulumPile(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    scale: number,
+    pileHex: string,
+    pileShadow: string,
+    bgBottom: string
+  ): void {
+    const pile = this.sim.pendulumPile;
+    if (pile.length === 0) return;
+
+    const baseBottomY = 1.62;
+    const minX = -1.12 * scale;
+    const maxX = 1.12 * scale;
+    const bottomEdgeY = h * 0.55;
+    const stepX = (maxX - minX) / (pile.length - 1);
+
+    const pts = pile.map((val, i) => ({
+      x: minX + i * stepX,
+      y: (baseBottomY - val) * scale,
+    }));
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, bottomEdgeY);
+    ctx.lineTo(pts[0].x, pts[0].y);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+      const my = (pts[i].y + pts[i + 1].y) * 0.5;
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+    }
+    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+    ctx.lineTo(pts[pts.length - 1].x, bottomEdgeY);
+    ctx.closePath();
+
+    const minPeakY = Math.min(...pts.map((p) => p.y));
+    const duneGrad = ctx.createLinearGradient(0, minPeakY, 0, bottomEdgeY);
+    duneGrad.addColorStop(0, pileHex);
+    duneGrad.addColorStop(0.45, pileShadow);
+    duneGrad.addColorStop(1, bgBottom);
+    ctx.fillStyle = duneGrad;
+    ctx.fill();
+
+    // Bright crest highlight along top edge
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const mx = (pts[i].x + pts[i + 1].x) * 0.5;
+      const my = (pts[i].y + pts[i + 1].y) * 0.5;
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+    }
+    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+    ctx.lineWidth = Math.max(1.5, w * 0.003);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  private drawPendulumTopHud(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    accentHex: string,
+    hookSubtitle?: string
+  ): void {
+    const broken = this.sim.pendulumBlocksBroken;
+    const total = this.sim.pendulumTotalBlocks;
+
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    // Intro two-line hook fading out after the first few hits
+    const hookAlpha = broken <= 5 ? 1 : Math.max(0, 1 - (broken - 5) / 5);
+    if (hookAlpha > 0.01) {
+      const subText =
+        hookSubtitle ?? "Every prism it shatters\nturns to golden embers.";
+      const lines = subText.split("\n").slice(0, 2);
+      const hookSize = Math.round(w * 0.044);
+      ctx.globalAlpha = hookAlpha;
+      ctx.font = `800 ${hookSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif`;
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+      ctx.shadowBlur = 10;
+      const startY = h * 0.072;
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, w * 0.5, startY + idx * hookSize * 1.24);
+      });
+    }
+
+    // Live prism counter
+    ctx.globalAlpha = 1;
+    const numStr = `${broken}`;
+    const unitStr = ` / ${total} prisms`;
+    const numSize = Math.round(w * 0.068);
+    const unitSize = Math.round(w * 0.042);
+
+    ctx.font = `900 ${numSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif`;
+    const numW = ctx.measureText(numStr).width;
+    ctx.font = `700 ${unitSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif`;
+    const unitW = ctx.measureText(unitStr).width;
+    const startX = w * 0.5 - (numW + unitW) * 0.5;
+    const counterY = h * 0.165;
+
+    ctx.textAlign = "left";
+    ctx.shadowColor = "rgba(0, 0, 0, 0.65)";
+    ctx.shadowBlur = 8;
+    ctx.font = `900 ${numSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif`;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(numStr, startX, counterY);
+
+    ctx.font = `700 ${unitSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif`;
+    ctx.fillStyle = this.hexToRgba(accentHex, 0.9);
+    ctx.fillText(unitStr, startX + numW, counterY + 2);
+
+    // Subtle Round 2 / Shattered indicator pill
+    if (this.sim.shattered || this.sim.pendulumRound === 2) {
+      const badgeText = this.sim.shattered ? "ALL PRISMS SHATTERED" : "PHASE 2 · HARMONIC CASCADE";
+      const badgeSize = Math.round(w * 0.025);
+      ctx.textAlign = "center";
+      ctx.font = `800 ${badgeSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif`;
+      ctx.fillStyle = this.sim.shattered ? "#fde047" : this.hexToRgba(accentHex, 0.85);
+      ctx.fillText(badgeText, w * 0.5, h * 0.212);
+    }
+
     ctx.restore();
   }
 

@@ -166,11 +166,22 @@ export function resolveV2AutoRemix(
       base.physicsPopConfig.variant === "claw-grabber"
         ? grabChoices[idx % grabChoices.length]
         : base.physicsPopConfig.totalGrabs;
+    const blockChoices = [72, 84, 96] as const;
+    const shapeChoices = ["hex", "diamond", "square"] as const;
+    const isDoublePendulum = base.physicsPopConfig.variant === "double-pendulum";
+    const totalBlocks = isDoublePendulum
+      ? blockChoices[idx % blockChoices.length]
+      : base.physicsPopConfig.totalBlocks;
+    const blockShape = isDoublePendulum
+      ? shapeChoices[idx % shapeChoices.length]
+      : base.physicsPopConfig.blockShape;
 
     varied.hook =
       base.physicsPopConfig.variant === "claw-grabber"
         ? `How far can ${totalGrabs} claw grabs go?`
-        : `${base.hook} (Var #${idx + 1})`;
+        : isDoublePendulum
+          ? `Can this double pendulum shatter all ${totalBlocks} ${blockShape} prisms?`
+          : `${base.hook} (Var #${idx + 1})`;
 
     varied.physicsPopConfig = {
       ...base.physicsPopConfig,
@@ -178,12 +189,22 @@ export function resolveV2AutoRemix(
       ballPalette,
       accentHex: theme.accent,
       ...(totalGrabs !== undefined ? { totalGrabs } : {}),
+      ...(totalBlocks !== undefined ? { totalBlocks } : {}),
+      ...(blockShape !== undefined ? { blockShape } : {}),
       ...(base.physicsPopConfig.variant === "claw-grabber"
         ? {
             chamberBgTopHex: theme.bgTop,
             chamberBgBottomHex: theme.bgBottom,
             clawColorHex: theme.claw,
             bumperColorHex: theme.bumper,
+          }
+        : {}),
+      ...(isDoublePendulum
+        ? {
+            chamberBgTopHex: theme.bgTop,
+            chamberBgBottomHex: theme.bgBottom,
+            pileColorHex: theme.claw,
+            pileShadowHex: theme.bgBottom,
           }
         : {}),
     };

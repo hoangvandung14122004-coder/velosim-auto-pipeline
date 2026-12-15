@@ -37,6 +37,38 @@ export interface ClawTrail {
   alpha: number;
 }
 
+export interface PendulumBlock {
+  id: number;
+  x: number;
+  y: number;
+  size: number;
+  angle: number;
+  color: string;
+  appearTime: number;
+  hitTime: number;
+  broken: boolean;
+  breakAnim: number;
+}
+
+export interface PendulumFlake {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  rot: number;
+  vRot: number;
+  color: string;
+  settled: boolean;
+  alpha: number;
+}
+
+export interface PendulumTrailPt {
+  x: number;
+  y: number;
+  alpha: number;
+}
+
 export interface GearShard {
   x: number;
   y: number;
@@ -119,6 +151,17 @@ export class PhysicsPopSimulation {
   public clawPhase: "descend" | "clamp" | "lift" | "release" = "descend";
   public clawCycleProgress = 0;
 
+  public pendulumPivot = { x: 0, y: -0.18 };
+  public pendulumJoint = { x: 0, y: 0 };
+  public pendulumTip = { x: 0, y: 0 };
+  public pendulumTrail: PendulumTrailPt[] = [];
+  public pendulumBlocks: PendulumBlock[] = [];
+  public pendulumFlakes: PendulumFlake[] = [];
+  public pendulumPile: number[] = [];
+  public pendulumBlocksBroken = 0;
+  public pendulumTotalBlocks = 84;
+  public pendulumRound = 1;
+
   public stress = 0;
   public shattered = false;
   public shatterTime: number | null = null;
@@ -136,6 +179,17 @@ export class PhysicsPopSimulation {
   private clawClampAudioPlayed = false;
   private clawReleaseTriggered = false;
 
+  private pendTheta1 = 2.45;
+  private pendTheta2 = -2.25;
+  private pendOmega1 = 0.8;
+  private pendOmega2 = -1.2;
+  private pendInitState = { t1: 2.45, t2: -2.25, w1: 0.8, w2: -1.2 };
+  private pendL1 = 0.48;
+  private pendL2 = 0.48;
+  private pendGravity = 9.81;
+  private pendBaseEnergy = 0;
+  private pendNextBlockIdx = 0;
+
   constructor(private readonly job: MathRaceJob) {
     if (!job.physicsPopConfig) {
       throw new Error(`Job ${job.jobId} missing physicsPopConfig`);
@@ -145,7 +199,9 @@ export class PhysicsPopSimulation {
     this.rng = createRng(job.matchupId);
 
     this.initVariantGeometry();
-    if (this.config.variant === "claw-grabber") {
+    if (this.config.variant === "double-pendulum") {
+      // Double pendulum tracks blocks & flakes without bouncing balls
+    } else if (this.config.variant === "claw-grabber") {
       this.balls.push({
         x: 0.0,
         y: 0.38,
@@ -226,6 +282,9 @@ export class PhysicsPopSimulation {
       this.clawLogicalBalls = 1;
       this.clawGrabsCompleted = 0;
       this.clawLastGrabDelta = 0;
+    } else if (variant === "double-pendulum") {
+      this.innerGears = [];
+      this.initDoublePendulum();
     } else if (variant === "escape-rings") {
       this.escapeRings = [];
       for (let i = 0; i < ringCount; i++) {
@@ -251,6 +310,17 @@ export class PhysicsPopSimulation {
     this.time = this.frame * dt;
 
     const frameEvents: AudioEvent[] = [];
+    if (this.config.variant === "double-pendulum") {
+      this.stepDoublePendulum(dt, frameEvents);
+      if (this.shattered && this.shatterTime !== null && this.time - this.shatterTime >= 3.2) {
+        this.done = true;
+      }
+      if (frameEvents.length > 0) {
+        this.audioEvents.push(...frameEvents);
+      }
+      return frameEvents;
+    }
+
     const substeps = 2;
     const subDt = dt / substeps;
 
@@ -1003,5 +1073,398 @@ export class PhysicsPopSimulation {
         this.clawTrails.splice(i, 1);
       }
     }
+  }
+
+  private computePendulumEnergy(t1: number, t2: number, w1: number, w2: number): number {
+    const l1 = this.pendL1;
+    const l2 = this.pendL2;
+    const g = this.pendGravity;
+    const v1Sq = (l1 * w1) ** 2;
+    const v2Sq = v1Sq + (l2 * w2) ** 2 + 2 * l1 * l2 * w1 * w2 * Math.cos(t1 - t2);
+    const ke = 0.5 * v1Sq + 0.5 * v2Sq;
+    const y1 = -l1 * Math.cos(t1);
+    const y2 = y1 - l2 * Math.cos(t2);
+    const pe = g * (y1 + y2);
+    return ke + pe;
+  }
+
+  private pendulumDerivs(
+    t1: number,
+    t2: number,
+    w1: number,
+    w2: number
+  ): [number, number, number, number] {
+    const m1 = 1.0;
+    const m2 = 1.0;
+    const l1 = this.pendL1;
+    const l2 = this.pendL2;
+    const g = this.pendGravity;
+    const delta = t1 - t2;
+    const sinD = Math.sin(delta);
+    const cosD = Math.cos(delta);
+    const denomBase = 2 * m1 + m2 - m2 * Math.cos(2 * delta);
+
+    const num1 =
+      -g * (2 * m1 + m2) * Math.sin(t1) -
+      m2 * g * Math.sin(t1 - 2 * t2) -
+      2 * sinD * m2 * (w2 * w2 * l2 + w1 * w1 * l1 * cosD);
+    const a1 = num1 / (l1 * denomBase);
+
+    const num2 =
+      2 *
+      sinD *
+      (w1 * w1 * l1 * (m1 + m2) +
+        g * (m1 + m2) * Math.cos(t1) +
+        w2 * w2 * l2 * m2 * cosD);
+    const a2 = num2 / (l2 * denomBase);
+
+    return [w1, w2, a1, a2];
+  }
+
+  private integratePendulumStep(dt: number): void {
+    const substeps = 3;
+    const h = dt / substeps;
+    for (let s = 0; s < substeps; s++) {
+      const t1 = this.pendTheta1;
+      const t2 = this.pendTheta2;
+      const w1 = this.pendOmega1;
+      const w2 = this.pendOmega2;
+
+      const k1 = this.pendulumDerivs(t1, t2, w1, w2);
+      const k2 = this.pendulumDerivs(
+        t1 + 0.5 * h * k1[0],
+        t2 + 0.5 * h * k1[1],
+        w1 + 0.5 * h * k1[2],
+        w2 + 0.5 * h * k1[3]
+      );
+      const k3 = this.pendulumDerivs(
+        t1 + 0.5 * h * k2[0],
+        t2 + 0.5 * h * k2[1],
+        w1 + 0.5 * h * k2[2],
+        w2 + 0.5 * h * k2[3]
+      );
+      const k4 = this.pendulumDerivs(
+        t1 + h * k3[0],
+        t2 + h * k3[1],
+        w1 + h * k3[2],
+        w2 + h * k3[3]
+      );
+
+      this.pendTheta1 += (h / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+      this.pendTheta2 += (h / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+      this.pendOmega1 += (h / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+      this.pendOmega2 += (h / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]);
+
+      // Mild energy stabilization so chaotic swinging stays energetic and NaN-free
+      const curE = this.computePendulumEnergy(
+        this.pendTheta1,
+        this.pendTheta2,
+        this.pendOmega1,
+        this.pendOmega2
+      );
+      const diff = this.pendBaseEnergy - curE;
+      if (Math.abs(diff) > 0.05) {
+        const keNow =
+          0.5 * (this.pendL1 * this.pendOmega1) ** 2 +
+          0.5 * (this.pendL2 * this.pendOmega2) ** 2;
+        if (keNow > 0.15) {
+          const factor = Math.max(0.96, Math.min(1.04, 1 + diff * 0.04));
+          this.pendOmega1 *= factor;
+          this.pendOmega2 *= factor;
+        }
+      }
+
+      this.pendOmega1 = Math.max(-16, Math.min(16, this.pendOmega1));
+      this.pendOmega2 = Math.max(-18, Math.min(18, this.pendOmega2));
+    }
+
+    this.updatePendulumJoints();
+  }
+
+  private updatePendulumJoints(): void {
+    const jx = this.pendulumPivot.x + this.pendL1 * Math.sin(this.pendTheta1);
+    const jy = this.pendulumPivot.y + this.pendL1 * Math.cos(this.pendTheta1);
+    const tx = jx + this.pendL2 * Math.sin(this.pendTheta2);
+    const ty = jy + this.pendL2 * Math.cos(this.pendTheta2);
+    this.pendulumJoint = { x: jx, y: jy };
+    this.pendulumTip = { x: tx, y: ty };
+  }
+
+  private initDoublePendulum(): void {
+    this.pendulumTotalBlocks = this.config.totalBlocks ?? 84;
+    this.pendulumBlocksBroken = 0;
+    this.pendulumRound = 1;
+    this.pendulumBlocks = [];
+    this.pendulumFlakes = [];
+    this.pendulumTrail = [];
+    this.pendulumPile = new Array(64).fill(0);
+    this.pendNextBlockIdx = 0;
+
+    const t1 = 2.38 + (this.rng() - 0.5) * 0.34;
+    const t2 = -2.18 + (this.rng() - 0.5) * 0.42;
+    const w1 = (this.rng() > 0.5 ? 1 : -1) * (0.85 + this.rng() * 0.35);
+    const w2 = -1.15 + (this.rng() - 0.5) * 0.4;
+    this.pendInitState = { t1, t2, w1, w2 };
+    this.pendTheta1 = t1;
+    this.pendTheta2 = t2;
+    this.pendOmega1 = w1;
+    this.pendOmega2 = w2;
+    this.pendBaseEnergy = this.computePendulumEnergy(t1, t2, w1, w2);
+    this.updatePendulumJoints();
+
+    // Pre-compute deterministic trajectory samples so every target block sits directly on the chaotic path
+    const dt = 1 / this.fps;
+    const totalSimTime = 44.6;
+    const totalFrames = Math.ceil(totalSimTime * this.fps);
+    const trajectory: Array<{ time: number; x: number; y: number }> = [];
+    for (let f = 1; f <= totalFrames; f++) {
+      this.integratePendulumStep(dt);
+      trajectory.push({
+        time: f * dt,
+        x: this.pendulumTip.x,
+        y: this.pendulumTip.y,
+      });
+    }
+
+    const total = this.pendulumTotalBlocks;
+    const palette = this.config.ballPalette;
+    const tStart = 0.65;
+    const tEnd = 44.2;
+
+    for (let k = 0; k < total; k++) {
+      const u = k / Math.max(1, total - 1);
+      const uPaced =
+        u < 0.5
+          ? u * 1.04
+          : 0.52 + Math.pow((u - 0.5) / 0.5, 0.92) * 0.48;
+      const targetT = tStart + uPaced * (tEnd - tStart);
+      const centerIdx = Math.max(
+        0,
+        Math.min(trajectory.length - 1, Math.round(targetT * this.fps) - 1)
+      );
+
+      // Search a tiny window around targetT to avoid overlap with immediate neighbors & keep inside visible playfield
+      let chosenIdx = centerIdx;
+      let bestScore = -1e9;
+      const windowFrames = Math.max(1, Math.round(0.18 * this.fps));
+      for (
+        let idx = Math.max(0, centerIdx - windowFrames);
+        idx <= Math.min(trajectory.length - 1, centerIdx + windowFrames);
+        idx++
+      ) {
+        const pt = trajectory[idx];
+        const distPivot = Math.hypot(
+          pt.x - this.pendulumPivot.x,
+          pt.y - this.pendulumPivot.y
+        );
+        const insideBounds =
+          Math.abs(pt.x) <= 0.88 && pt.y >= -0.96 && pt.y <= 0.78;
+        let minNeighborDist = 1.0;
+        for (let prev = Math.max(0, k - 4); prev < k; prev++) {
+          const pb = this.pendulumBlocks[prev];
+          minNeighborDist = Math.min(
+            minNeighborDist,
+            Math.hypot(pt.x - pb.x, pt.y - pb.y)
+          );
+        }
+        const timePenalty = Math.abs(idx - centerIdx) * 0.04;
+        const score =
+          (insideBounds ? 10 : -10) +
+          Math.min(0.45, distPivot) * 2 +
+          Math.min(0.22, minNeighborDist) * 18 -
+          timePenalty;
+        if (score > bestScore) {
+          bestScore = score;
+          chosenIdx = idx;
+        }
+      }
+
+      // Ensure monotonic hitTime ordering
+      const minAllowedIdx =
+        k > 0
+          ? Math.min(
+              trajectory.length - 1,
+              Math.round(this.pendulumBlocks[k - 1].hitTime * this.fps) + 1
+            )
+          : 0;
+      if (chosenIdx < minAllowedIdx) {
+        chosenIdx = minAllowedIdx;
+      }
+
+      const sample = trajectory[chosenIdx];
+      const color = palette[Math.floor((k / total) * palette.length * 2) % palette.length];
+      this.pendulumBlocks.push({
+        id: k,
+        x: sample.x,
+        y: sample.y,
+        size: 0.056,
+        angle: (k * 0.41) % (Math.PI * 2),
+        color,
+        appearTime: k < 14 ? 0 : Math.max(0, sample.time - 5.2),
+        hitTime: sample.time,
+        broken: false,
+        breakAnim: 0,
+      });
+    }
+
+    // Reset pendulum to exact initial state for live step()
+    this.pendTheta1 = this.pendInitState.t1;
+    this.pendTheta2 = this.pendInitState.t2;
+    this.pendOmega1 = this.pendInitState.w1;
+    this.pendOmega2 = this.pendInitState.w2;
+    this.updatePendulumJoints();
+  }
+
+  private stepDoublePendulum(dt: number, frameEvents: AudioEvent[]): void {
+    this.integratePendulumStep(dt);
+
+    this.pendulumTrail.push({
+      x: this.pendulumTip.x,
+      y: this.pendulumTip.y,
+      alpha: 1,
+    });
+    if (this.pendulumTrail.length > 32) {
+      this.pendulumTrail.shift();
+    }
+    for (let i = 0; i < this.pendulumTrail.length; i++) {
+      this.pendulumTrail[i].alpha = (i + 1) / this.pendulumTrail.length;
+    }
+
+    // Trigger block hits deterministically at their sampled hitTime
+    const melodyPattern = [1, 3, 5, 6, 5, 4, 2, 3, 5, 7, 8, 6, 5, 4, 3, 2];
+    while (this.pendNextBlockIdx < this.pendulumBlocks.length) {
+      const blk = this.pendulumBlocks[this.pendNextBlockIdx];
+      if (this.time + 1e-6 < blk.hitTime) break;
+
+      blk.broken = true;
+      blk.breakAnim = 1;
+      this.pendNextBlockIdx += 1;
+      this.pendulumBlocksBroken += 1;
+      this.pendulumRound =
+        this.pendulumBlocksBroken >= Math.ceil(this.pendulumTotalBlocks * 0.5) ? 2 : 1;
+      this.stress = Math.min(1, this.pendulumBlocksBroken / this.pendulumTotalBlocks);
+
+      this.popRings.push({
+        x: blk.x,
+        y: blk.y,
+        r: blk.size * 0.7,
+        maxR: 0.24,
+        alpha: 0.95,
+        color: blk.color,
+      });
+
+      for (let f = 0; f < 14; f++) {
+        const ang = (f / 14) * Math.PI * 2 + this.rng() * 0.4;
+        const spd = 0.22 + this.rng() * 0.55;
+        this.pendulumFlakes.push({
+          x: blk.x + Math.cos(ang) * 0.02,
+          y: blk.y + Math.sin(ang) * 0.02,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 0.12,
+          size: 0.015 + this.rng() * 0.014,
+          rot: this.rng() * Math.PI * 2,
+          vRot: (this.rng() - 0.5) * 6.0,
+          color: f % 3 === 0 ? "#ffffff" : blk.color,
+          settled: false,
+          alpha: 0.95,
+        });
+      }
+
+      const noteLevel =
+        melodyPattern[(this.pendulumBlocksBroken - 1) % melodyPattern.length];
+      frameEvents.push({
+        time: this.time,
+        type: "piano",
+        side: "center",
+        level: Math.max(1, Math.min(9, noteLevel + (this.pendulumRound === 2 ? 1 : 0))),
+        intensity: 0.58 + this.stress * 0.34,
+        pan: Math.max(-0.85, Math.min(0.85, blk.x)),
+      });
+
+      if (this.pendulumBlocksBroken >= this.pendulumTotalBlocks && !this.shattered) {
+        this.shattered = true;
+        this.shatterTime = this.time;
+        frameEvents.push({
+          time: this.time,
+          type: "shatter",
+          side: "center",
+          level: 9,
+          intensity: 1.0,
+          pan: 0,
+        });
+        frameEvents.push({
+          time: this.time + 0.06,
+          type: "win",
+          side: "center",
+          level: 9,
+          intensity: 1.0,
+          pan: 0,
+        });
+        for (let r = 0; r < 3; r++) {
+          this.popRings.push({
+            x: blk.x,
+            y: blk.y,
+            r: 0.06 + r * 0.08,
+            maxR: 0.65 + r * 0.2,
+            alpha: 1.0,
+            color: this.config.accentHex,
+          });
+        }
+        for (let f = 0; f < 40; f++) {
+          const ang = this.rng() * Math.PI * 2;
+          const spd = 0.4 + this.rng() * 1.1;
+          this.pendulumFlakes.push({
+            x: blk.x,
+            y: blk.y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 0.3,
+            size: 0.018 + this.rng() * 0.016,
+            rot: this.rng() * Math.PI * 2,
+            vRot: (this.rng() - 0.5) * 8.0,
+            color: this.config.ballPalette[f % this.config.ballPalette.length],
+            settled: false,
+            alpha: 1.0,
+          });
+        }
+      }
+    }
+
+    // Drift falling flakes downward and accumulate into bottom pile
+    const pileCols = this.pendulumPile.length;
+    const baseBottomY = 1.62;
+    for (let i = this.pendulumFlakes.length - 1; i >= 0; i--) {
+      const fl = this.pendulumFlakes[i];
+      fl.vx *= 1 - 1.4 * dt;
+      fl.vx += Math.sin(this.time * 4.5 + i) * 0.16 * dt;
+      fl.vy = Math.min(0.95, fl.vy + 1.05 * dt);
+      fl.x += fl.vx * dt;
+      fl.y += fl.vy * dt;
+      fl.rot += fl.vRot * dt;
+
+      if (fl.x < -1.04) {
+        fl.x = -1.04;
+        fl.vx = Math.abs(fl.vx) * 0.5;
+      } else if (fl.x > 1.04) {
+        fl.x = 1.04;
+        fl.vx = -Math.abs(fl.vx) * 0.5;
+      }
+
+      const colF = ((fl.x + 1.05) / 2.1) * (pileCols - 1);
+      const col = Math.max(0, Math.min(pileCols - 1, Math.round(colF)));
+      const surfaceY = baseBottomY - this.pendulumPile[col];
+      if (fl.y >= surfaceY) {
+        // Deposit ember/snow mass smoothly across neighboring columns
+        for (let dc = -2; dc <= 2; dc++) {
+          const ci = col + dc;
+          if (ci >= 0 && ci < pileCols) {
+            const weight = dc === 0 ? 0.0046 : Math.abs(dc) === 1 ? 0.0028 : 0.0012;
+            this.pendulumPile[ci] = Math.min(0.62, this.pendulumPile[ci] + weight);
+          }
+        }
+        this.pendulumFlakes.splice(i, 1);
+      }
+    }
+
+    this.stepEffects(dt);
   }
 }
