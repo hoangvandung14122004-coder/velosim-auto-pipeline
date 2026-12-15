@@ -122,6 +122,59 @@
           "accentHex": "#fb923c"
         }
       }
+    },
+    {
+      "id": "remix-pendulum-ember-prisms-20261215",
+      "addedAt": "2026-12-15T07:07:35.945Z",
+      "sourceUrl": "https://www.instagram.com/p/DgpKuRgtBJg/",
+      "template": "physics-pop",
+      "spec": {
+        "id": "remix-pendulum-ember-prisms-20261215",
+        "sourceUrl": "https://www.instagram.com/p/DgpKuRgtBJg/",
+        "transformationNotes": [
+          "Mechanic fidelity & parameter twist: implemented dedicated double-pendulum RK4 chaotic physics mechanic smashing 84 hexagonal crystal prisms (hex shape instead of rotated squares), increasing target density and introducing a two-phase harmonic cascade.",
+          "Palette & visual identity flip: shifted from midnight navy (#0D1629) + cool white snowbank + corner frost to volcanic plum-obsidian (#140914-#26101c), champagne-gold glowing pendulum (#fff3d6), rising molten-amber dune (#fb923c/#7c2d12), and solar-coral prism palette.",
+          "Pacing & climax recalibration: calibrated 84 prism hits across ~44.2s (~47.5s total) with Phase 1 steady pulse transitioning into Phase 2 harmonic cascade and a 40-ember shockwave climax.",
+          "Audio: 100% procedural VeloSim ASMR felt-piano & ring-shatter synthesis in Lydian scale (no reference audio reused).",
+          "Branding & hook: original title 'Chaotic Double Pendulum Shatters 84 Prisms', original hook 'Can this double pendulum shatter every prism before the embers rise?', VeloSim logo, anti-theft floating watermark, and @velosim YouTube funnel."
+        ],
+        "template": "physics-pop",
+        "title": "Chaotic Double Pendulum Shatters 84 Prisms",
+        "hook": "Can this double pendulum shatter every prism before the embers rise?",
+        "themeTag": "DOUBLE PENDULUM",
+        "paletteId": "ice-vs-ember",
+        "musicalScale": "lydian",
+        "physicsPopConfig": {
+          "variant": "double-pendulum",
+          "variantLabel": "DOUBLE PENDULUM",
+          "multiplyFactor": 2,
+          "maxVisualBalls": 760,
+          "breakThreshold": 700,
+          "outerTeeth": 48,
+          "innerTeeth": 16,
+          "ringCount": 4,
+          "polygonSides": 6,
+          "ballPalette": [
+            "#fbbf24",
+            "#fb7185",
+            "#f97316",
+            "#e879f9",
+            "#fde047",
+            "#f43f5e"
+          ],
+          "metalColorHex": "#fff3d6",
+          "accentHex": "#fbbf24",
+          "minimalHud": true,
+          "totalBlocks": 84,
+          "chamberBgTopHex": "#140914",
+          "chamberBgBottomHex": "#26101c",
+          "pendulumColorHex": "#fff3d6",
+          "pileColorHex": "#fb923c",
+          "pileShadowHex": "#7c2d12",
+          "blockShape": "hex",
+          "hookSubtitle": "Every prism it shatters\nturns to golden embers."
+        }
+      }
     }
   ]
 }
