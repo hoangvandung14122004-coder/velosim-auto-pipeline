@@ -249,6 +249,25 @@ export function resolveV2AutoRemix(
       readoutHex: theme.bumper,
       accentHex: theme.accent,
     };
+  } else if (base.template === "kinetic-helix-3d" && base.kineticHelixConfig) {
+    const theme = AUTO_CHAMBER_THEMES[idx % AUTO_CHAMBER_THEMES.length];
+    const sides = [5, 6, 7, 8][idx % 4];
+    const flutes = [3, 5, 6, 7][(idx + 1) % 4];
+    const slices = [10, 12, 14, 16][(idx + 2) % 4];
+    varied.hook = `Watch ${slices} ${sides}-sided helix slices and a ${flutes}-flute core lock flush!`;
+    varied.kineticHelixConfig = {
+      ...base.kineticHelixConfig,
+      prismSides: sides,
+      fluteCount: flutes,
+      sliceCount: slices,
+      helixTwistTurns: 0.65 + (idx % 4) * 0.12,
+      bandPrimaryHex: theme.bgBottom,
+      bandSecondaryHex: theme.bumper,
+      augerColorHex: theme.claw,
+      bgTopHex: theme.bgTop,
+      bgBottomHex: theme.bgBottom,
+      accentHex: theme.accent,
+    };
   }
 
   return CustomRemixSpecSchema.parse(varied);

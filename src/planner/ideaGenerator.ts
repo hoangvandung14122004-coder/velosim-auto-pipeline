@@ -30,6 +30,11 @@ import {
   type ScaleZoomScenarioTemplate,
 } from "./scaleZoomScenarios.js";
 import {
+  KINETIC_HELIX_SCENARIOS,
+  generateProceduralKineticHelixScenario,
+  type KineticHelixScenarioTemplate,
+} from "./kineticHelixScenarios.js";
+import {
   loadReservedGoldenQueueIds,
   scanLocalOutputUsedIds,
 } from "./historySync.js";
@@ -42,6 +47,7 @@ import {
   type TemplateId,
 } from "./schemas.js";
 import {
+  buildKineticHelixSeoCaptions,
   buildMazeFillSeoCaptions,
   buildPhysicsPopSeoCaptions,
   buildPlatformSeoCaptions,
@@ -99,6 +105,7 @@ export const TEMPLATE_ROTATION: TemplateId[] = [
   "wrecking-reveal-3d",
   "maze-fill",
   "scale-zoom",
+  "kinetic-helix-3d",
 ];
 
 export function resolveTemplateAlias(input?: string): TemplateId | undefined {
@@ -134,6 +141,15 @@ export function resolveTemplateAlias(input?: string): TemplateId | undefined {
     clean === "scale-zoom"
   ) {
     return "scale-zoom";
+  }
+  if (
+    clean === "helix" ||
+    clean === "kinetic" ||
+    clean === "screw" ||
+    clean === "kinetic-helix" ||
+    clean === "kinetic-helix-3d"
+  ) {
+    return "kinetic-helix-3d";
   }
   return undefined;
 }
@@ -191,6 +207,13 @@ export function inferTemplateFromMatchupId(
     SCALE_ZOOM_SCENARIOS.some((s) => s.id === matchupId)
   ) {
     return "scale-zoom";
+  }
+  if (
+    matchupId.startsWith("helix-") ||
+    matchupId.startsWith("proc-helix-") ||
+    KINETIC_HELIX_SCENARIOS.some((s) => s.id === matchupId)
+  ) {
+    return "kinetic-helix-3d";
   }
   if (
     matchupId.startsWith("proc-") ||
@@ -441,6 +464,36 @@ export function pickNextScaleZoomScenario(
   };
 }
 
+export function pickNextKineticHelixScenario(
+  history: HistoryRecord,
+  requestedId?: string,
+  options?: { forbidRepeat?: boolean; extraUsedIds?: Iterable<string> }
+): { scenario: KineticHelixScenarioTemplate; cycleIndex: number } {
+  const usedSet = buildUsedIdSet(history, options?.extraUsedIds);
+  if (requestedId) {
+    if ((options?.forbidRepeat ?? false) && usedSet.has(requestedId)) {
+      throw new Error(`Scenario "${requestedId}" was already used in a previous video.`);
+    }
+    const found = KINETIC_HELIX_SCENARIOS.find((s) => s.id === requestedId);
+    if (!found) {
+      throw new Error(
+        `Unknown kinetic-helix-3d scenario "${requestedId}". Available: ${KINETIC_HELIX_SCENARIOS.map((s) => s.id).join(", ")}`
+      );
+    }
+    return { scenario: found, cycleIndex: history.jobs.length };
+  }
+
+  const unused = KINETIC_HELIX_SCENARIOS.filter((s) => !usedSet.has(s.id));
+  if (unused.length > 0) {
+    return { scenario: unused[0], cycleIndex: history.jobs.length };
+  }
+
+  return {
+    scenario: generateProceduralKineticHelixScenario(usedSet, history.jobs.length),
+    cycleIndex: history.jobs.length,
+  };
+}
+
 async function maybePolishWithGemini(
   job: MathRaceJob,
   apiKey: string | undefined
@@ -460,7 +513,9 @@ async function maybePolishWithGemini(
             ? `calming water maze fill simulation "${job.title}" (DO NOT spoil which cup wins or which dead end fills last)`
             : job.template === "scale-zoom"
               ? `exponential doubling cosmic scale visualizer "${job.title}" (DO NOT spoil the exact final fold count in the title)`
-              : `mystery 3D wrecking-ball brick-wall picture reveal (DO NOT reveal or spoil what the hidden picture is)`;
+              : job.template === "kinetic-helix-3d"
+                ? `3D precision-fit helical prism and screw lock ASMR simulation "${job.title}"`
+                : `mystery 3D wrecking-ball brick-wall picture reveal (DO NOT reveal or spoil what the hidden picture is)`;
 
     const prompt = [
       "You are a viral short-form STEM social media copywriter.",
@@ -713,6 +768,34 @@ export async function generateMathRaceJob(
           youtubeUrl,
         }),
       };
+    } else if (remix.template === "kinetic-helix-3d" && remix.kineticHelixConfig) {
+      const scenario: KineticHelixScenarioTemplate = {
+        id: remix.id,
+        title: remix.title,
+        hook: remix.hook,
+        config: remix.kineticHelixConfig,
+      };
+      rawJob = {
+        jobId: `${dateStamp}-${seq}-${remix.id}`,
+        createdAt: now.toISOString(),
+        template: "kinetic-helix-3d",
+        matchupId: remix.id,
+        channelName: brand.channelName,
+        seriesTag: `${brand.channelName.toUpperCase()} | KINETIC HELIX 3D`,
+        handle: brand.handle,
+        youtubeUrl,
+        watermarkText,
+        title: remix.title,
+        hook: remix.hook,
+        kineticHelixConfig: remix.kineticHelixConfig,
+        palette,
+        musicalScale,
+        ...sharedVideoFields,
+        captions: buildKineticHelixSeoCaptions(scenario, brand.handle, {
+          channelName: brand.channelName,
+          youtubeUrl,
+        }),
+      };
     } else if (remix.left && remix.right) {
       const matchup: MatchupTemplate = {
         id: remix.id,
@@ -872,6 +955,35 @@ export async function generateMathRaceJob(
       musicalScale,
       ...sharedVideoFields,
       captions: buildScaleZoomSeoCaptions(scenario, brand.handle, {
+        channelName: brand.channelName,
+        youtubeUrl,
+      }),
+    };
+  } else if (targetTemplate === "kinetic-helix-3d") {
+    const { scenario, cycleIndex } = pickNextKineticHelixScenario(
+      history,
+      options.matchupId,
+      { forbidRepeat, extraUsedIds }
+    );
+    const palette = PALETTE_PRESETS[cycleIndex % PALETTE_PRESETS.length];
+    const musicalScale = MUSICAL_SCALES[cycleIndex % MUSICAL_SCALES.length];
+    rawJob = {
+      jobId: `${dateStamp}-${seq}-${scenario.id}`,
+      createdAt: now.toISOString(),
+      template: "kinetic-helix-3d",
+      matchupId: scenario.id,
+      channelName: brand.channelName,
+      seriesTag: `${brand.channelName.toUpperCase()} | KINETIC HELIX 3D`,
+      handle: brand.handle,
+      youtubeUrl,
+      watermarkText,
+      title: scenario.title,
+      hook: scenario.hook,
+      kineticHelixConfig: scenario.config,
+      palette,
+      musicalScale,
+      ...sharedVideoFields,
+      captions: buildKineticHelixSeoCaptions(scenario, brand.handle, {
         channelName: brand.channelName,
         youtubeUrl,
       }),

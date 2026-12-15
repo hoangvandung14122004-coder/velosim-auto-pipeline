@@ -6,6 +6,7 @@ import { PhysicsPopSceneController } from "../physics-pop/renderer2d.js";
 import { WreckingRevealSceneController } from "../wrecking-reveal-3d/renderer3d.js";
 import { MazeFillSceneController } from "../maze-fill/renderer2d.js";
 import { ScaleZoomSceneController } from "../scale-zoom/renderer2d.js";
+import { KineticHelixSceneController } from "../kinetic-helix-3d/renderer3d.js";
 import {
   FINISH_FLOOR_Y,
   LEFT_SHAFT_X,
@@ -736,6 +737,7 @@ function setupSharedBranding(job: MathRaceJob): void {
   const isReveal = job.template === "wrecking-reveal-3d";
   const isMaze = job.template === "maze-fill";
   const isScale = job.template === "scale-zoom";
+  const isHelix = job.template === "kinetic-helix-3d";
   const is2D = isPop || isMaze || isScale;
 
   if (webglCanvas) webglCanvas.style.display = is2D ? "none" : "block";
@@ -750,6 +752,7 @@ function setupSharedBranding(job: MathRaceJob): void {
   if (bottomBar) bottomBar.style.display = isMath ? "none" : "inline-flex";
   if (winnerBadge) winnerBadge.style.display = isMath ? "block" : "none";
   if (plateLayer) plateLayer.style.display = isMath ? "block" : "none";
+  void isHelix;
 }
 
 function updateFloatingWatermark(time: number, job: MathRaceJob): void {
@@ -772,6 +775,8 @@ window.__initScene = (job: MathRaceJob) => {
     activeController = new MazeFillSceneController();
   } else if (job.template === "scale-zoom") {
     activeController = new ScaleZoomSceneController();
+  } else if (job.template === "kinetic-helix-3d") {
+    activeController = new KineticHelixSceneController();
   } else {
     activeController = new MathRaceSceneController();
   }

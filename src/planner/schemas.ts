@@ -6,6 +6,7 @@ export const TemplateIdSchema = z.enum([
   "wrecking-reveal-3d",
   "maze-fill",
   "scale-zoom",
+  "kinetic-helix-3d",
 ]);
 export type TemplateId = z.infer<typeof TemplateIdSchema>;
 
@@ -135,6 +136,22 @@ export const ScaleZoomConfigSchema = z.object({
 
 export type ScaleZoomConfig = z.infer<typeof ScaleZoomConfigSchema>;
 
+export const KineticHelixConfigSchema = z.object({
+  prismSides: z.number().int().min(5).max(8),
+  sliceCount: z.number().int().min(8).max(18),
+  fluteCount: z.number().int().min(3).max(7),
+  helixTwistTurns: z.number().min(0.4).max(1.5),
+  engravedLines: z.array(z.string().min(1)).min(2).max(4),
+  bandPrimaryHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  bandSecondaryHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  augerColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  bgTopHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  bgBottomHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  accentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+});
+
+export type KineticHelixConfig = z.infer<typeof KineticHelixConfigSchema>;
+
 export const PlatformCaptionSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
@@ -184,6 +201,7 @@ export const MathRaceJobSchema = z
     wreckingRevealConfig: WreckingRevealConfigSchema.optional(),
     mazeFillConfig: MazeFillConfigSchema.optional(),
     scaleZoomConfig: ScaleZoomConfigSchema.optional(),
+    kineticHelixConfig: KineticHelixConfigSchema.optional(),
     palette: PalettePresetSchema,
     musicalScale: MusicalScaleSchema,
     targetFps: z.number().int().min(24).max(60),
@@ -248,6 +266,13 @@ export const MathRaceJobSchema = z
           message: "scale-zoom jobs require scaleZoomConfig",
         });
       }
+    } else if (val.template === "kinetic-helix-3d") {
+      if (!val.kineticHelixConfig) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "kinetic-helix-3d jobs require kineticHelixConfig",
+        });
+      }
     }
   });
 
@@ -273,6 +298,7 @@ export const CustomRemixSpecSchema = z
     wreckingRevealConfig: WreckingRevealConfigSchema.optional(),
     mazeFillConfig: MazeFillConfigSchema.optional(),
     scaleZoomConfig: ScaleZoomConfigSchema.optional(),
+    kineticHelixConfig: KineticHelixConfigSchema.optional(),
   })
   .superRefine((val, ctx) => {
     if (val.template === "math-race-3d" && (!val.left || !val.right)) {
@@ -303,6 +329,12 @@ export const CustomRemixSpecSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "scale-zoom remix requires scaleZoomConfig",
+      });
+    }
+    if (val.template === "kinetic-helix-3d" && !val.kineticHelixConfig) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "kinetic-helix-3d remix requires kineticHelixConfig",
       });
     }
   });

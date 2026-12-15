@@ -471,7 +471,29 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
     expect(SCALE_ZOOM_SCENARIOS.length).toBeGreaterThanOrEqual(6);
   });
 
-  it("auto-rotates cleanly across all 5 genres without repeats", async () => {
+  it("passes dry-run QA and SEO checks for kinetic-helix-3d", async () => {
+    for (const id of ["helix-obsidian-gold-hex", "helix-cobalt-copper-oct"]) {
+      const job = await generateMathRaceJob({
+        rootDir: process.cwd(),
+        template: "kinetic-helix-3d",
+        matchupId: id,
+        width: 720,
+        height: 1280,
+        fps: 30,
+        allowRepeat: true,
+      });
+      const qa = validateSimulationDryRun(job);
+      expect(qa.valid, `kinetic-helix-3d ${id} failed QA: ${qa.reason}`).toBe(true);
+      expect(qa.winner).toBe("locked");
+      expect(qa.durationSec).toBeGreaterThanOrEqual(45);
+      expect(qa.durationSec).toBeLessThanOrEqual(75);
+      expect(qa.audioEvents.length).toBeGreaterThanOrEqual(25);
+      expect(job.captions.youtube.title.length).toBeLessThanOrEqual(70);
+      expect(job.captions.pinterest.description).not.toContain("#");
+    }
+  });
+
+  it("auto-rotates cleanly across all 6 genres without repeats", async () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vnd-rotate-"));
     fs.mkdirSync(path.join(tmpRoot, "config"), { recursive: true });
     fs.mkdirSync(path.join(tmpRoot, "data"), { recursive: true });
@@ -487,7 +509,7 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
 
     const templates: string[] = [];
     const ids: string[] = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 7; i++) {
       const job = await generateMathRaceJob({
         rootDir: tmpRoot,
         autoRotateTemplates: true,
@@ -503,12 +525,13 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       "wrecking-reveal-3d",
       "maze-fill",
       "scale-zoom",
+      "kinetic-helix-3d",
       "math-race-3d",
     ]);
-    expect(new Set(ids).size).toBe(6);
+    expect(new Set(ids).size).toBe(7);
   });
 
-  it("defaults to 60fps 2K output and passes 60fps dry-run QA across all 5 templates", async () => {
+  it("defaults to 60fps 2K output and passes 60fps dry-run QA across all 6 templates", async () => {
     const defaultJob = await generateMathRaceJob({
       rootDir: process.cwd(),
       matchupId: "3n-vs-n-factorial",
@@ -523,7 +546,13 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
     expect(defaultJob.videoPreset).toBe("medium");
 
     const samples: Array<{
-      template: "math-race-3d" | "physics-pop" | "wrecking-reveal-3d" | "maze-fill" | "scale-zoom";
+      template:
+        | "math-race-3d"
+        | "physics-pop"
+        | "wrecking-reveal-3d"
+        | "maze-fill"
+        | "scale-zoom"
+        | "kinetic-helix-3d";
       matchupId: string;
     }> = [
       { template: "math-race-3d", matchupId: "3n-vs-n-factorial" },
@@ -531,6 +560,7 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       { template: "wrecking-reveal-3d", matchupId: "reveal-lighthouse-coast" },
       { template: "maze-fill", matchupId: "maze-hourglass-cyan" },
       { template: "scale-zoom", matchupId: "scale-fold-saturn-obsidian" },
+      { template: "kinetic-helix-3d", matchupId: "helix-obsidian-gold-hex" },
     ];
 
     for (const s of samples) {

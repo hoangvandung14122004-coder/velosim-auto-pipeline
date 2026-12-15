@@ -7,6 +7,7 @@ import { PhysicsPopSimulation } from "../templates/physics-pop/simulation.js";
 import { WreckingRevealSimulation } from "../templates/wrecking-reveal-3d/simulation.js";
 import { MazeFillSimulation } from "../templates/maze-fill/simulation.js";
 import { ScaleZoomSimulation } from "../templates/scale-zoom/simulation.js";
+import { KineticHelixSimulation } from "../templates/kinetic-helix-3d/simulation.js";
 
 export interface DryRunResult {
   valid: boolean;
@@ -369,6 +370,87 @@ function validateScaleZoomDryRun(job: MathRaceJob, maxSeconds: number): DryRunRe
   };
 }
 
+function validateKineticHelixDryRun(job: MathRaceJob, maxSeconds: number): DryRunResult {
+  const sim = new KineticHelixSimulation(job);
+  const maxFrames = Math.ceil(maxSeconds * job.targetFps);
+  let peakActionFrame = Math.floor(job.targetFps * 38);
+  let pickedPeak = false;
+
+  for (let f = 0; f < maxFrames; f++) {
+    sim.step();
+
+    if (
+      Number.isNaN(sim.augerY) ||
+      Number.isNaN(sim.augerRotY) ||
+      sim.slices.some((s) => Number.isNaN(s.yOffset) || Number.isNaN(s.rotY))
+    ) {
+      return {
+        valid: false,
+        durationSec: sim.time,
+        totalFrames: sim.frame,
+        winner: null,
+        peakActionFrame,
+        audioEvents: sim.audioEvents,
+        reason: "NaN transform detected in kinetic-helix-3d",
+      };
+    }
+
+    if (!pickedPeak && sim.cycle === 3 && sim.augerY < 2.2) {
+      peakActionFrame = f;
+      pickedPeak = true;
+    }
+
+    if (sim.done) {
+      break;
+    }
+  }
+
+  if (!sim.done || sim.winner === null) {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: null,
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: `Kinetic-helix-3d did not finish within ${maxSeconds}s`,
+    };
+  }
+
+  if (sim.time < 40 || sim.time > 80) {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: sim.winner,
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: `Kinetic-helix-3d duration out of range (${sim.time.toFixed(1)}s)`,
+    };
+  }
+
+  if (sim.audioEvents.length < 25) {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: sim.winner,
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: `Too few audio events (${sim.audioEvents.length})`,
+    };
+  }
+
+  return {
+    valid: true,
+    durationSec: Number(sim.time.toFixed(3)),
+    totalFrames: sim.frame,
+    winner: sim.winner,
+    peakActionFrame,
+    audioEvents: sim.audioEvents,
+  };
+}
+
 export function validateSimulationDryRun(
   job: MathRaceJob,
   maxSeconds = 95
@@ -384,6 +466,9 @@ export function validateSimulationDryRun(
   }
   if (job.template === "scale-zoom") {
     return validateScaleZoomDryRun(job, maxSeconds);
+  }
+  if (job.template === "kinetic-helix-3d") {
+    return validateKineticHelixDryRun(job, maxSeconds);
   }
   return validateMathRaceDryRun(job, maxSeconds);
 }

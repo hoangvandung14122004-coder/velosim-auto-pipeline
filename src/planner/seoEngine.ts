@@ -4,6 +4,7 @@ import type { MathRaceJob, PlatformCaption } from "./schemas.js";
 import type { WreckingRevealScenarioTemplate } from "./wreckingRevealScenarios.js";
 import type { MazeFillScenarioTemplate } from "./mazeFillScenarios.js";
 import type { ScaleZoomScenarioTemplate } from "./scaleZoomScenarios.js";
+import type { KineticHelixScenarioTemplate } from "./kineticHelixScenarios.js";
 
 export interface BrandSeoOptions {
   channelName?: string;
@@ -794,6 +795,123 @@ export function buildScaleZoomSeoCaptions(
       title: clampText(scenario.hook, 90),
       description: fbDesc,
       hashtags: ["#math", "#space", "#exponentialgrowth", "#science", "#velosim"],
+      pinnedComment: `${questionLine} Watch full HD on YouTube: ${youtubeUrl}`,
+      recommendedPostUtc: scheduleStr,
+    },
+    pinterest: {
+      title: pinTitle,
+      description: pinDesc,
+      hashtags: [],
+      altText: pinAlt,
+      recommendedPostUtc: scheduleStr,
+    },
+  };
+}
+
+export function buildKineticHelixSeoCaptions(
+  scenario: KineticHelixScenarioTemplate,
+  handle: string,
+  brand?: BrandSeoOptions
+): MathRaceJob["captions"] {
+  const channelName = brand?.channelName ?? "VeloSim";
+  const youtubeUrl = brand?.youtubeUrl ?? "https://www.youtube.com/@velosim";
+  const scheduleStr = "14:00 UTC";
+  const questionLine = `How satisfying was that ${scenario.config.fluteCount}-flute core lock from 1 to 10?`;
+
+  const ytTitle = clampText(
+    `${scenario.title} — Precision 3D Fit #shorts #3danimation #asmr`,
+    70
+  );
+
+  const ytDesc = [
+    scenario.hook,
+    "",
+    `${scenario.config.sliceCount} ${scenario.config.prismSides}-sided helical slices spiral back into alignment before a ${scenario.config.fluteCount}-flute helical core threads straight into the center.`,
+    questionLine,
+    "",
+    `▶ Subscribe to ${channelName} (${handle}) on YouTube for daily 3D kinetic & ASMR physics simulations: ${youtubeUrl}`,
+    "",
+    "#shorts #3danimation #asmr #oddlysatisfying #satisfying #velosim",
+  ].join("\n");
+
+  const ttDesc = [
+    scenario.hook,
+    `${scenario.config.sliceCount} helical slices + ${scenario.config.fluteCount}-flute precision screw lock.`,
+    `▶ Watch full HD 3D ASMR simulations on YouTube: search "${channelName}" (${handle}) — link in bio!`,
+    "#3danimation #asmr #oddlysatisfying #satisfying #physics #velosim",
+  ].join(" ");
+
+  const igDesc = [
+    scenario.hook,
+    "",
+    `Wait for the ${scenario.config.fluteCount}-flute helical core to thread cleanly down the center.`,
+    questionLine,
+    `▶ Full HD 3D simulations on YouTube: ${channelName} (${handle}) — tap the YouTube link in bio!`,
+    ".",
+    ".",
+    "#3danimation #asmr #oddlysatisfying #satisfying #3d #reels #velosim",
+  ].join("\n");
+
+  const fbDesc = [
+    scenario.hook,
+    "",
+    questionLine,
+    `▶ Watch full HD & subscribe on YouTube: ${channelName} (${youtubeUrl}) | ${handle}`,
+    "",
+    "#3danimation #asmr #oddlysatisfying #velosim",
+  ].join("\n");
+
+  const pinTitle = clampText(
+    `${scenario.title} — Precision 3D Kinetic Helix Fit`,
+    95
+  );
+  const pinDesc = [
+    `Precision 3D kinetic simulation showing ${scenario.config.sliceCount} helical slices locking flush around a ${scenario.config.fluteCount}-flute threaded core.`,
+    `Watch the full HD 3D ASMR series on ${channelName} (${handle}) on YouTube.`,
+    "Crafted for fans of precision mechanical design and satisfying 3D motion.",
+  ].join(" ");
+  const pinAlt = clampText(
+    `3D render by ${channelName} of a ${scenario.config.prismSides}-sided helical prism reassembling into place before a ${scenario.config.fluteCount}-flute screw locks inside.`,
+    450
+  );
+
+  return {
+    youtube: {
+      title: ytTitle,
+      description: ytDesc,
+      hashtags: ["#shorts", "#3danimation", "#asmr", "#oddlysatisfying", "#satisfying"],
+      tags: [
+        "velosim",
+        "3d animation",
+        "oddly satisfying",
+        "asmr 3d",
+        "precision fit",
+        "helical screw",
+        "kinetic puzzle",
+        "3d kinetic art",
+        "youtube shorts asmr",
+      ],
+      pinnedComment: `Rate the final screw lock from 1 to 10! Subscribe to ${channelName} for daily 3D simulations!`,
+      recommendedPostUtc: scheduleStr,
+    },
+    tiktok: {
+      title: clampText(scenario.hook, 100),
+      description: ttDesc,
+      hashtags: ["#3danimation", "#asmr", "#oddlysatisfying", "#satisfying", "#velosim"],
+      pinnedComment: `${questionLine} Full HD 3D archive on YouTube (${handle}) — link in bio!`,
+      recommendedPostUtc: scheduleStr,
+    },
+    instagram: {
+      title: clampText(`${scenario.title} | 3D Kinetic Fit`, 90),
+      description: igDesc,
+      hashtags: ["#3danimation", "#asmr", "#oddlysatisfying", "#satisfying", "#reels", "#velosim"],
+      pinnedComment: `${questionLine} Full HD on YouTube (${handle}) — link in bio!`,
+      recommendedPostUtc: scheduleStr,
+    },
+    facebook: {
+      title: clampText(scenario.hook, 90),
+      description: fbDesc,
+      hashtags: ["#3danimation", "#asmr", "#oddlysatisfying", "#velosim"],
       pinnedComment: `${questionLine} Watch full HD on YouTube: ${youtubeUrl}`,
       recommendedPostUtc: scheduleStr,
     },

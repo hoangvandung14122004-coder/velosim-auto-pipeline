@@ -10,6 +10,7 @@ import {
   pickNextMazeFillScenario,
   pickNextPhysicsPopScenario,
   pickNextScaleZoomScenario,
+  pickNextKineticHelixScenario,
   pickNextTemplate,
   pickNextWreckingRevealScenario,
 } from "../planner/ideaGenerator.js";
@@ -149,6 +150,13 @@ function pickScenarioForCloud(
       extraUsedIds: options.extraUsedIds,
     });
     return { template: "scale-zoom", matchupId: scenario.id };
+  }
+  if (targetTemplate === "kinetic-helix-3d") {
+    const { scenario } = pickNextKineticHelixScenario(history, options.matchupId, {
+      forbidRepeat,
+      extraUsedIds: options.extraUsedIds,
+    });
+    return { template: "kinetic-helix-3d", matchupId: scenario.id };
   }
   const { matchup } = pickNextMatchup(history, options.matchupId, {
     forbidRepeat,
