@@ -18,7 +18,8 @@
     "remix-hydraulic-forge-shatter-20261214",
     "maze-hourglass-glacier",
     "remix-claw-arctic-surge-20261214",
-    "reveal-mount-fuji"
+    "reveal-mount-fuji",
+    "remix-pendulum-ember-prisms-20261215"
   ],
   "jobs": [
     {
@@ -280,6 +281,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/tgQAWVCKUh8"
+    },
+    {
+      "jobId": "20261215-019-remix-pendulum-ember-prisms-20261215",
+      "matchupId": "remix-pendulum-ember-prisms-20261215",
+      "template": "physics-pop",
+      "signature": "physics-pop:remix-pendulum-ember-prisms-20261215",
+      "createdAt": "2026-12-15T07:08:45.857Z",
+      "winner": "shatter",
+      "durationSec": 47.433,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/fLTubpOmqr4"
     }
   ]
 }
