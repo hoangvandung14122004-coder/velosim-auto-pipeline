@@ -175,6 +175,43 @@
           "hookSubtitle": "Every prism it shatters\nturns to golden embers."
         }
       }
+    },
+    {
+      "id": "remix-scale-centauri-emerald-20261215",
+      "addedAt": "2026-12-15T07:10:16.511Z",
+      "sourceUrl": "https://www.instagram.com/reel/DfHcMoIpfup/",
+      "template": "scale-zoom",
+      "spec": {
+        "id": "remix-scale-centauri-emerald-20261215",
+        "sourceUrl": "https://www.instagram.com/reel/DfHcMoIpfup/",
+        "transformationNotes": [
+          "Parameter & geometry twist: changed starting sheet from 0.1 mm standard paper to 0.05 mm rice paper (baseThicknessMm: 0.05, multiplier: 2, targetSteps: 105), shifting every landmark threshold by +1 fold and re-anchoring the hook milestone from Mars (49 folds) to Alpha Centauri (70 folds).",
+          "Palette & visual identity flip: shifted from cosmic navy-indigo + warm cream paper + mint readout to deep emerald-jade cosmos (#03120e-#0a2b22), luminous emerald-white beam (#ecfdf5) with aurora green glow (#10b981), vivid rose-magenta live readout (#f472b6), and neon jade accent (#34d399).",
+          "Pacing & climax recalibration: calibrated 105 doubling steps (~39.3s total: 32.5s logarithmic climb through Earth, Moon, Mars, Saturn, Pluto, Alpha Centauri, and Milky Way; 2.6s cosmic climax at 214 billion light-years past the Observable Universe; 4.2s rewind punchline).",
+          "Audio: 100% procedural original VeloSim ASMR synthesis in Major scale (no reference audio reused).",
+          "Branding & hook: original title 'How Many Folds to Alpha Centauri?', original hook 'How many folds to reach the nearest star?', VeloSim logo, anti-theft floating watermark, and @velosim YouTube funnel."
+        ],
+        "template": "scale-zoom",
+        "title": "How Many Folds to Alpha Centauri?",
+        "hook": "How many folds to reach the nearest star?",
+        "themeTag": "SCALE ZOOM",
+        "paletteId": "cyber-mint-vs-magenta",
+        "musicalScale": "major",
+        "scaleZoomConfig": {
+          "mode": "paper-fold",
+          "baseUnitLabel": "0.05 mm rice paper",
+          "baseThicknessMm": 0.05,
+          "multiplier": 2,
+          "targetSteps": 105,
+          "hookMilestoneId": "alpha-centauri",
+          "bgTopHex": "#03120e",
+          "bgBottomHex": "#0a2b22",
+          "columnCoreHex": "#ecfdf5",
+          "columnGlowHex": "#10b981",
+          "readoutHex": "#f472b6",
+          "accentHex": "#34d399"
+        }
+      }
     }
   ]
 }
