@@ -19,7 +19,8 @@
     "maze-hourglass-glacier",
     "remix-claw-arctic-surge-20261214",
     "reveal-mount-fuji",
-    "remix-pendulum-ember-prisms-20261215"
+    "remix-pendulum-ember-prisms-20261215",
+    "reveal-golden-crown"
   ],
   "jobs": [
     {
@@ -297,6 +298,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/fLTubpOmqr4"
+    },
+    {
+      "jobId": "20261216-020-reveal-golden-crown",
+      "matchupId": "reveal-golden-crown",
+      "template": "wrecking-reveal-3d",
+      "signature": "wrecking-reveal-3d:reveal-golden-crown",
+      "createdAt": "2026-12-16T06:48:52.971Z",
+      "winner": "revealed",
+      "durationSec": 58.85,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/ad-FIWPZV-A"
     }
   ]
 }
