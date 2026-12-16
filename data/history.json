@@ -20,7 +20,8 @@
     "remix-claw-arctic-surge-20261214",
     "reveal-mount-fuji",
     "remix-pendulum-ember-prisms-20261215",
-    "reveal-golden-crown"
+    "reveal-golden-crown",
+    "maze-hourglass-cobalt"
   ],
   "jobs": [
     {
@@ -314,6 +315,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/ad-FIWPZV-A"
+    },
+    {
+      "jobId": "20261216-021-maze-hourglass-cobalt",
+      "matchupId": "maze-hourglass-cobalt",
+      "template": "maze-fill",
+      "signature": "maze-fill:maze-hourglass-cobalt",
+      "createdAt": "2026-12-16T11:57:32.619Z",
+      "winner": "filled",
+      "durationSec": 61,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/QjFczBe5ok4"
     }
   ]
 }
