@@ -21,7 +21,8 @@
     "reveal-mount-fuji",
     "remix-pendulum-ember-prisms-20261215",
     "reveal-golden-crown",
-    "maze-hourglass-cobalt"
+    "maze-hourglass-cobalt",
+    "v2auto-remix-scale-saturn-obsidian-20261214-1"
   ],
   "jobs": [
     {
@@ -331,6 +332,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/QjFczBe5ok4"
+    },
+    {
+      "jobId": "20261216-022-v2auto-remix-scale-saturn-obsidian-20261214-1",
+      "matchupId": "v2auto-remix-scale-saturn-obsidian-20261214-1",
+      "template": "scale-zoom",
+      "signature": "scale-zoom:v2auto-remix-scale-saturn-obsidian-20261214-1",
+      "createdAt": "2026-12-16T21:57:48.086Z",
+      "winner": "universe",
+      "durationSec": 39.317,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/oEqCWH-AuAE"
     }
   ]
 }
