@@ -1,7 +1,37 @@
 {
-  "requestId": "20261218064119-v2auto-remix-helix-obsidian-gold-20261215-1",
-  "template": "kinetic-helix-3d",
-  "matchupId": "v2auto-remix-helix-obsidian-gold-20261215-1",
+  "requestId": "20261218064621-remix-pendulum-wave-sapphire-9-20261218",
+  "template": "pendulum-wave-3d",
+  "matchupId": "remix-pendulum-wave-sapphire-9-20261218",
+  "customRemix": {
+    "id": "remix-pendulum-wave-sapphire-9-20261218",
+    "sourceUrl": "https://www.instagram.com/p/Ded0d0itUU8/",
+    "transformationNotes": [
+      "Parameter & Geometry Twist: Expanded from 7 smooth spheres to 9 faceted octahedron pendulums with staggered 13..21 cycles.",
+      "Palette & Visual Identity Flip: Flipped warm amber-gold aesthetic to deep sapphire obsidian housing with dual cyan (#22d3ee) and neon pink (#f472b6) alternating switch lights.",
+      "Pacing & Climax Recalibration: Set harmonic wave cycle to 48s with a 24s opposing phase split and a 2.2s final centerline resync lock (50.2s total).",
+      "100% Procedural Original ASMR Audio: Synthesized original Lydian scale piano & percussion triggers on every switch zero-crossing and final sync chord.",
+      "Original Hook, Title & VeloSim Branding: Brand-new hook ('Wait for the 24s split and final 9-switch resync!'), VeloSim watermark, and @velosim YouTube funnel."
+    ],
+    "template": "pendulum-wave-3d",
+    "title": "9 Pendulums Flipping Light Switches in Sync (3D ASMR)",
+    "hook": "Wait for the 24s split and final 9-switch resync!",
+    "paletteId": "azure-vs-gold",
+    "musicalScale": "lydian",
+    "pendulumWaveConfig": {
+      "pendulumCount": 9,
+      "baseCycles": 13,
+      "cycleDurationSec": 48,
+      "bobShape": "octahedron",
+      "switchStyle": "rocker-wedge",
+      "bobColorHex": "#38bdf8",
+      "housingColorHex": "#0b1120",
+      "lightOnHex": "#22d3ee",
+      "lightAltHex": "#f472b6",
+      "bgTopHex": "#061024",
+      "bgBottomHex": "#101a38",
+      "accentHex": "#38bdf8"
+    }
+  },
   "dryRunPublish": false,
-  "requestedAt": "2026-12-18T06:41:19.866Z"
+  "requestedAt": "2026-12-18T06:46:21.573Z"
 }
