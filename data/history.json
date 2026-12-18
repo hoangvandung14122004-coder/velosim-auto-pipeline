@@ -25,7 +25,8 @@
     "v2auto-remix-scale-saturn-obsidian-20261214-1",
     "v2auto-remix-helix-obsidian-gold-20261215-1",
     "2n-vs-fibonacci",
-    "v2auto-remix-claw-arctic-surge-20261214-1"
+    "v2auto-remix-claw-arctic-surge-20261214-1",
+    "reveal-hot-air-balloon"
   ],
   "jobs": [
     {
@@ -397,6 +398,22 @@
         "facebook"
       ],
       "youtubeUrl": "https://youtube.com/shorts/SPaYEvyMe5I"
+    },
+    {
+      "jobId": "20261218-026-reveal-hot-air-balloon",
+      "matchupId": "reveal-hot-air-balloon",
+      "template": "wrecking-reveal-3d",
+      "signature": "wrecking-reveal-3d:reveal-hot-air-balloon",
+      "createdAt": "2026-12-18T12:10:25.319Z",
+      "winner": "revealed",
+      "durationSec": 58.85,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/iT4Cs02xeU8"
     }
   ]
 }
