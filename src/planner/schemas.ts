@@ -7,6 +7,7 @@ export const TemplateIdSchema = z.enum([
   "maze-fill",
   "scale-zoom",
   "kinetic-helix-3d",
+  "pendulum-wave-3d",
 ]);
 export type TemplateId = z.infer<typeof TemplateIdSchema>;
 
@@ -152,6 +153,23 @@ export const KineticHelixConfigSchema = z.object({
 
 export type KineticHelixConfig = z.infer<typeof KineticHelixConfigSchema>;
 
+export const PendulumWaveConfigSchema = z.object({
+  pendulumCount: z.number().int().min(7).max(12),
+  baseCycles: z.number().int().min(10).max(20),
+  cycleDurationSec: z.number().min(42).max(56),
+  bobShape: z.enum(["sphere", "octahedron", "icosahedron"]),
+  switchStyle: z.enum(["rocker-wedge", "glow-bar"]),
+  bobColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  housingColorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  lightOnHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  lightAltHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  bgTopHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  bgBottomHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+  accentHex: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+});
+
+export type PendulumWaveConfig = z.infer<typeof PendulumWaveConfigSchema>;
+
 export const PlatformCaptionSchema = z.object({
   title: z.string().min(1),
   description: z.string().min(1),
@@ -202,6 +220,7 @@ export const MathRaceJobSchema = z
     mazeFillConfig: MazeFillConfigSchema.optional(),
     scaleZoomConfig: ScaleZoomConfigSchema.optional(),
     kineticHelixConfig: KineticHelixConfigSchema.optional(),
+    pendulumWaveConfig: PendulumWaveConfigSchema.optional(),
     palette: PalettePresetSchema,
     musicalScale: MusicalScaleSchema,
     targetFps: z.number().int().min(24).max(60),
@@ -273,6 +292,13 @@ export const MathRaceJobSchema = z
           message: "kinetic-helix-3d jobs require kineticHelixConfig",
         });
       }
+    } else if (val.template === "pendulum-wave-3d") {
+      if (!val.pendulumWaveConfig) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: "pendulum-wave-3d jobs require pendulumWaveConfig",
+        });
+      }
     }
   });
 
@@ -299,6 +325,7 @@ export const CustomRemixSpecSchema = z
     mazeFillConfig: MazeFillConfigSchema.optional(),
     scaleZoomConfig: ScaleZoomConfigSchema.optional(),
     kineticHelixConfig: KineticHelixConfigSchema.optional(),
+    pendulumWaveConfig: PendulumWaveConfigSchema.optional(),
   })
   .superRefine((val, ctx) => {
     if (val.template === "math-race-3d" && (!val.left || !val.right)) {
@@ -335,6 +362,12 @@ export const CustomRemixSpecSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: "kinetic-helix-3d remix requires kineticHelixConfig",
+      });
+    }
+    if (val.template === "pendulum-wave-3d" && !val.pendulumWaveConfig) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "pendulum-wave-3d remix requires pendulumWaveConfig",
       });
     }
   });

@@ -5,6 +5,7 @@ import type { WreckingRevealScenarioTemplate } from "./wreckingRevealScenarios.j
 import type { MazeFillScenarioTemplate } from "./mazeFillScenarios.js";
 import type { ScaleZoomScenarioTemplate } from "./scaleZoomScenarios.js";
 import type { KineticHelixScenarioTemplate } from "./kineticHelixScenarios.js";
+import type { PendulumWaveScenarioTemplate } from "./pendulumWaveScenarios.js";
 
 export interface BrandSeoOptions {
   channelName?: string;
@@ -903,6 +904,124 @@ export function buildKineticHelixSeoCaptions(
     },
     instagram: {
       title: clampText(`${scenario.title} | 3D Kinetic Fit`, 90),
+      description: igDesc,
+      hashtags: ["#3danimation", "#asmr", "#oddlysatisfying", "#satisfying", "#reels", "#velosim"],
+      pinnedComment: `${questionLine} Full HD on YouTube (${handle}) — link in bio!`,
+      recommendedPostUtc: scheduleStr,
+    },
+    facebook: {
+      title: clampText(scenario.hook, 90),
+      description: fbDesc,
+      hashtags: ["#3danimation", "#asmr", "#oddlysatisfying", "#velosim"],
+      pinnedComment: `${questionLine} Watch full HD on YouTube: ${youtubeUrl}`,
+      recommendedPostUtc: scheduleStr,
+    },
+    pinterest: {
+      title: pinTitle,
+      description: pinDesc,
+      hashtags: [],
+      altText: pinAlt,
+      recommendedPostUtc: scheduleStr,
+    },
+  };
+}
+
+export function buildPendulumWaveSeoCaptions(
+  scenario: PendulumWaveScenarioTemplate,
+  handle: string,
+  brand?: BrandSeoOptions
+): MathRaceJob["captions"] {
+  const channelName = brand?.channelName ?? "VeloSim";
+  const youtubeUrl = brand?.youtubeUrl ?? "https://www.youtube.com/@velosim";
+  const scheduleStr = "14:00 UTC";
+  const count = scenario.config.pendulumCount;
+  const questionLine = `Did that final ${count}-pendulum switch resync satisfy your brain from 1 to 10?`;
+
+  const ytTitle = clampText(
+    `${scenario.title} #shorts #3danimation #asmr`,
+    70
+  );
+
+  const ytDesc = [
+    scenario.hook,
+    "",
+    `${count} staggered ${scenario.config.bobShape} pendulums swing over mechanical light switches, splitting into opposing waves before snapping back into perfect alignment.`,
+    questionLine,
+    "",
+    `▶ Subscribe to ${channelName} (${handle}) on YouTube for daily 3D physics & ASMR simulations: ${youtubeUrl}`,
+    "",
+    "#shorts #3danimation #asmr #oddlysatisfying #satisfying #physics #velosim",
+  ].join("\n");
+
+  const ttDesc = [
+    scenario.hook,
+    `${count} pendulums toggling glowing switches in harmonic phase.`,
+    `▶ Watch full HD 3D ASMR simulations on YouTube: search "${channelName}" (${handle}) — link in bio!`,
+    "#3danimation #asmr #oddlysatisfying #satisfying #physics #velosim",
+  ].join(" ");
+
+  const igDesc = [
+    scenario.hook,
+    "",
+    `Watch all ${count} switches drift through phase chaos and snap back into sync.`,
+    questionLine,
+    `▶ Full HD 3D simulations on YouTube: ${channelName} (${handle}) — tap the YouTube link in bio!`,
+    ".",
+    ".",
+    "#3danimation #asmr #oddlysatisfying #satisfying #3d #reels #velosim",
+  ].join("\n");
+
+  const fbDesc = [
+    scenario.hook,
+    "",
+    questionLine,
+    `▶ Watch full HD & subscribe on YouTube: ${channelName} (${youtubeUrl}) | ${handle}`,
+    "",
+    "#3danimation #asmr #oddlysatisfying #velosim",
+  ].join("\n");
+
+  const pinTitle = clampText(
+    `${scenario.title} — Harmonic Switch Wave 3D`,
+    95
+  );
+  const pinDesc = [
+    `3D harmonic pendulum wave simulation with ${count} ${scenario.config.bobShape} pendulums flipping mechanical light switches in sequence.`,
+    `Watch the full HD 3D ASMR series on ${channelName} (${handle}) on YouTube.`,
+    "Crafted for fans of pendulum physics, studio lighting, and satisfying 3D motion.",
+  ].join(" ");
+  const pinAlt = clampText(
+    `3D render by ${channelName} showing ${count} ${scenario.config.bobShape} pendulums swinging over glowing rocker light switches on a mirror-reflective studio floor.`,
+    450
+  );
+
+  return {
+    youtube: {
+      title: ytTitle,
+      description: ytDesc,
+      hashtags: ["#shorts", "#3danimation", "#asmr", "#oddlysatisfying", "#satisfying"],
+      tags: [
+        "velosim",
+        "pendulum wave",
+        "3d animation",
+        "oddly satisfying",
+        "asmr 3d",
+        "physics simulation",
+        "light switch wave",
+        "harmonic motion",
+        "youtube shorts asmr",
+      ],
+      pinnedComment: `Wait for all ${count} switches to resync at the end! Subscribe to ${channelName} for daily 3D simulations!`,
+      recommendedPostUtc: scheduleStr,
+    },
+    tiktok: {
+      title: clampText(scenario.hook, 100),
+      description: ttDesc,
+      hashtags: ["#3danimation", "#asmr", "#oddlysatisfying", "#satisfying", "#velosim"],
+      pinnedComment: `${questionLine} Full HD 3D archive on YouTube (${handle}) — link in bio!`,
+      recommendedPostUtc: scheduleStr,
+    },
+    instagram: {
+      title: clampText(`${scenario.title} | 3D Pendulum Wave`, 90),
       description: igDesc,
       hashtags: ["#3danimation", "#asmr", "#oddlysatisfying", "#satisfying", "#reels", "#velosim"],
       pinnedComment: `${questionLine} Full HD on YouTube (${handle}) — link in bio!`,

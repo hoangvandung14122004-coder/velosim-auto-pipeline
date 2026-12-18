@@ -11,6 +11,7 @@ import {
   pickNextPhysicsPopScenario,
   pickNextScaleZoomScenario,
   pickNextKineticHelixScenario,
+  pickNextPendulumWaveScenario,
   pickNextTemplate,
   pickNextWreckingRevealScenario,
 } from "../planner/ideaGenerator.js";
@@ -157,6 +158,13 @@ function pickScenarioForCloud(
       extraUsedIds: options.extraUsedIds,
     });
     return { template: "kinetic-helix-3d", matchupId: scenario.id };
+  }
+  if (targetTemplate === "pendulum-wave-3d") {
+    const { scenario } = pickNextPendulumWaveScenario(history, options.matchupId, {
+      forbidRepeat,
+      extraUsedIds: options.extraUsedIds,
+    });
+    return { template: "pendulum-wave-3d", matchupId: scenario.id };
   }
   const { matchup } = pickNextMatchup(history, options.matchupId, {
     forbidRepeat,

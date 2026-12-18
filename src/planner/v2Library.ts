@@ -268,6 +268,32 @@ export function resolveV2AutoRemix(
       bgBottomHex: theme.bgBottom,
       accentHex: theme.accent,
     };
+  } else if (base.template === "pendulum-wave-3d" && base.pendulumWaveConfig) {
+    const theme = AUTO_CHAMBER_THEMES[idx % AUTO_CHAMBER_THEMES.length];
+    const countChoices = [8, 9, 10, 11];
+    const cycleChoices = [12, 13, 14, 15];
+    const shapeChoices = ["octahedron", "icosahedron", "sphere"] as const;
+    const styleChoices = ["rocker-wedge", "glow-bar"] as const;
+    const pendulumCount = countChoices[idx % countChoices.length];
+    const baseCycles = cycleChoices[(idx + 1) % cycleChoices.length];
+    const bobShape = shapeChoices[idx % shapeChoices.length];
+    const switchStyle = styleChoices[idx % styleChoices.length];
+    varied.hook = `Wait for all ${pendulumCount} ${bobShape} switches to snap back in sync!`;
+    varied.pendulumWaveConfig = {
+      ...base.pendulumWaveConfig,
+      pendulumCount,
+      baseCycles,
+      cycleDurationSec: 46 + (idx % 4) * 2,
+      bobShape,
+      switchStyle,
+      bobColorHex: theme.claw,
+      housingColorHex: theme.bgTop,
+      lightOnHex: theme.accent,
+      lightAltHex: theme.bumper,
+      bgTopHex: theme.bgTop,
+      bgBottomHex: theme.bgBottom,
+      accentHex: theme.accent,
+    };
   }
 
   return CustomRemixSpecSchema.parse(varied);

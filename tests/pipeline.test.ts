@@ -494,7 +494,29 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
     }
   });
 
-  it("auto-rotates cleanly across all 6 genres without repeats", async () => {
+  it("passes dry-run QA and SEO checks for pendulum-wave-3d", async () => {
+    for (const id of ["pendulum-sapphire-octa-9", "pendulum-emerald-icosa-10"]) {
+      const job = await generateMathRaceJob({
+        rootDir: process.cwd(),
+        template: "pendulum-wave-3d",
+        matchupId: id,
+        width: 720,
+        height: 1280,
+        fps: 30,
+        allowRepeat: true,
+      });
+      const qa = validateSimulationDryRun(job);
+      expect(qa.valid, `pendulum-wave-3d ${id} failed QA: ${qa.reason}`).toBe(true);
+      expect(qa.winner).toBe("synced");
+      expect(qa.durationSec).toBeGreaterThanOrEqual(45);
+      expect(qa.durationSec).toBeLessThanOrEqual(60);
+      expect(qa.audioEvents.length).toBeGreaterThanOrEqual(40);
+      expect(job.captions.youtube.title.length).toBeLessThanOrEqual(70);
+      expect(job.captions.pinterest.description).not.toContain("#");
+    }
+  });
+
+  it("auto-rotates cleanly across all 7 genres without repeats", async () => {
     const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "vnd-rotate-"));
     fs.mkdirSync(path.join(tmpRoot, "config"), { recursive: true });
     fs.mkdirSync(path.join(tmpRoot, "data"), { recursive: true });
@@ -510,7 +532,7 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
 
     const templates: string[] = [];
     const ids: string[] = [];
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 8; i++) {
       const job = await generateMathRaceJob({
         rootDir: tmpRoot,
         autoRotateTemplates: true,
@@ -527,12 +549,13 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       "maze-fill",
       "scale-zoom",
       "kinetic-helix-3d",
+      "pendulum-wave-3d",
       "math-race-3d",
     ]);
-    expect(new Set(ids).size).toBe(7);
+    expect(new Set(ids).size).toBe(8);
   });
 
-  it("defaults to 60fps 2K output and passes 60fps dry-run QA across all 6 templates", async () => {
+  it("defaults to 60fps 2K output and passes 60fps dry-run QA across all 7 templates", async () => {
     const defaultJob = await generateMathRaceJob({
       rootDir: process.cwd(),
       matchupId: "3n-vs-n-factorial",
@@ -553,7 +576,8 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
         | "wrecking-reveal-3d"
         | "maze-fill"
         | "scale-zoom"
-        | "kinetic-helix-3d";
+        | "kinetic-helix-3d"
+        | "pendulum-wave-3d";
       matchupId: string;
     }> = [
       { template: "math-race-3d", matchupId: "3n-vs-n-factorial" },
@@ -562,6 +586,7 @@ describe("Multi-Genre Templates (@physics.pop & @hushed_motion)", () => {
       { template: "maze-fill", matchupId: "maze-hourglass-cyan" },
       { template: "scale-zoom", matchupId: "scale-fold-saturn-obsidian" },
       { template: "kinetic-helix-3d", matchupId: "helix-obsidian-gold-hex" },
+      { template: "pendulum-wave-3d", matchupId: "pendulum-sapphire-octa-9" },
     ];
 
     for (const s of samples) {
@@ -806,7 +831,15 @@ describe("/v2 Custom Remix Pipeline", () => {
       template: "kinetic-helix-3d",
       createdAt: "2026-12-15T12:00:00.000Z",
     });
-    // Now all 6 have been used; math-race-3d is the oldest (index 0)
+    expect(pickNextTemplate(history)).toBe("pendulum-wave-3d");
+
+    history.jobs.push({
+      jobId: "j9",
+      matchupId: "m9",
+      template: "pendulum-wave-3d",
+      createdAt: "2026-12-16T12:00:00.000Z",
+    });
+    // Now all 7 have been used; math-race-3d is the oldest (index 0)
     expect(pickNextTemplate(history)).toBe("math-race-3d");
   });
 });

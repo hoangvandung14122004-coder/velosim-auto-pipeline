@@ -8,6 +8,7 @@ import { WreckingRevealSimulation } from "../templates/wrecking-reveal-3d/simula
 import { MazeFillSimulation } from "../templates/maze-fill/simulation.js";
 import { ScaleZoomSimulation } from "../templates/scale-zoom/simulation.js";
 import { KineticHelixSimulation } from "../templates/kinetic-helix-3d/simulation.js";
+import { PendulumWaveSimulation } from "../templates/pendulum-wave-3d/simulation.js";
 
 export interface DryRunResult {
   valid: boolean;
@@ -451,6 +452,88 @@ function validateKineticHelixDryRun(job: MathRaceJob, maxSeconds: number): DryRu
   };
 }
 
+function validatePendulumWaveDryRun(job: MathRaceJob, maxSeconds: number): DryRunResult {
+  const sim = new PendulumWaveSimulation(job);
+  const maxFrames = Math.ceil(maxSeconds * job.targetFps);
+  const splitTargetTime = sim.config.cycleDurationSec * 0.5;
+  let peakActionFrame = Math.floor(job.targetFps * splitTargetTime);
+  let pickedPeak = false;
+
+  for (let f = 0; f < maxFrames; f++) {
+    sim.step();
+
+    if (
+      sim.pendulums.some(
+        (p) => Number.isNaN(p.angle) || Number.isNaN(p.tiltAngle) || Number.isNaN(p.glow)
+      )
+    ) {
+      return {
+        valid: false,
+        durationSec: sim.time,
+        totalFrames: sim.frame,
+        winner: null,
+        peakActionFrame,
+        audioEvents: sim.audioEvents,
+        reason: "NaN angle or glow detected in pendulum-wave-3d",
+      };
+    }
+
+    if (!pickedPeak && sim.time >= splitTargetTime) {
+      peakActionFrame = f;
+      pickedPeak = true;
+    }
+
+    if (sim.done) {
+      break;
+    }
+  }
+
+  if (!sim.done || sim.winner !== "synced") {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: sim.winner,
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: `Pendulum-wave-3d did not finish within ${maxSeconds}s`,
+    };
+  }
+
+  if (sim.time < 40 || sim.time > 80) {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: sim.winner,
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: `Pendulum-wave-3d duration out of range (${sim.time.toFixed(1)}s)`,
+    };
+  }
+
+  if (sim.audioEvents.length < 40) {
+    return {
+      valid: false,
+      durationSec: sim.time,
+      totalFrames: sim.frame,
+      winner: sim.winner,
+      peakActionFrame,
+      audioEvents: sim.audioEvents,
+      reason: `Too few audio events (${sim.audioEvents.length})`,
+    };
+  }
+
+  return {
+    valid: true,
+    durationSec: Number(sim.time.toFixed(3)),
+    totalFrames: sim.frame,
+    winner: sim.winner,
+    peakActionFrame,
+    audioEvents: sim.audioEvents,
+  };
+}
+
 export function validateSimulationDryRun(
   job: MathRaceJob,
   maxSeconds = 95
@@ -469,6 +552,9 @@ export function validateSimulationDryRun(
   }
   if (job.template === "kinetic-helix-3d") {
     return validateKineticHelixDryRun(job, maxSeconds);
+  }
+  if (job.template === "pendulum-wave-3d") {
+    return validatePendulumWaveDryRun(job, maxSeconds);
   }
   return validateMathRaceDryRun(job, maxSeconds);
 }

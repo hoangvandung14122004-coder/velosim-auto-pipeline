@@ -35,6 +35,11 @@ import {
   type KineticHelixScenarioTemplate,
 } from "./kineticHelixScenarios.js";
 import {
+  PENDULUM_WAVE_SCENARIOS,
+  generateProceduralPendulumWaveScenario,
+  type PendulumWaveScenarioTemplate,
+} from "./pendulumWaveScenarios.js";
+import {
   loadReservedGoldenQueueIds,
   scanLocalOutputUsedIds,
 } from "./historySync.js";
@@ -49,6 +54,7 @@ import {
 import {
   buildKineticHelixSeoCaptions,
   buildMazeFillSeoCaptions,
+  buildPendulumWaveSeoCaptions,
   buildPhysicsPopSeoCaptions,
   buildPlatformSeoCaptions,
   buildScaleZoomSeoCaptions,
@@ -106,6 +112,7 @@ export const TEMPLATE_ROTATION: TemplateId[] = [
   "maze-fill",
   "scale-zoom",
   "kinetic-helix-3d",
+  "pendulum-wave-3d",
 ];
 
 export function resolveTemplateAlias(input?: string): TemplateId | undefined {
@@ -150,6 +157,14 @@ export function resolveTemplateAlias(input?: string): TemplateId | undefined {
     clean === "kinetic-helix-3d"
   ) {
     return "kinetic-helix-3d";
+  }
+  if (
+    clean === "pendulum" ||
+    clean === "pendulum-wave" ||
+    clean === "pendulum-wave-3d" ||
+    clean === "switch-wave"
+  ) {
+    return "pendulum-wave-3d";
   }
   return undefined;
 }
@@ -222,6 +237,13 @@ export function inferTemplateFromMatchupId(
     KINETIC_HELIX_SCENARIOS.some((s) => s.id === matchupId)
   ) {
     return "kinetic-helix-3d";
+  }
+  if (
+    matchupId.startsWith("pendulum-") ||
+    matchupId.startsWith("proc-pendulum-") ||
+    PENDULUM_WAVE_SCENARIOS.some((s) => s.id === matchupId)
+  ) {
+    return "pendulum-wave-3d";
   }
   if (
     matchupId.startsWith("proc-") ||
@@ -502,6 +524,36 @@ export function pickNextKineticHelixScenario(
   };
 }
 
+export function pickNextPendulumWaveScenario(
+  history: HistoryRecord,
+  requestedId?: string,
+  options?: { forbidRepeat?: boolean; extraUsedIds?: Iterable<string> }
+): { scenario: PendulumWaveScenarioTemplate; cycleIndex: number } {
+  const usedSet = buildUsedIdSet(history, options?.extraUsedIds);
+  if (requestedId) {
+    if ((options?.forbidRepeat ?? false) && usedSet.has(requestedId)) {
+      throw new Error(`Scenario "${requestedId}" was already used in a previous video.`);
+    }
+    const found = PENDULUM_WAVE_SCENARIOS.find((s) => s.id === requestedId);
+    if (!found) {
+      throw new Error(
+        `Unknown pendulum-wave-3d scenario "${requestedId}". Available: ${PENDULUM_WAVE_SCENARIOS.map((s) => s.id).join(", ")}`
+      );
+    }
+    return { scenario: found, cycleIndex: history.jobs.length };
+  }
+
+  const unused = PENDULUM_WAVE_SCENARIOS.filter((s) => !usedSet.has(s.id));
+  if (unused.length > 0) {
+    return { scenario: unused[0], cycleIndex: history.jobs.length };
+  }
+
+  return {
+    scenario: generateProceduralPendulumWaveScenario(usedSet, history.jobs.length),
+    cycleIndex: history.jobs.length,
+  };
+}
+
 async function maybePolishWithGemini(
   job: MathRaceJob,
   apiKey: string | undefined
@@ -523,7 +575,9 @@ async function maybePolishWithGemini(
               ? `exponential doubling cosmic scale visualizer "${job.title}" (DO NOT spoil the exact final fold count in the title)`
               : job.template === "kinetic-helix-3d"
                 ? `3D precision-fit helical prism and screw lock ASMR simulation "${job.title}"`
-                : `mystery 3D wrecking-ball brick-wall picture reveal (DO NOT reveal or spoil what the hidden picture is)`;
+                : job.template === "pendulum-wave-3d"
+                  ? `3D harmonic pendulum wave flipping mechanical light switches ASMR simulation "${job.title}"`
+                  : `mystery 3D wrecking-ball brick-wall picture reveal (DO NOT reveal or spoil what the hidden picture is)`;
 
     const prompt = [
       "You are a viral short-form STEM social media copywriter.",
@@ -804,6 +858,34 @@ export async function generateMathRaceJob(
           youtubeUrl,
         }),
       };
+    } else if (remix.template === "pendulum-wave-3d" && remix.pendulumWaveConfig) {
+      const scenario: PendulumWaveScenarioTemplate = {
+        id: remix.id,
+        title: remix.title,
+        hook: remix.hook,
+        config: remix.pendulumWaveConfig,
+      };
+      rawJob = {
+        jobId: `${dateStamp}-${seq}-${remix.id}`,
+        createdAt: now.toISOString(),
+        template: "pendulum-wave-3d",
+        matchupId: remix.id,
+        channelName: brand.channelName,
+        seriesTag: `${brand.channelName.toUpperCase()} | PENDULUM WAVE 3D`,
+        handle: brand.handle,
+        youtubeUrl,
+        watermarkText,
+        title: remix.title,
+        hook: remix.hook,
+        pendulumWaveConfig: remix.pendulumWaveConfig,
+        palette,
+        musicalScale,
+        ...sharedVideoFields,
+        captions: buildPendulumWaveSeoCaptions(scenario, brand.handle, {
+          channelName: brand.channelName,
+          youtubeUrl,
+        }),
+      };
     } else if (remix.left && remix.right) {
       const matchup: MatchupTemplate = {
         id: remix.id,
@@ -992,6 +1074,35 @@ export async function generateMathRaceJob(
       musicalScale,
       ...sharedVideoFields,
       captions: buildKineticHelixSeoCaptions(scenario, brand.handle, {
+        channelName: brand.channelName,
+        youtubeUrl,
+      }),
+    };
+  } else if (targetTemplate === "pendulum-wave-3d") {
+    const { scenario, cycleIndex } = pickNextPendulumWaveScenario(
+      history,
+      options.matchupId,
+      { forbidRepeat, extraUsedIds }
+    );
+    const palette = PALETTE_PRESETS[cycleIndex % PALETTE_PRESETS.length];
+    const musicalScale = MUSICAL_SCALES[cycleIndex % MUSICAL_SCALES.length];
+    rawJob = {
+      jobId: `${dateStamp}-${seq}-${scenario.id}`,
+      createdAt: now.toISOString(),
+      template: "pendulum-wave-3d",
+      matchupId: scenario.id,
+      channelName: brand.channelName,
+      seriesTag: `${brand.channelName.toUpperCase()} | PENDULUM WAVE 3D`,
+      handle: brand.handle,
+      youtubeUrl,
+      watermarkText,
+      title: scenario.title,
+      hook: scenario.hook,
+      pendulumWaveConfig: scenario.config,
+      palette,
+      musicalScale,
+      ...sharedVideoFields,
+      captions: buildPendulumWaveSeoCaptions(scenario, brand.handle, {
         channelName: brand.channelName,
         youtubeUrl,
       }),
