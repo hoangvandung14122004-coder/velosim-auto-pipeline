@@ -22,7 +22,8 @@
     "remix-pendulum-ember-prisms-20261215",
     "reveal-golden-crown",
     "maze-hourglass-cobalt",
-    "v2auto-remix-scale-saturn-obsidian-20261214-1"
+    "v2auto-remix-scale-saturn-obsidian-20261214-1",
+    "v2auto-remix-helix-obsidian-gold-20261215-1"
   ],
   "jobs": [
     {
@@ -348,6 +349,21 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/oEqCWH-AuAE"
+    },
+    {
+      "jobId": "20261218-023-v2auto-remix-helix-obsidian-gold-20261215-1",
+      "matchupId": "v2auto-remix-helix-obsidian-gold-20261215-1",
+      "template": "kinetic-helix-3d",
+      "signature": "kinetic-helix-3d:v2auto-remix-helix-obsidian-gold-20261215-1",
+      "createdAt": "2026-12-18T08:29:28.961Z",
+      "winner": "locked",
+      "durationSec": 46.5,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/h7hSr99FxsU"
     }
   ]
 }
