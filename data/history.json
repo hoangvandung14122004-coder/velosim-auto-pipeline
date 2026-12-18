@@ -23,7 +23,8 @@
     "reveal-golden-crown",
     "maze-hourglass-cobalt",
     "v2auto-remix-scale-saturn-obsidian-20261214-1",
-    "v2auto-remix-helix-obsidian-gold-20261215-1"
+    "v2auto-remix-helix-obsidian-gold-20261215-1",
+    "2n-vs-fibonacci"
   ],
   "jobs": [
     {
@@ -364,6 +365,22 @@
         "facebook"
       ],
       "youtubeUrl": "https://youtube.com/shorts/h7hSr99FxsU"
+    },
+    {
+      "jobId": "20261218-024-2n-vs-fibonacci",
+      "matchupId": "2n-vs-fibonacci",
+      "template": "math-race-3d",
+      "signature": "pow_2_n:const_1|const_1:fibonacci_n",
+      "createdAt": "2026-12-18T08:50:53.028Z",
+      "winner": "left",
+      "durationSec": 49,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/UW3mMrCCWDU"
     }
   ]
 }

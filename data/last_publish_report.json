@@ -1,40 +1,41 @@
 {
-  "requestId": "20261218082823-v2auto-remix-helix-obsidian-gold-20261215-1",
+  "requestId": "20261218084955-2n-vs-fibonacci",
   "status": "completed",
-  "completedAt": "2026-12-18T08:44:06.542Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/50257100927",
-  "jobId": "20261218-023-v2auto-remix-helix-obsidian-gold-20261215-1",
-  "template": "kinetic-helix-3d",
-  "matchupId": "v2auto-remix-helix-obsidian-gold-20261215-1",
-  "title": "Hexagonal Helix Precision Lock (3D ASMR) #2",
-  "formulaVs": "[kinetic-helix-3d] Hexagonal Helix Precision Lock (3D ASMR) #2",
-  "winner": "locked",
-  "durationSec": 46.5,
+  "completedAt": "2026-12-18T09:19:16.351Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/50260357607",
+  "jobId": "20261218-024-2n-vs-fibonacci",
+  "template": "math-race-3d",
+  "matchupId": "2n-vs-fibonacci",
+  "title": "Binary vs Fibonacci",
+  "formulaVs": "2^n vs Fib(n)",
+  "winner": "left",
+  "durationSec": 49,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/h7hSr99FxsU",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261218-023-v2auto-remix-helix-obsidian-gold-20261215-1-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261218-023-v2auto-remix-helix-obsidian-gold-20261215-1-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/UW3mMrCCWDU",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261218-024-2n-vs-fibonacci-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261218-024-2n-vs-fibonacci-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "h7hSr99FxsU",
-      "url": "https://youtube.com/shorts/h7hSr99FxsU"
+      "id": "UW3mMrCCWDU",
+      "url": "https://youtube.com/shorts/UW3mMrCCWDU"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "18130228501919093"
+      "id": "18663838708021075"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1203284818695501"
+      "id": "1909218146944030"
     },
     {
       "platform": "tiktok",
-      "status": "failed",
-      "reason": "TikTok init failed (400): {\"error\":{\"code\":\"invalid_params\",\"message\":\"The chunk size is invalid\",\"log_id\":\"2026121816440657E9FDFD698328AA2BFE\"}}"
+      "status": "published",
+      "id": "v_inbox_file~v2.7720570665032501266",
+      "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
     },
     {
       "platform": "pinterest",
@@ -43,14 +44,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Rate the final screw lock from 1 to 10! Subscribe to VeloSim for daily 3D simulations!",
-    "tiktok": "How satisfying was that 6-flute core lock from 1 to 10? Full HD 3D archive on YouTube (@velosim) — link in bio!",
-    "instagram": "How satisfying was that 6-flute core lock from 1 to 10? Full HD on YouTube (@velosim) — link in bio!",
-    "facebook": "How satisfying was that 6-flute core lock from 1 to 10? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "Be honest: which side did you pick before Level 5 — 2^n or Fib(n)? Subscribe & comment tomorrow's matchup!",
+    "tiktok": "Team 2^n or Team Fib(n)? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!",
+    "instagram": "Did you expect that ending? Comment your guess & watch the full HD archive on YouTube (@velosim) — link in bio!",
+    "facebook": "Which side are you on: 2ⁿ Balls or F(n) Power? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "Watch 16 6-sided helix slices and a 6-flute core lock flush!",
-    "description": "Watch 16 6-sided helix slices and a 6-flute core lock flush! 16 helical slices + 6-flute precision screw lock. ▶ Watch full HD 3D ASMR simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #3danimation #asmr #oddlysatisfying #satisfying #physics #velosim",
-    "pinnedComment": "How satisfying was that 6-flute core lock from 1 to 10? Full HD 3D archive on YouTube (@velosim) — link in bio!"
+    "title": "2^n vs Fib(n) Math Simulation — Who wins?",
+    "description": "2^n vs Fib(n) 3D Math Race (Binary vs Fibonacci). Wait for the Level 9 finish… Who did you bet on before Level 5? ▶ Watch full HD series & request tomorrow's battle on YouTube: search \"VeloSim\" (@velosim) — link in bio! #math #simulation #oddlysatisfying #physics #mathquiz #velosim",
+    "pinnedComment": "Team 2^n or Team Fib(n)? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!"
   }
 }
