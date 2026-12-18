@@ -28,7 +28,8 @@
     "v2auto-remix-claw-arctic-surge-20261214-1",
     "reveal-hot-air-balloon",
     "maze-hourglass-aurora",
-    "v2auto-remix-scale-cards-pluto-crimson-20261214-1"
+    "v2auto-remix-scale-cards-pluto-crimson-20261214-1",
+    "v2auto-remix-pendulum-wave-sapphire-9-20261218-1"
   ],
   "jobs": [
     {
@@ -448,6 +449,21 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/y_2lRjkWulc"
+    },
+    {
+      "jobId": "20261218-029-v2auto-remix-pendulum-wave-sapphire-9-20261218-1",
+      "matchupId": "v2auto-remix-pendulum-wave-sapphire-9-20261218-1",
+      "template": "pendulum-wave-3d",
+      "signature": "pendulum-wave-3d:v2auto-remix-pendulum-wave-sapphire-9-20261218-1",
+      "createdAt": "2026-12-18T18:26:29.964Z",
+      "winner": "synced",
+      "durationSec": 50.2,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/kLf101O6ixo"
     }
   ]
 }
