@@ -1,42 +1,7 @@
 {
-  "requestId": "20261215072405-remix-helix-obsidian-gold-20261215",
+  "requestId": "20261218064119-v2auto-remix-helix-obsidian-gold-20261215-1",
   "template": "kinetic-helix-3d",
-  "matchupId": "remix-helix-obsidian-gold-20261215",
-  "customRemix": {
-    "id": "remix-helix-obsidian-gold-20261215",
-    "sourceUrl": "https://www.instagram.com/reel/Df4kuypquEj/",
-    "transformationNotes": [
-      "Parameter & geometry twist: changed from a 4-sided square wood block with 4-flute auger to a 6-sided hexagonal prism (prismSides: 6) sliced into 12 helical bands with a 5-flute helical core (fluteCount: 5) and 0.75-turn pitch.",
-      "Palette & material identity flip: shifted from mint-to-coral pastel studio + two-tone ash/walnut wood to deep midnight-indigo studio (#0d1526-#1f1529), alternating obsidian slate (#1e293b) and brushed metallic gold (#d4a359) bands, and a sapphire-cyan auger (#38bdf8).",
-      "Pacing & climax recalibration: expanded into a 3-cycle escalating precision-fit choreography (46.5s total) with dynamic camera orbit, alternating counter-twist reassembly, and a final flush lock + studio light sweep.",
-      "Audio: 100% procedural VeloSim ASMR felt-piano, mechanical gear ticks, and hit/win chord synthesis in Lydian scale (no reference audio reused).",
-      "Branding & hook: original engraved text ('locked in. / every piece / aligns / in place.'), original title 'Hexagonal Helix Precision Lock (3D ASMR)', original hook 'Watch 12 obsidian-gold helix slices lock completely flush!', VeloSim logo, anti-theft watermark, and @velosim funnel."
-    ],
-    "template": "kinetic-helix-3d",
-    "title": "Hexagonal Helix Precision Lock (3D ASMR)",
-    "hook": "Watch 12 obsidian-gold helix slices lock completely flush!",
-    "themeTag": "KINETIC HELIX 3D",
-    "paletteId": "ice-vs-ember",
-    "musicalScale": "lydian",
-    "kineticHelixConfig": {
-      "prismSides": 6,
-      "sliceCount": 12,
-      "fluteCount": 5,
-      "helixTwistTurns": 0.75,
-      "engravedLines": [
-        "locked in.",
-        "every piece",
-        "aligns",
-        "in place."
-      ],
-      "bandPrimaryHex": "#1e293b",
-      "bandSecondaryHex": "#d4a359",
-      "augerColorHex": "#38bdf8",
-      "bgTopHex": "#0d1526",
-      "bgBottomHex": "#1f1529",
-      "accentHex": "#fbbf24"
-    }
-  },
+  "matchupId": "v2auto-remix-helix-obsidian-gold-20261215-1",
   "dryRunPublish": false,
-  "requestedAt": "2026-12-15T07:24:05.998Z"
+  "requestedAt": "2026-12-18T06:41:19.866Z"
 }
