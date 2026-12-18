@@ -26,7 +26,8 @@
     "v2auto-remix-helix-obsidian-gold-20261215-1",
     "2n-vs-fibonacci",
     "v2auto-remix-claw-arctic-surge-20261214-1",
-    "reveal-hot-air-balloon"
+    "reveal-hot-air-balloon",
+    "maze-hourglass-aurora"
   ],
   "jobs": [
     {
@@ -414,6 +415,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/iT4Cs02xeU8"
+    },
+    {
+      "jobId": "20261218-027-maze-hourglass-aurora",
+      "matchupId": "maze-hourglass-aurora",
+      "template": "maze-fill",
+      "signature": "maze-fill:maze-hourglass-aurora",
+      "createdAt": "2026-12-18T13:34:08.388Z",
+      "winner": "filled",
+      "durationSec": 62,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/7_GAUlBuTBg"
     }
   ]
 }
