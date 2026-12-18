@@ -1,41 +1,40 @@
 {
-  "requestId": "20261218084955-2n-vs-fibonacci",
+  "requestId": "20261218112729-v2auto-remix-claw-arctic-surge-20261214-1",
   "status": "completed",
-  "completedAt": "2026-12-18T09:19:16.351Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/50260357607",
-  "jobId": "20261218-024-2n-vs-fibonacci",
-  "template": "math-race-3d",
-  "matchupId": "2n-vs-fibonacci",
-  "title": "Binary vs Fibonacci",
-  "formulaVs": "2^n vs Fib(n)",
-  "winner": "left",
-  "durationSec": 49,
+  "completedAt": "2026-12-18T12:01:09.732Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/50285721898",
+  "jobId": "20261218-025-v2auto-remix-claw-arctic-surge-20261214-1",
+  "template": "physics-pop",
+  "matchupId": "v2auto-remix-claw-arctic-surge-20261214-1",
+  "title": "Arctic Claw Multiplier #2",
+  "formulaVs": "[physics-pop] Arctic Claw Multiplier #2",
+  "winner": "shatter",
+  "durationSec": 45.833,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/UW3mMrCCWDU",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261218-024-2n-vs-fibonacci-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261218-024-2n-vs-fibonacci-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/SPaYEvyMe5I",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261218-025-v2auto-remix-claw-arctic-surge-20261214-1-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261218-025-v2auto-remix-claw-arctic-surge-20261214-1-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "UW3mMrCCWDU",
-      "url": "https://youtube.com/shorts/UW3mMrCCWDU"
+      "id": "SPaYEvyMe5I",
+      "url": "https://youtube.com/shorts/SPaYEvyMe5I"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "18663838708021075"
+      "id": "18479051938184264"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1909218146944030"
+      "id": "1531807376679636"
     },
     {
       "platform": "tiktok",
-      "status": "published",
-      "id": "v_inbox_file~v2.7720570665032501266",
-      "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
+      "status": "failed",
+      "reason": "TikTok init failed (400): {\"error\":{\"code\":\"invalid_params\",\"message\":\"The chunk size is invalid\",\"log_id\":\"2026121820010992EBF27338C7B0B6E599\"}}"
     },
     {
       "platform": "pinterest",
@@ -44,14 +43,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Be honest: which side did you pick before Level 5 — 2^n or Fib(n)? Subscribe & comment tomorrow's matchup!",
-    "tiktok": "Team 2^n or Team Fib(n)? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!",
-    "instagram": "Did you expect that ending? Comment your guess & watch the full HD archive on YouTube (@velosim) — link in bio!",
-    "facebook": "Which side are you on: 2ⁿ Balls or F(n) Power? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "At what ball count did you think it would shatter? Subscribe & comment your next physics experiment idea!",
+    "tiktok": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!",
+    "instagram": "At what % pressure did you know it was over? Full HD archive on YouTube (@velosim) — link in bio!",
+    "facebook": "How many balls did it take before breaking? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "2^n vs Fib(n) Math Simulation — Who wins?",
-    "description": "2^n vs Fib(n) 3D Math Race (Binary vs Fibonacci). Wait for the Level 9 finish… Who did you bet on before Level 5? ▶ Watch full HD series & request tomorrow's battle on YouTube: search \"VeloSim\" (@velosim) — link in bio! #math #simulation #oddlysatisfying #physics #mathquiz #velosim",
-    "pinnedComment": "Team 2^n or Team Fib(n)? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!"
+    "title": "What happens when balls keep multiplying? Arctic Claw Multiplier #2",
+    "description": "What happens when the balls keep multiplying? (Arctic Claw Multiplier #2) Wait until pressure hits 100%… At what count did you think it would break? ▶ Watch full HD series & suggest tomorrow's simulation on YouTube: search \"VeloSim\" (@velosim) — link in bio! #physics #satisfying #oddlysatisfying #simulation #asmr #velosim",
+    "pinnedComment": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!"
   }
 }

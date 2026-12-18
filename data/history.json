@@ -24,7 +24,8 @@
     "maze-hourglass-cobalt",
     "v2auto-remix-scale-saturn-obsidian-20261214-1",
     "v2auto-remix-helix-obsidian-gold-20261215-1",
-    "2n-vs-fibonacci"
+    "2n-vs-fibonacci",
+    "v2auto-remix-claw-arctic-surge-20261214-1"
   ],
   "jobs": [
     {
@@ -381,6 +382,21 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/UW3mMrCCWDU"
+    },
+    {
+      "jobId": "20261218-025-v2auto-remix-claw-arctic-surge-20261214-1",
+      "matchupId": "v2auto-remix-claw-arctic-surge-20261214-1",
+      "template": "physics-pop",
+      "signature": "physics-pop:v2auto-remix-claw-arctic-surge-20261214-1",
+      "createdAt": "2026-12-18T11:28:22.456Z",
+      "winner": "shatter",
+      "durationSec": 45.833,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/SPaYEvyMe5I"
     }
   ]
 }
