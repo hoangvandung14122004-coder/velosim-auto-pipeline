@@ -15,6 +15,7 @@ import {
   generateMathRaceJob,
   loadHistory,
   pickNextMatchup,
+  pickNextTemplate,
   recordPlannedJobInHistory,
 } from "../src/planner/ideaGenerator.js";
 import {
@@ -25,7 +26,7 @@ import {
 import { PHYSICS_POP_SCENARIOS } from "../src/planner/physicsPopScenarios.js";
 import { MAZE_FILL_SCENARIOS } from "../src/planner/mazeFillScenarios.js";
 import { SCALE_ZOOM_SCENARIOS } from "../src/planner/scaleZoomScenarios.js";
-import { MathRaceJobSchema, type CustomRemixSpec } from "../src/planner/schemas.js";
+import { MathRaceJobSchema, type CustomRemixSpec, type HistoryRecord } from "../src/planner/schemas.js";
 import { formatSeoPackMarkdown } from "../src/planner/seoEngine.js";
 import { WRECKING_REVEAL_SCENARIOS } from "../src/planner/wreckingRevealScenarios.js";
 import { validateSimulationDryRun } from "../src/renderer/dryRunValidator.js";
@@ -765,5 +766,47 @@ describe("/v2 Custom Remix Pipeline", () => {
     const used = new Set([job1.matchupId]);
     const pick2 = pickUnusedV2AutoScenario(tmpRoot, "physics-pop", used, 1);
     expect(pick2?.scenarioId).toBe("v2auto-remix-test-claw-promote-2");
+  });
+
+  it("uses least-recently-used template rotation even after consecutive manual /v2 physics-pop runs", () => {
+    const history: HistoryRecord = {
+      usedMatchupIds: [],
+      jobs: [
+        { jobId: "j1", matchupId: "m1", template: "math-race-3d", createdAt: "2026-12-10T00:00:00.000Z" },
+        { jobId: "j2", matchupId: "m2", template: "physics-pop", createdAt: "2026-12-11T00:00:00.000Z" },
+        { jobId: "j3", matchupId: "m3", template: "wrecking-reveal-3d", createdAt: "2026-12-13T00:00:00.000Z" },
+        // Two manual /v2 runs of physics-pop in a row should NOT reset rotation back to wrecking-reveal-3d
+        { jobId: "j4", matchupId: "m4", template: "physics-pop", createdAt: "2026-12-13T19:00:00.000Z" },
+        { jobId: "j5", matchupId: "m5", template: "physics-pop", createdAt: "2026-12-14T01:00:00.000Z" },
+      ],
+    };
+
+    // Never-used templates come first in TEMPLATE_ROTATION order
+    expect(pickNextTemplate(history)).toBe("maze-fill");
+
+    history.jobs.push({
+      jobId: "j6",
+      matchupId: "m6",
+      template: "maze-fill",
+      createdAt: "2026-12-14T14:00:00.000Z",
+    });
+    expect(pickNextTemplate(history)).toBe("scale-zoom");
+
+    history.jobs.push({
+      jobId: "j7",
+      matchupId: "m7",
+      template: "scale-zoom",
+      createdAt: "2026-12-15T00:00:00.000Z",
+    });
+    expect(pickNextTemplate(history)).toBe("kinetic-helix-3d");
+
+    history.jobs.push({
+      jobId: "j8",
+      matchupId: "m8",
+      template: "kinetic-helix-3d",
+      createdAt: "2026-12-15T12:00:00.000Z",
+    });
+    // Now all 6 have been used; math-race-3d is the oldest (index 0)
+    expect(pickNextTemplate(history)).toBe("math-race-3d");
   });
 });

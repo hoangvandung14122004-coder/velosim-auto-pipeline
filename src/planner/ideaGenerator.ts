@@ -165,9 +165,17 @@ export function pickNextTemplate(
   if (sequence.length === 0) {
     return TEMPLATE_ROTATION[0];
   }
-  const last = sequence[sequence.length - 1];
-  const idx = TEMPLATE_ROTATION.indexOf(last);
-  return TEMPLATE_ROTATION[(idx + 1) % TEMPLATE_ROTATION.length];
+
+  let bestTemplate = TEMPLATE_ROTATION[0];
+  let oldestLastIdx = Infinity;
+  for (const tpl of TEMPLATE_ROTATION) {
+    const lastIdx = sequence.lastIndexOf(tpl);
+    if (lastIdx < oldestLastIdx) {
+      oldestLastIdx = lastIdx;
+      bestTemplate = tpl;
+    }
+  }
+  return bestTemplate;
 }
 
 export function inferTemplateFromMatchupId(

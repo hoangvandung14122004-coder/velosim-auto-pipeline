@@ -115,14 +115,21 @@ jobs:
         if: always()
         env:
           WORKER_OUTCOME: ${{ steps.worker.outcome }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           if [ "$WORKER_OUTCOME" != "success" ]; then
             node -e '
               const fs = require("node:fs");
-              let requestId = "run-" + process.env.GITHUB_RUN_ID;
-              if (fs.existsSync("data/cloud_trigger.json")) {
+              const eventName = process.env.GITHUB_EVENT_NAME;
+              const runId = process.env.GITHUB_RUN_ID;
+              let requestId = "run-" + runId;
+              if (eventName === "schedule") {
+                requestId = "cron-" + runId;
+              } else if (eventName === "workflow_dispatch") {
+                requestId = "manual-" + runId;
+              } else if (eventName === "push" && fs.existsSync("data/cloud_trigger.json")) {
                 try {
                   const t = JSON.parse(fs.readFileSync("data/cloud_trigger.json", "utf8"));
                   if (t.requestId) requestId = t.requestId;
@@ -132,7 +139,7 @@ jobs:
                 requestId,
                 status: "failed",
                 completedAt: new Date().toISOString(),
-                runUrl: "https://github.com/" + process.env.GITHUB_REPOSITORY + "/actions/runs/" + process.env.GITHUB_RUN_ID,
+                runUrl: "https://github.com/" + process.env.GITHUB_REPOSITORY + "/actions/runs/" + runId,
                 reason: "Cloud worker step failed — inspect GitHub Actions run logs."
               };
               fs.writeFileSync("data/last_publish_report.json", JSON.stringify(report, null, 2) + "\n");

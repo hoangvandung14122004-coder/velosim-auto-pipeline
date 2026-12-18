@@ -42,11 +42,14 @@ function buildStudioBackdropTexture(topHex: string, bottomHex: string): THREE.Ca
 function buildEngravedBandTexture(
   baseHex: string,
   accentHex: string,
-  lines: string[]
+  lines: string[],
+  softwareGl: boolean
 ): THREE.CanvasTexture {
+  const texSize = softwareGl ? 512 : 1024;
+  const scale = texSize / 1024;
   const canvas = document.createElement("canvas");
-  canvas.width = 1024;
-  canvas.height = 1024;
+  canvas.width = texSize;
+  canvas.height = texSize;
   const ctx = canvas.getContext("2d")!;
 
   ctx.fillStyle = baseHex;
@@ -54,8 +57,9 @@ function buildEngravedBandTexture(
 
   // Subtle brushed surface grain
   ctx.strokeStyle = "rgba(255, 255, 255, 0.035)";
-  ctx.lineWidth = 2;
-  for (let y = 0; y < canvas.height; y += 6) {
+  ctx.lineWidth = Math.max(1, 2 * scale);
+  const grainStep = Math.max(3, Math.round(6 * scale));
+  for (let y = 0; y < canvas.height; y += grainStep) {
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(canvas.width, y);
@@ -64,8 +68,8 @@ function buildEngravedBandTexture(
 
   // Diegetic engraved typography centered on the front-facing UV window (u around 0.5)
   const centerX = canvas.width * 0.5;
-  const fontSize = 54;
-  const lineSpacing = 74;
+  const fontSize = Math.round(54 * scale);
+  const lineSpacing = Math.round(74 * scale);
   const totalTextH = (lines.length - 1) * lineSpacing;
   const startY = canvas.height * 0.52 - totalTextH * 0.5;
 
@@ -77,9 +81,9 @@ function buildEngravedBandTexture(
     const y = startY + idx * lineSpacing;
     // Recessed shadow + bright edge highlight for carved look
     ctx.fillStyle = "rgba(0, 0, 0, 0.68)";
-    ctx.fillText(line, centerX - 2, y - 2);
+    ctx.fillText(line, centerX - 2 * scale, y - 2 * scale);
     ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
-    ctx.fillText(line, centerX + 1.5, y + 1.5);
+    ctx.fillText(line, centerX + 1.5 * scale, y + 1.5 * scale);
     ctx.fillStyle = accentHex;
     ctx.globalAlpha = 0.88;
     ctx.fillText(line, centerX, y);
@@ -88,7 +92,7 @@ function buildEngravedBandTexture(
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = softwareGl ? 1 : 4;
   return tex;
 }
 
@@ -96,15 +100,16 @@ function buildHelicalSliceGeometry(
   y0: number,
   y1: number,
   totalHeight: number,
-  cfg: KineticHelixConfig
+  cfg: KineticHelixConfig,
+  softwareGl: boolean
 ): THREE.BufferGeometry {
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
 
   const sides = cfg.prismSides;
-  const faceSubdivs = 4;
-  const vSegs = 6;
+  const faceSubdivs = softwareGl ? 2 : 4;
+  const vSegs = softwareGl ? 3 : 6;
   const rOuterBase = 1.24;
   const rIn = 0.54;
   const totalTwist = cfg.helixTwistTurns * Math.PI * 2;
@@ -228,15 +233,16 @@ function buildHelicalSliceGeometry(
 
 function buildHelicalAugerGeometry(
   totalHeight: number,
-  cfg: KineticHelixConfig
+  cfg: KineticHelixConfig,
+  softwareGl: boolean
 ): THREE.BufferGeometry {
   const positions: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
 
   const flutes = cfg.fluteCount;
-  const angSegs = flutes * 16;
-  const vSegs = 48;
+  const angSegs = flutes * (softwareGl ? 8 : 16);
+  const vSegs = softwareGl ? 20 : 48;
   const rHub = 0.21;
   const rTip = 0.525;
   const totalTwist = cfg.helixTwistTurns * Math.PI * 2;
@@ -349,26 +355,31 @@ export class KineticHelixSceneController {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     this.scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.82;
-    pmrem.dispose();
-    this.scene.background = buildStudioBackdropTexture(cfg.bgTopHex, cfg.bgBottomHex);
+    if (softwareGl) {
+      // Skip expensive PMREM IBL & backdrop texture sampling on CPU SwiftShader
+      this.scene.background = new THREE.Color(cfg.bgTopHex);
+    } else {
+      const pmrem = new THREE.PMREMGenerator(this.renderer);
+      this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      this.scene.environmentIntensity = 0.82;
+      pmrem.dispose();
+      this.scene.background = buildStudioBackdropTexture(cfg.bgTopHex, cfg.bgBottomHex);
+    }
 
     this.camera = new THREE.PerspectiveCamera(36, job.width / job.height, 0.1, 100);
-    this.setupLights(cfg);
-    this.setupObjects(cfg);
+    this.setupLights(cfg, softwareGl);
+    this.setupObjects(cfg, softwareGl);
     this.syncVisuals();
     this.renderer.render(this.scene, this.camera);
   }
 
-  private setupLights(cfg: KineticHelixConfig): void {
-    const ambient = new THREE.AmbientLight("#f8fafc", 0.9);
+  private setupLights(cfg: KineticHelixConfig, softwareGl: boolean): void {
+    const ambient = new THREE.AmbientLight("#f8fafc", softwareGl ? 1.15 : 0.9);
     this.scene.add(ambient);
 
     this.keyLight = new THREE.DirectionalLight("#fff8eb", 2.25);
     this.keyLight.position.set(5.5, 9.5, 7.5);
-    this.keyLight.castShadow = !this.isSoftwareWebGL();
+    this.keyLight.castShadow = !softwareGl;
     this.keyLight.shadow.mapSize.set(1024, 1024);
     this.keyLight.shadow.camera.near = 1;
     this.keyLight.shadow.camera.far = 30;
@@ -383,26 +394,32 @@ export class KineticHelixSceneController {
     this.scene.add(this.rimLight);
   }
 
-  private setupObjects(cfg: KineticHelixConfig): void {
+  private setupObjects(cfg: KineticHelixConfig, softwareGl: boolean): void {
     this.pedestalGroup = new THREE.Group();
     this.pedestalGroup.position.set(0, -HELIX_COLUMN_HEIGHT * 0.5, 0);
     this.scene.add(this.pedestalGroup);
 
     // Matte studio ground disc receiving cast shadows
-    const floorGeom = new THREE.CircleGeometry(6.2, 48);
-    const floorMat = new THREE.MeshStandardMaterial({
-      color: cfg.bgBottomHex,
-      roughness: 0.9,
-      metalness: 0.05,
-    });
+    const floorGeom = new THREE.CircleGeometry(6.2, softwareGl ? 24 : 48);
+    const floorMat = softwareGl
+      ? new THREE.MeshPhongMaterial({
+          color: cfg.bgBottomHex,
+          shininess: 12,
+          specular: "#334155",
+        })
+      : new THREE.MeshStandardMaterial({
+          color: cfg.bgBottomHex,
+          roughness: 0.9,
+          metalness: 0.05,
+        });
     const floor = new THREE.Mesh(floorGeom, floorMat);
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -0.02;
-    floor.receiveShadow = true;
+    floor.receiveShadow = !softwareGl;
     this.pedestalGroup.add(floor);
 
     // Subtle glowing precision base ring under the prism
-    const ringGeom = new THREE.RingGeometry(1.36, 1.44, 64);
+    const ringGeom = new THREE.RingGeometry(1.36, 1.44, softwareGl ? 32 : 64);
     const ringMat = new THREE.MeshBasicMaterial({
       color: cfg.accentHex,
       transparent: true,
@@ -417,46 +434,72 @@ export class KineticHelixSceneController {
     const texPrimary = buildEngravedBandTexture(
       cfg.bandPrimaryHex,
       cfg.accentHex,
-      cfg.engravedLines
+      cfg.engravedLines,
+      softwareGl
     );
     const texSecondary = buildEngravedBandTexture(
       cfg.bandSecondaryHex,
       "#0f172a",
-      cfg.engravedLines
+      cfg.engravedLines,
+      softwareGl
     );
 
-    const matPrimary = new THREE.MeshStandardMaterial({
-      map: texPrimary,
-      roughness: 0.38,
-      metalness: 0.25,
-    });
-    const matSecondary = new THREE.MeshStandardMaterial({
-      map: texSecondary,
-      roughness: 0.26,
-      metalness: 0.55,
-    });
+    const matPrimary = softwareGl
+      ? new THREE.MeshPhongMaterial({
+          map: texPrimary,
+          shininess: 55,
+          specular: "#94a3b8",
+        })
+      : new THREE.MeshStandardMaterial({
+          map: texPrimary,
+          roughness: 0.38,
+          metalness: 0.25,
+        });
+    const matSecondary = softwareGl
+      ? new THREE.MeshPhongMaterial({
+          map: texSecondary,
+          shininess: 85,
+          specular: "#e2e8f0",
+        })
+      : new THREE.MeshStandardMaterial({
+          map: texSecondary,
+          roughness: 0.26,
+          metalness: 0.55,
+        });
 
     const n = cfg.sliceCount;
     for (let i = 0; i < n; i++) {
       const y0 = (i / n) * HELIX_COLUMN_HEIGHT;
       const y1 = ((i + 1) / n) * HELIX_COLUMN_HEIGHT;
-      const sliceGeom = buildHelicalSliceGeometry(y0, y1, HELIX_COLUMN_HEIGHT, cfg);
+      const sliceGeom = buildHelicalSliceGeometry(
+        y0,
+        y1,
+        HELIX_COLUMN_HEIGHT,
+        cfg,
+        softwareGl
+      );
       const mesh = new THREE.Mesh(sliceGeom, i % 2 === 0 ? matPrimary : matSecondary);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
+      mesh.castShadow = !softwareGl;
+      mesh.receiveShadow = !softwareGl;
       this.pedestalGroup.add(mesh);
       this.sliceMeshes.push(mesh);
     }
 
-    const augerGeom = buildHelicalAugerGeometry(HELIX_COLUMN_HEIGHT, cfg);
-    const augerMat = new THREE.MeshStandardMaterial({
-      color: cfg.augerColorHex,
-      roughness: 0.22,
-      metalness: 0.68,
-    });
+    const augerGeom = buildHelicalAugerGeometry(HELIX_COLUMN_HEIGHT, cfg, softwareGl);
+    const augerMat = softwareGl
+      ? new THREE.MeshPhongMaterial({
+          color: cfg.augerColorHex,
+          shininess: 85,
+          specular: "#e2e8f0",
+        })
+      : new THREE.MeshStandardMaterial({
+          color: cfg.augerColorHex,
+          roughness: 0.22,
+          metalness: 0.68,
+        });
     this.augerMesh = new THREE.Mesh(augerGeom, augerMat);
-    this.augerMesh.castShadow = true;
-    this.augerMesh.receiveShadow = true;
+    this.augerMesh.castShadow = !softwareGl;
+    this.augerMesh.receiveShadow = !softwareGl;
     this.pedestalGroup.add(this.augerMesh);
   }
 
