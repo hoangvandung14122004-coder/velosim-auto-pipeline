@@ -29,7 +29,8 @@
     "reveal-hot-air-balloon",
     "maze-hourglass-aurora",
     "v2auto-remix-scale-cards-pluto-crimson-20261214-1",
-    "v2auto-remix-pendulum-wave-sapphire-9-20261218-1"
+    "v2auto-remix-pendulum-wave-sapphire-9-20261218-1",
+    "v2auto-remix-helix-obsidian-gold-20261215-2"
   ],
   "jobs": [
     {
@@ -464,6 +465,22 @@
         "facebook"
       ],
       "youtubeUrl": "https://youtube.com/shorts/kLf101O6ixo"
+    },
+    {
+      "jobId": "20261219-030-v2auto-remix-helix-obsidian-gold-20261215-2",
+      "matchupId": "v2auto-remix-helix-obsidian-gold-20261215-2",
+      "template": "kinetic-helix-3d",
+      "signature": "kinetic-helix-3d:v2auto-remix-helix-obsidian-gold-20261215-2",
+      "createdAt": "2026-12-19T05:46:37.522Z",
+      "winner": "locked",
+      "durationSec": 46.5,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/33D1CTiwuSo"
     }
   ]
 }

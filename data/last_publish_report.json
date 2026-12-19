@@ -1,40 +1,41 @@
 {
-  "requestId": "cron-50360236591",
+  "requestId": "cron-50450548866",
   "status": "completed",
-  "completedAt": "2026-12-18T18:41:58.673Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/50360236591",
-  "jobId": "20261218-029-v2auto-remix-pendulum-wave-sapphire-9-20261218-1",
-  "template": "pendulum-wave-3d",
-  "matchupId": "v2auto-remix-pendulum-wave-sapphire-9-20261218-1",
-  "title": "9 Pendulums Flipping Light Switches in Sync (3D ASMR) #2",
-  "formulaVs": "[pendulum-wave-3d] 9 Pendulums Flipping Light Switches in Sync (3D ASMR) #2",
-  "winner": "synced",
-  "durationSec": 50.2,
+  "completedAt": "2026-12-19T06:01:07.954Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/50450548866",
+  "jobId": "20261219-030-v2auto-remix-helix-obsidian-gold-20261215-2",
+  "template": "kinetic-helix-3d",
+  "matchupId": "v2auto-remix-helix-obsidian-gold-20261215-2",
+  "title": "Hexagonal Helix Precision Lock (3D ASMR) #3",
+  "formulaVs": "[kinetic-helix-3d] Hexagonal Helix Precision Lock (3D ASMR) #3",
+  "winner": "locked",
+  "durationSec": 46.5,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/kLf101O6ixo",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261218-029-v2auto-remix-pendulum-wave-sapphire-9-20261218-1-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261218-029-v2auto-remix-pendulum-wave-sapphire-9-20261218-1-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/33D1CTiwuSo",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261219-030-v2auto-remix-helix-obsidian-gold-20261215-2-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261219-030-v2auto-remix-helix-obsidian-gold-20261215-2-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "kLf101O6ixo",
-      "url": "https://youtube.com/shorts/kLf101O6ixo"
+      "id": "33D1CTiwuSo",
+      "url": "https://youtube.com/shorts/33D1CTiwuSo"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "18137363440761422"
+      "id": "18046583405897538"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1215397041172155"
+      "id": "1610601397499823"
     },
     {
       "platform": "tiktok",
-      "status": "failed",
-      "reason": "TikTok init failed (400): {\"error\":{\"code\":\"invalid_params\",\"message\":\"The chunk size is invalid\",\"log_id\":\"20261219024158D614CCC2E36B75B75C43\"}}"
+      "status": "published",
+      "id": "v_inbox_file~v2.7720891035496728628",
+      "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
     },
     {
       "platform": "pinterest",
@@ -43,14 +44,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Wait for all 9 switches to resync at the end! Subscribe to VeloSim for daily 3D simulations!",
-    "tiktok": "Did that final 9-pendulum switch resync satisfy your brain from 1 to 10? Full HD 3D archive on YouTube (@velosim) — link in bio!",
-    "instagram": "Did that final 9-pendulum switch resync satisfy your brain from 1 to 10? Full HD on YouTube (@velosim) — link in bio!",
-    "facebook": "Did that final 9-pendulum switch resync satisfy your brain from 1 to 10? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "Rate the final screw lock from 1 to 10! Subscribe to VeloSim for daily 3D simulations!",
+    "tiktok": "How satisfying was that 7-flute core lock from 1 to 10? Full HD 3D archive on YouTube (@velosim) — link in bio!",
+    "instagram": "How satisfying was that 7-flute core lock from 1 to 10? Full HD on YouTube (@velosim) — link in bio!",
+    "facebook": "How satisfying was that 7-flute core lock from 1 to 10? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "Wait for all 9 icosahedron switches to snap back in sync!",
-    "description": "Wait for all 9 icosahedron switches to snap back in sync! 9 pendulums toggling glowing switches in harmonic phase. ▶ Watch full HD 3D ASMR simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #3danimation #asmr #oddlysatisfying #satisfying #physics #velosim",
-    "pinnedComment": "Did that final 9-pendulum switch resync satisfy your brain from 1 to 10? Full HD 3D archive on YouTube (@velosim) — link in bio!"
+    "title": "Watch 10 7-sided helix slices and a 7-flute core lock flush!",
+    "description": "Watch 10 7-sided helix slices and a 7-flute core lock flush! 10 helical slices + 7-flute precision screw lock. ▶ Watch full HD 3D ASMR simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #3danimation #asmr #oddlysatisfying #satisfying #physics #velosim",
+    "pinnedComment": "How satisfying was that 7-flute core lock from 1 to 10? Full HD 3D archive on YouTube (@velosim) — link in bio!"
   }
 }
