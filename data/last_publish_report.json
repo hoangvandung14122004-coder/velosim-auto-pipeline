@@ -1,40 +1,40 @@
 {
-  "requestId": "cron-50450548866",
+  "requestId": "cron-50520261075",
   "status": "completed",
-  "completedAt": "2026-12-19T06:01:07.954Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/50450548866",
-  "jobId": "20261219-030-v2auto-remix-helix-obsidian-gold-20261215-2",
-  "template": "kinetic-helix-3d",
-  "matchupId": "v2auto-remix-helix-obsidian-gold-20261215-2",
-  "title": "Hexagonal Helix Precision Lock (3D ASMR) #3",
-  "formulaVs": "[kinetic-helix-3d] Hexagonal Helix Precision Lock (3D ASMR) #3",
-  "winner": "locked",
-  "durationSec": 46.5,
+  "completedAt": "2026-12-19T18:21:14.075Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/50520261075",
+  "jobId": "20261219-031-n-balls-2n-power-vs-3n",
+  "template": "math-race-3d",
+  "matchupId": "n-balls-2n-power-vs-3n",
+  "title": "Synergy vs Pure Swarm",
+  "formulaVs": "3^n vs n*2^n",
+  "winner": "left",
+  "durationSec": 52.433,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/33D1CTiwuSo",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261219-030-v2auto-remix-helix-obsidian-gold-20261215-2-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261219-030-v2auto-remix-helix-obsidian-gold-20261215-2-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/uMvaZylcL_M",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261219-031-n-balls-2n-power-vs-3n-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261219-031-n-balls-2n-power-vs-3n-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "33D1CTiwuSo",
-      "url": "https://youtube.com/shorts/33D1CTiwuSo"
+      "id": "uMvaZylcL_M",
+      "url": "https://youtube.com/shorts/uMvaZylcL_M"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "18046583405897538"
+      "id": "18205160410390591"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1610601397499823"
+      "id": "1746153297227687"
     },
     {
       "platform": "tiktok",
       "status": "published",
-      "id": "v_inbox_file~v2.7720891035496728628",
+      "id": "v_inbox_file~v2.7721081778093525044",
       "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
     },
     {
@@ -44,14 +44,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Rate the final screw lock from 1 to 10! Subscribe to VeloSim for daily 3D simulations!",
-    "tiktok": "How satisfying was that 7-flute core lock from 1 to 10? Full HD 3D archive on YouTube (@velosim) — link in bio!",
-    "instagram": "How satisfying was that 7-flute core lock from 1 to 10? Full HD on YouTube (@velosim) — link in bio!",
-    "facebook": "How satisfying was that 7-flute core lock from 1 to 10? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "Be honest: which side did you pick before Level 5 — 3^n or n*2^n? Subscribe & comment tomorrow's matchup!",
+    "tiktok": "Team 3^n or Team n*2^n? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!",
+    "instagram": "Did you expect that ending? Comment your guess & watch the full HD archive on YouTube (@velosim) — link in bio!",
+    "facebook": "Which side are you on: 3ⁿ Balls or n × 2ⁿ? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "Watch 10 7-sided helix slices and a 7-flute core lock flush!",
-    "description": "Watch 10 7-sided helix slices and a 7-flute core lock flush! 10 helical slices + 7-flute precision screw lock. ▶ Watch full HD 3D ASMR simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #3danimation #asmr #oddlysatisfying #satisfying #physics #velosim",
-    "pinnedComment": "How satisfying was that 7-flute core lock from 1 to 10? Full HD 3D archive on YouTube (@velosim) — link in bio!"
+    "title": "3^n vs n*2^n Math Simulation — Who wins?",
+    "description": "3^n vs n*2^n 3D Math Race (Synergy vs Pure Swarm). Wait for the Level 9 finish… Who did you bet on before Level 5? ▶ Watch full HD series & request tomorrow's battle on YouTube: search \"VeloSim\" (@velosim) — link in bio! #math #simulation #oddlysatisfying #physics #mathquiz #velosim",
+    "pinnedComment": "Team 3^n or Team n*2^n? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!"
   }
 }

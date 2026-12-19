@@ -30,7 +30,8 @@
     "maze-hourglass-aurora",
     "v2auto-remix-scale-cards-pluto-crimson-20261214-1",
     "v2auto-remix-pendulum-wave-sapphire-9-20261218-1",
-    "v2auto-remix-helix-obsidian-gold-20261215-2"
+    "v2auto-remix-helix-obsidian-gold-20261215-2",
+    "n-balls-2n-power-vs-3n"
   ],
   "jobs": [
     {
@@ -481,6 +482,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/33D1CTiwuSo"
+    },
+    {
+      "jobId": "20261219-031-n-balls-2n-power-vs-3n",
+      "matchupId": "n-balls-2n-power-vs-3n",
+      "template": "math-race-3d",
+      "signature": "pow_3_n:const_1|linear_n:pow_2_n",
+      "createdAt": "2026-12-19T17:57:02.165Z",
+      "winner": "left",
+      "durationSec": 52.433,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/uMvaZylcL_M"
     }
   ]
 }
