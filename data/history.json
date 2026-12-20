@@ -31,7 +31,8 @@
     "v2auto-remix-scale-cards-pluto-crimson-20261214-1",
     "v2auto-remix-pendulum-wave-sapphire-9-20261218-1",
     "v2auto-remix-helix-obsidian-gold-20261215-2",
-    "n-balls-2n-power-vs-3n"
+    "n-balls-2n-power-vs-3n",
+    "v2auto-remix-pendulum-ember-prisms-20261215-1"
   ],
   "jobs": [
     {
@@ -498,6 +499,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/uMvaZylcL_M"
+    },
+    {
+      "jobId": "20261220-032-v2auto-remix-pendulum-ember-prisms-20261215-1",
+      "matchupId": "v2auto-remix-pendulum-ember-prisms-20261215-1",
+      "template": "physics-pop",
+      "signature": "physics-pop:v2auto-remix-pendulum-ember-prisms-20261215-1",
+      "createdAt": "2026-12-20T05:43:10.247Z",
+      "winner": "shatter",
+      "durationSec": 47.333,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/ccso37rIrFc"
     }
   ]
 }
