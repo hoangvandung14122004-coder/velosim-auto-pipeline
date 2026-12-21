@@ -34,7 +34,8 @@
     "n-balls-2n-power-vs-3n",
     "v2auto-remix-pendulum-ember-prisms-20261215-1",
     "reveal-sailboat-sunset",
-    "maze-oval-midnight"
+    "maze-oval-midnight",
+    "v2auto-remix-scale-centauri-emerald-20261215-1"
   ],
   "jobs": [
     {
@@ -549,6 +550,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/hHGi-CE8ebs"
+    },
+    {
+      "jobId": "20261221-035-v2auto-remix-scale-centauri-emerald-20261215-1",
+      "matchupId": "v2auto-remix-scale-centauri-emerald-20261215-1",
+      "template": "scale-zoom",
+      "signature": "scale-zoom:v2auto-remix-scale-centauri-emerald-20261215-1",
+      "createdAt": "2026-12-21T21:52:18.626Z",
+      "winner": "universe",
+      "durationSec": 39.317,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/tVzm171Gqbk"
     }
   ]
 }
