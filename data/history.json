@@ -33,7 +33,8 @@
     "v2auto-remix-helix-obsidian-gold-20261215-2",
     "n-balls-2n-power-vs-3n",
     "v2auto-remix-pendulum-ember-prisms-20261215-1",
-    "reveal-sailboat-sunset"
+    "reveal-sailboat-sunset",
+    "maze-oval-midnight"
   ],
   "jobs": [
     {
@@ -532,6 +533,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/rHyg8x_cJIM"
+    },
+    {
+      "jobId": "20261221-034-maze-oval-midnight",
+      "matchupId": "maze-oval-midnight",
+      "template": "maze-fill",
+      "signature": "maze-fill:maze-oval-midnight",
+      "createdAt": "2026-12-21T06:26:30.574Z",
+      "winner": "filled",
+      "durationSec": 60,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/hHGi-CE8ebs"
     }
   ]
 }
