@@ -1,41 +1,40 @@
 {
-  "requestId": "cron-50907709042",
+  "requestId": "cron-50996493994",
   "status": "completed",
-  "completedAt": "2026-12-21T22:09:49.289Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/50907709042",
-  "jobId": "20261221-035-v2auto-remix-scale-centauri-emerald-20261215-1",
-  "template": "scale-zoom",
-  "matchupId": "v2auto-remix-scale-centauri-emerald-20261215-1",
-  "title": "How Many Folds to Alpha Centauri? #2",
-  "formulaVs": "[scale-zoom] How Many Folds to Alpha Centauri? #2",
-  "winner": "universe",
-  "durationSec": 39.317,
+  "completedAt": "2026-12-22T07:21:08.089Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/50996493994",
+  "jobId": "20261222-036-v2auto-remix-pendulum-wave-sapphire-9-20261218-2",
+  "template": "pendulum-wave-3d",
+  "matchupId": "v2auto-remix-pendulum-wave-sapphire-9-20261218-2",
+  "title": "9 Pendulums Flipping Light Switches in Sync (3D ASMR) #3",
+  "formulaVs": "[pendulum-wave-3d] 9 Pendulums Flipping Light Switches in Sync (3D ASMR) #3",
+  "winner": "synced",
+  "durationSec": 52.217,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/tVzm171Gqbk",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261221-035-v2auto-remix-scale-centauri-emerald-20261215-1-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261221-035-v2auto-remix-scale-centauri-emerald-20261215-1-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/kWCD2Qwlezg",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261222-036-v2auto-remix-pendulum-wave-sapphire-9-20261218-2-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261222-036-v2auto-remix-pendulum-wave-sapphire-9-20261218-2-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "tVzm171Gqbk",
-      "url": "https://youtube.com/shorts/tVzm171Gqbk"
+      "id": "kWCD2Qwlezg",
+      "url": "https://youtube.com/shorts/kWCD2Qwlezg"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "17923903239540564"
+      "id": "17997528182859321"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1189702163651579"
+      "id": "1894740201706424"
     },
     {
       "platform": "tiktok",
-      "status": "published",
-      "id": "v_inbox_file~v2.7721882697517271092",
-      "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
+      "status": "failed",
+      "reason": "TikTok init failed (400): {\"error\":{\"code\":\"invalid_params\",\"message\":\"The chunk size is invalid\",\"log_id\":\"20261222152107EF66123A0BDDD344AE81\"}}"
     },
     {
       "platform": "pinterest",
@@ -44,14 +43,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Be honest: did you guess how many folds it takes before the zoom took off? Subscribe to VeloSim!",
-    "tiktok": "Guess before the zoom speeds up: How many folds to reach Saturn? Full HD STEM archive on YouTube (@velosim) — link in bio!",
-    "instagram": "Guess before the zoom speeds up: How many folds to reach Saturn? Full HD on YouTube (@velosim) — link in bio!",
-    "facebook": "Guess before the zoom speeds up: How many folds to reach Saturn? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "Wait for all 10 switches to resync at the end! Subscribe to VeloSim for daily 3D simulations!",
+    "tiktok": "Did that final 10-pendulum switch resync satisfy your brain from 1 to 10? Full HD 3D archive on YouTube (@velosim) — link in bio!",
+    "instagram": "Did that final 10-pendulum switch resync satisfy your brain from 1 to 10? Full HD on YouTube (@velosim) — link in bio!",
+    "facebook": "Did that final 10-pendulum switch resync satisfy your brain from 1 to 10? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "How many folds to reach Saturn?",
-    "description": "How many folds to reach Saturn? Every fold doubles a 0.09 mm sheet. ▶ Watch full HD math & space simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #math #space #exponentialgrowth #science #satisfying #velosim",
-    "pinnedComment": "Guess before the zoom speeds up: How many folds to reach Saturn? Full HD STEM archive on YouTube (@velosim) — link in bio!"
+    "title": "Wait for all 10 sphere switches to snap back in sync!",
+    "description": "Wait for all 10 sphere switches to snap back in sync! 10 pendulums toggling glowing switches in harmonic phase. ▶ Watch full HD 3D ASMR simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #3danimation #asmr #oddlysatisfying #satisfying #physics #velosim",
+    "pinnedComment": "Did that final 10-pendulum switch resync satisfy your brain from 1 to 10? Full HD 3D archive on YouTube (@velosim) — link in bio!"
   }
 }

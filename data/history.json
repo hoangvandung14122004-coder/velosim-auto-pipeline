@@ -35,7 +35,8 @@
     "v2auto-remix-pendulum-ember-prisms-20261215-1",
     "reveal-sailboat-sunset",
     "maze-oval-midnight",
-    "v2auto-remix-scale-centauri-emerald-20261215-1"
+    "v2auto-remix-scale-centauri-emerald-20261215-1",
+    "v2auto-remix-pendulum-wave-sapphire-9-20261218-2"
   ],
   "jobs": [
     {
@@ -566,6 +567,21 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/tVzm171Gqbk"
+    },
+    {
+      "jobId": "20261222-036-v2auto-remix-pendulum-wave-sapphire-9-20261218-2",
+      "matchupId": "v2auto-remix-pendulum-wave-sapphire-9-20261218-2",
+      "template": "pendulum-wave-3d",
+      "signature": "pendulum-wave-3d:v2auto-remix-pendulum-wave-sapphire-9-20261218-2",
+      "createdAt": "2026-12-22T07:05:43.084Z",
+      "winner": "synced",
+      "durationSec": 52.217,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/kWCD2Qwlezg"
     }
   ]
 }
