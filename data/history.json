@@ -36,7 +36,8 @@
     "reveal-sailboat-sunset",
     "maze-oval-midnight",
     "v2auto-remix-scale-centauri-emerald-20261215-1",
-    "v2auto-remix-pendulum-wave-sapphire-9-20261218-2"
+    "v2auto-remix-pendulum-wave-sapphire-9-20261218-2",
+    "helix-obsidian-gold-hex"
   ],
   "jobs": [
     {
@@ -582,6 +583,22 @@
         "facebook"
       ],
       "youtubeUrl": "https://youtube.com/shorts/kWCD2Qwlezg"
+    },
+    {
+      "jobId": "20261222-037-helix-obsidian-gold-hex",
+      "matchupId": "helix-obsidian-gold-hex",
+      "template": "kinetic-helix-3d",
+      "signature": "kinetic-helix-3d:helix-obsidian-gold-hex",
+      "createdAt": "2026-12-22T20:10:12.414Z",
+      "winner": "locked",
+      "durationSec": 46.5,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/0rwy2nsKb_Y"
     }
   ]
 }
