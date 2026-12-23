@@ -37,7 +37,8 @@
     "maze-oval-midnight",
     "v2auto-remix-scale-centauri-emerald-20261215-1",
     "v2auto-remix-pendulum-wave-sapphire-9-20261218-2",
-    "helix-obsidian-gold-hex"
+    "helix-obsidian-gold-hex",
+    "3n-vs-n4"
   ],
   "jobs": [
     {
@@ -599,6 +600,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/0rwy2nsKb_Y"
+    },
+    {
+      "jobId": "20261223-038-3n-vs-n4",
+      "matchupId": "3n-vs-n4",
+      "template": "math-race-3d",
+      "signature": "pow_3_n:const_1|const_1:fourth_n",
+      "createdAt": "2026-12-23T19:43:43.016Z",
+      "winner": "left",
+      "durationSec": 80.717,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/qpGftW5lE2Q"
     }
   ]
 }

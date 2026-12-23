@@ -1,7 +1,57 @@
 {
-  "requestId": "cron-51267359067",
-  "status": "failed",
-  "completedAt": "2026-12-23T06:45:31.430Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/51267359067",
-  "reason": "Cloud worker step failed — inspect GitHub Actions run logs."
+  "requestId": "cron-51421937153",
+  "status": "completed",
+  "completedAt": "2026-12-23T20:25:20.509Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/51421937153",
+  "jobId": "20261223-038-3n-vs-n4",
+  "template": "math-race-3d",
+  "matchupId": "3n-vs-n4",
+  "title": "3ⁿ Swarm vs n⁴ Titan",
+  "formulaVs": "3^n vs n^4",
+  "winner": "left",
+  "durationSec": 80.717,
+  "dryRun": false,
+  "youtubeFunnelUrl": "https://youtube.com/shorts/qpGftW5lE2Q",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261223-038-3n-vs-n4-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261223-038-3n-vs-n4-thumbnail.jpg",
+  "results": [
+    {
+      "platform": "youtube",
+      "status": "published",
+      "id": "qpGftW5lE2Q",
+      "url": "https://youtube.com/shorts/qpGftW5lE2Q"
+    },
+    {
+      "platform": "instagram",
+      "status": "published",
+      "id": "18139831672669854"
+    },
+    {
+      "platform": "facebook",
+      "status": "published",
+      "id": "1506824301534239"
+    },
+    {
+      "platform": "tiktok",
+      "status": "published",
+      "id": "v_inbox_file~v2.7722597702600624149",
+      "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
+    },
+    {
+      "platform": "pinterest",
+      "status": "skipped",
+      "reason": "Missing PINTEREST_ACCESS_TOKEN or PINTEREST_BOARD_ID"
+    }
+  ],
+  "pinnedComments": {
+    "youtube": "Be honest: which side did you pick before Level 5 — 3^n or n^4? Subscribe & comment tomorrow's matchup!",
+    "tiktok": "Team 3^n or Team n^4? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!",
+    "instagram": "Did you expect that ending? Comment your guess & watch the full HD archive on YouTube (@velosim) — link in bio!",
+    "facebook": "Which side are you on: 3ⁿ Balls or n⁴ Power? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+  },
+  "tiktokDraft": {
+    "title": "3^n vs n^4 Math Simulation — Who wins?",
+    "description": "3^n vs n^4 3D Math Race (3ⁿ Swarm vs n⁴ Titan). Wait for Level 2… Who did you bet on before Level 5? ▶ Watch full HD series & request tomorrow's battle on YouTube: search \"VeloSim\" (@velosim) — link in bio! #math #simulation #oddlysatisfying #physics #mathquiz #velosim",
+    "pinnedComment": "Team 3^n or Team n^4? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!"
+  }
 }
