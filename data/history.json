@@ -38,7 +38,8 @@
     "v2auto-remix-scale-centauri-emerald-20261215-1",
     "v2auto-remix-pendulum-wave-sapphire-9-20261218-2",
     "helix-obsidian-gold-hex",
-    "3n-vs-n4"
+    "3n-vs-n4",
+    "pop-planetary-prism-burst"
   ],
   "jobs": [
     {
@@ -616,6 +617,21 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/qpGftW5lE2Q"
+    },
+    {
+      "jobId": "20261224-039-pop-planetary-prism-burst",
+      "matchupId": "pop-planetary-prism-burst",
+      "template": "physics-pop",
+      "signature": "physics-pop:pop-planetary-prism-burst",
+      "createdAt": "2026-12-24T06:47:58.710Z",
+      "winner": "shatter",
+      "durationSec": 61.933,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/grRILNHL0MY"
     }
   ]
 }

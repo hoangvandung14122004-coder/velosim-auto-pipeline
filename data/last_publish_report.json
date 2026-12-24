@@ -1,41 +1,40 @@
 {
-  "requestId": "cron-51421937153",
+  "requestId": "cron-51529701274",
   "status": "completed",
-  "completedAt": "2026-12-23T20:25:20.509Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/51421937153",
-  "jobId": "20261223-038-3n-vs-n4",
-  "template": "math-race-3d",
-  "matchupId": "3n-vs-n4",
-  "title": "3ⁿ Swarm vs n⁴ Titan",
-  "formulaVs": "3^n vs n^4",
-  "winner": "left",
-  "durationSec": 80.717,
+  "completedAt": "2026-12-24T07:05:43.164Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/51529701274",
+  "jobId": "20261224-039-pop-planetary-prism-burst",
+  "template": "physics-pop",
+  "matchupId": "pop-planetary-prism-burst",
+  "title": "Prism Gear Shatter",
+  "formulaVs": "[physics-pop] Prism Gear Shatter",
+  "winner": "shatter",
+  "durationSec": 61.933,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/qpGftW5lE2Q",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261223-038-3n-vs-n4-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261223-038-3n-vs-n4-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/grRILNHL0MY",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261224-039-pop-planetary-prism-burst-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261224-039-pop-planetary-prism-burst-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "qpGftW5lE2Q",
-      "url": "https://youtube.com/shorts/qpGftW5lE2Q"
+      "id": "grRILNHL0MY",
+      "url": "https://youtube.com/shorts/grRILNHL0MY"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "18139831672669854"
+      "id": "18119635211135019"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1506824301534239"
+      "id": "1178795811680982"
     },
     {
       "platform": "tiktok",
-      "status": "published",
-      "id": "v_inbox_file~v2.7722597702600624149",
-      "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
+      "status": "failed",
+      "reason": "TikTok init failed (400): {\"error\":{\"code\":\"invalid_params\",\"message\":\"The chunk size is invalid\",\"log_id\":\"20261224150542431D653362BB3A0D853B\"}}"
     },
     {
       "platform": "pinterest",
@@ -44,14 +43,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Be honest: which side did you pick before Level 5 — 3^n or n^4? Subscribe & comment tomorrow's matchup!",
-    "tiktok": "Team 3^n or Team n^4? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!",
-    "instagram": "Did you expect that ending? Comment your guess & watch the full HD archive on YouTube (@velosim) — link in bio!",
-    "facebook": "Which side are you on: 3ⁿ Balls or n⁴ Power? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "At what ball count did you think it would shatter? Subscribe & comment your next physics experiment idea!",
+    "tiktok": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!",
+    "instagram": "At what % pressure did you know it was over? Full HD archive on YouTube (@velosim) — link in bio!",
+    "facebook": "How many balls did it take before breaking? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "3^n vs n^4 Math Simulation — Who wins?",
-    "description": "3^n vs n^4 3D Math Race (3ⁿ Swarm vs n⁴ Titan). Wait for Level 2… Who did you bet on before Level 5? ▶ Watch full HD series & request tomorrow's battle on YouTube: search \"VeloSim\" (@velosim) — link in bio! #math #simulation #oddlysatisfying #physics #mathquiz #velosim",
-    "pinnedComment": "Team 3^n or Team n^4? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!"
+    "title": "What happens when balls keep multiplying? Prism Gear Shatter",
+    "description": "What happens when the balls keep multiplying? (Prism Gear Shatter) Wait until pressure hits 100%… At what count did you think it would break? ▶ Watch full HD series & suggest tomorrow's simulation on YouTube: search \"VeloSim\" (@velosim) — link in bio! #physics #satisfying #oddlysatisfying #simulation #asmr #velosim",
+    "pinnedComment": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!"
   }
 }
