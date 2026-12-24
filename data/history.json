@@ -39,7 +39,8 @@
     "v2auto-remix-pendulum-wave-sapphire-9-20261218-2",
     "helix-obsidian-gold-hex",
     "3n-vs-n4",
-    "pop-planetary-prism-burst"
+    "pop-planetary-prism-burst",
+    "reveal-erupting-volcano"
   ],
   "jobs": [
     {
@@ -632,6 +633,22 @@
         "facebook"
       ],
       "youtubeUrl": "https://youtube.com/shorts/grRILNHL0MY"
+    },
+    {
+      "jobId": "20261224-040-reveal-erupting-volcano",
+      "matchupId": "reveal-erupting-volcano",
+      "template": "wrecking-reveal-3d",
+      "signature": "wrecking-reveal-3d:reveal-erupting-volcano",
+      "createdAt": "2026-12-24T19:41:42.727Z",
+      "winner": "revealed",
+      "durationSec": 58.85,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/locYNnryb0E"
     }
   ]
 }

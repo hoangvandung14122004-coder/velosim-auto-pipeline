@@ -1,40 +1,41 @@
 {
-  "requestId": "cron-51529701274",
+  "requestId": "cron-51654764521",
   "status": "completed",
-  "completedAt": "2026-12-24T07:05:43.164Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/51529701274",
-  "jobId": "20261224-039-pop-planetary-prism-burst",
-  "template": "physics-pop",
-  "matchupId": "pop-planetary-prism-burst",
-  "title": "Prism Gear Shatter",
-  "formulaVs": "[physics-pop] Prism Gear Shatter",
-  "winner": "shatter",
-  "durationSec": 61.933,
+  "completedAt": "2026-12-24T20:43:09.599Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/51654764521",
+  "jobId": "20261224-040-reveal-erupting-volcano",
+  "template": "wrecking-reveal-3d",
+  "matchupId": "reveal-erupting-volcano",
+  "title": "Guess The Picture",
+  "formulaVs": "[wrecking-reveal-3d] Guess The Picture",
+  "winner": "revealed",
+  "durationSec": 58.85,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/grRILNHL0MY",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261224-039-pop-planetary-prism-burst-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261224-039-pop-planetary-prism-burst-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/locYNnryb0E",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261224-040-reveal-erupting-volcano-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261224-040-reveal-erupting-volcano-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "grRILNHL0MY",
-      "url": "https://youtube.com/shorts/grRILNHL0MY"
+      "id": "locYNnryb0E",
+      "url": "https://youtube.com/shorts/locYNnryb0E"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "18119635211135019"
+      "id": "18657807367036442"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1178795811680982"
+      "id": "1850135069532776"
     },
     {
       "platform": "tiktok",
-      "status": "failed",
-      "reason": "TikTok init failed (400): {\"error\":{\"code\":\"invalid_params\",\"message\":\"The chunk size is invalid\",\"log_id\":\"20261224150542431D653362BB3A0D853B\"}}"
+      "status": "published",
+      "id": "v_inbox_file~v2.7722973415866533908",
+      "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
     },
     {
       "platform": "pinterest",
@@ -43,14 +44,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "At what ball count did you think it would shatter? Subscribe & comment your next physics experiment idea!",
-    "tiktok": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!",
-    "instagram": "At what % pressure did you know it was over? Full HD archive on YouTube (@velosim) — link in bio!",
-    "facebook": "How many balls did it take before breaking? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "Be honest: which Swing number did you recognize the picture? Subscribe to VeloSim & drop your score!",
+    "tiktok": "Did you guess it before Swing 5? Watch the full HD reveal collection on YouTube (@velosim) — link in bio!",
+    "instagram": "Comment your swing score (1–7) without spoiling! Full HD on YouTube (@velosim) — link in bio!",
+    "facebook": "Which swing gave it away for you? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "What happens when balls keep multiplying? Prism Gear Shatter",
-    "description": "What happens when the balls keep multiplying? (Prism Gear Shatter) Wait until pressure hits 100%… At what count did you think it would break? ▶ Watch full HD series & suggest tomorrow's simulation on YouTube: search \"VeloSim\" (@velosim) — link in bio! #physics #satisfying #oddlysatisfying #simulation #asmr #velosim",
-    "pinnedComment": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!"
+    "title": "Watch the picture appear as a wrecking ball swings the wall away",
+    "description": "There's a hidden picture behind this brick wall. How many swings did it take you to guess it? Drop your swing number in the comments! ▶ Watch full HD relaxing reveals on YouTube: search \"VeloSim\" (@velosim) — link in bio! #satisfying #physics #destruction #blocks #guessthepicture #velosim",
+    "pinnedComment": "Did you guess it before Swing 5? Watch the full HD reveal collection on YouTube (@velosim) — link in bio!"
   }
 }
