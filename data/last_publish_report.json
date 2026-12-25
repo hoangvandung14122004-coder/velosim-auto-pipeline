@@ -1,40 +1,40 @@
 {
-  "requestId": "cron-51744142306",
+  "requestId": "cron-51836498528",
   "status": "completed",
-  "completedAt": "2026-12-25T07:19:06.192Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/51744142306",
-  "jobId": "20261225-041-maze-oval-emerald",
-  "template": "maze-fill",
-  "matchupId": "maze-oval-emerald",
-  "title": "Maze fill",
-  "formulaVs": "[maze-fill] Maze fill",
-  "winner": "filled",
-  "durationSec": 60,
+  "completedAt": "2026-12-25T19:49:16.259Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/51836498528",
+  "jobId": "20261225-042-v2auto-remix-scale-cards-pluto-crimson-20261214-2",
+  "template": "scale-zoom",
+  "matchupId": "v2auto-remix-scale-cards-pluto-crimson-20261214-2",
+  "title": "How Many Card Doublings to Pluto? #3",
+  "formulaVs": "[scale-zoom] How Many Card Doublings to Pluto? #3",
+  "winner": "universe",
+  "durationSec": 39.317,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/9diFo1fmTww",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261225-041-maze-oval-emerald-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261225-041-maze-oval-emerald-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/oMLDxDXtIzo",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261225-042-v2auto-remix-scale-cards-pluto-crimson-20261214-2-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261225-042-v2auto-remix-scale-cards-pluto-crimson-20261214-2-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "9diFo1fmTww",
-      "url": "https://youtube.com/shorts/9diFo1fmTww"
+      "id": "oMLDxDXtIzo",
+      "url": "https://youtube.com/shorts/oMLDxDXtIzo"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "17932024929442142"
+      "id": "18126968120073347"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1129907560080914"
+      "id": "1677821207414448"
     },
     {
       "platform": "tiktok",
       "status": "published",
-      "id": "v_inbox_file~v2.7723137337557174273",
+      "id": "v_inbox_file~v2.7723330628305815570",
       "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
     },
     {
@@ -44,14 +44,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Which dead end did you think would fill last? Subscribe to VeloSim for daily calm physics!",
-    "tiktok": "Which dead end did you think would fill last? Full HD calming archive on YouTube (@velosim) — link in bio!",
-    "instagram": "Which dead end did you think would fill last? Full HD on YouTube (@velosim) — link in bio!",
-    "facebook": "Which dead end did you think would fill last? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "Be honest: did you guess how many folds it takes before the zoom took off? Subscribe to VeloSim!",
+    "tiktok": "Guess before the zoom speeds up: How many folds to reach Pluto? Full HD STEM archive on YouTube (@velosim) — link in bio!",
+    "instagram": "Guess before the zoom speeds up: How many folds to reach Pluto? Full HD on YouTube (@velosim) — link in bio!",
+    "facebook": "Guess before the zoom speeds up: How many folds to reach Pluto? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "Maze fill — slow down and watch every dip fill",
-    "description": "Take a minute to slow down and breathe. Which dead end did you think would fill last? ▶ Watch full HD calming simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #maze #satisfying #relaxing #water #puzzle #velosim",
-    "pinnedComment": "Which dead end did you think would fill last? Full HD calming archive on YouTube (@velosim) — link in bio!"
+    "title": "How many folds to reach Pluto?",
+    "description": "How many folds to reach Pluto? Every fold doubles a 0.1 mm sheet. ▶ Watch full HD math & space simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #math #space #exponentialgrowth #science #satisfying #velosim",
+    "pinnedComment": "Guess before the zoom speeds up: How many folds to reach Pluto? Full HD STEM archive on YouTube (@velosim) — link in bio!"
   }
 }

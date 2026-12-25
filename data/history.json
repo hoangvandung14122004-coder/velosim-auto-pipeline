@@ -41,7 +41,8 @@
     "3n-vs-n4",
     "pop-planetary-prism-burst",
     "reveal-erupting-volcano",
-    "maze-oval-emerald"
+    "maze-oval-emerald",
+    "v2auto-remix-scale-cards-pluto-crimson-20261214-2"
   ],
   "jobs": [
     {
@@ -666,6 +667,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/9diFo1fmTww"
+    },
+    {
+      "jobId": "20261225-042-v2auto-remix-scale-cards-pluto-crimson-20261214-2",
+      "matchupId": "v2auto-remix-scale-cards-pluto-crimson-20261214-2",
+      "template": "scale-zoom",
+      "signature": "scale-zoom:v2auto-remix-scale-cards-pluto-crimson-20261214-2",
+      "createdAt": "2026-12-25T19:29:05.787Z",
+      "winner": "universe",
+      "durationSec": 39.317,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/oMLDxDXtIzo"
     }
   ]
 }
