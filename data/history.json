@@ -40,7 +40,8 @@
     "helix-obsidian-gold-hex",
     "3n-vs-n4",
     "pop-planetary-prism-burst",
-    "reveal-erupting-volcano"
+    "reveal-erupting-volcano",
+    "maze-oval-emerald"
   ],
   "jobs": [
     {
@@ -649,6 +650,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/locYNnryb0E"
+    },
+    {
+      "jobId": "20261225-041-maze-oval-emerald",
+      "matchupId": "maze-oval-emerald",
+      "template": "maze-fill",
+      "signature": "maze-fill:maze-oval-emerald",
+      "createdAt": "2026-12-25T07:03:58.778Z",
+      "winner": "filled",
+      "durationSec": 60,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/9diFo1fmTww"
     }
   ]
 }
