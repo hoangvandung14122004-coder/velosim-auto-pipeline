@@ -43,7 +43,8 @@
     "reveal-erupting-volcano",
     "maze-oval-emerald",
     "v2auto-remix-scale-cards-pluto-crimson-20261214-2",
-    "pendulum-sapphire-octa-9"
+    "pendulum-sapphire-octa-9",
+    "v2auto-remix-helix-obsidian-gold-20261215-3"
   ],
   "jobs": [
     {
@@ -699,6 +700,21 @@
         "facebook"
       ],
       "youtubeUrl": "https://youtube.com/shorts/tkKe62OTLZE"
+    },
+    {
+      "jobId": "20261226-044-v2auto-remix-helix-obsidian-gold-20261215-3",
+      "matchupId": "v2auto-remix-helix-obsidian-gold-20261215-3",
+      "template": "kinetic-helix-3d",
+      "signature": "kinetic-helix-3d:v2auto-remix-helix-obsidian-gold-20261215-3",
+      "createdAt": "2026-12-26T18:27:41.127Z",
+      "winner": "locked",
+      "durationSec": 46.5,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/er6oSjGpCbk"
     }
   ]
 }
