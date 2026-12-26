@@ -1,41 +1,40 @@
 {
-  "requestId": "cron-51836498528",
+  "requestId": "cron-51910995622",
   "status": "completed",
-  "completedAt": "2026-12-25T19:49:16.259Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/51836498528",
-  "jobId": "20261225-042-v2auto-remix-scale-cards-pluto-crimson-20261214-2",
-  "template": "scale-zoom",
-  "matchupId": "v2auto-remix-scale-cards-pluto-crimson-20261214-2",
-  "title": "How Many Card Doublings to Pluto? #3",
-  "formulaVs": "[scale-zoom] How Many Card Doublings to Pluto? #3",
-  "winner": "universe",
-  "durationSec": 39.317,
+  "completedAt": "2026-12-26T07:06:15.710Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/51910995622",
+  "jobId": "20261226-043-pendulum-sapphire-octa-9",
+  "template": "pendulum-wave-3d",
+  "matchupId": "pendulum-sapphire-octa-9",
+  "title": "9 Crystal Pendulums Flipping Light Switches (3D ASMR)",
+  "formulaVs": "[pendulum-wave-3d] 9 Crystal Pendulums Flipping Light Switches (3D ASMR)",
+  "winner": "synced",
+  "durationSec": 50.2,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/oMLDxDXtIzo",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261225-042-v2auto-remix-scale-cards-pluto-crimson-20261214-2-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261225-042-v2auto-remix-scale-cards-pluto-crimson-20261214-2-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/tkKe62OTLZE",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261226-043-pendulum-sapphire-octa-9-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261226-043-pendulum-sapphire-octa-9-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "oMLDxDXtIzo",
-      "url": "https://youtube.com/shorts/oMLDxDXtIzo"
+      "id": "tkKe62OTLZE",
+      "url": "https://youtube.com/shorts/tkKe62OTLZE"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "18126968120073347"
+      "id": "18128547805940242"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1677821207414448"
+      "id": "2413689386052640"
     },
     {
       "platform": "tiktok",
-      "status": "published",
-      "id": "v_inbox_file~v2.7723330628305815570",
-      "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
+      "status": "failed",
+      "reason": "TikTok init failed (400): {\"error\":{\"code\":\"invalid_params\",\"message\":\"The chunk size is invalid\",\"log_id\":\"20261226150615974E0F9D903C99BEECDE\"}}"
     },
     {
       "platform": "pinterest",
@@ -44,14 +43,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Be honest: did you guess how many folds it takes before the zoom took off? Subscribe to VeloSim!",
-    "tiktok": "Guess before the zoom speeds up: How many folds to reach Pluto? Full HD STEM archive on YouTube (@velosim) — link in bio!",
-    "instagram": "Guess before the zoom speeds up: How many folds to reach Pluto? Full HD on YouTube (@velosim) — link in bio!",
-    "facebook": "Guess before the zoom speeds up: How many folds to reach Pluto? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "Wait for all 9 switches to resync at the end! Subscribe to VeloSim for daily 3D simulations!",
+    "tiktok": "Did that final 9-pendulum switch resync satisfy your brain from 1 to 10? Full HD 3D archive on YouTube (@velosim) — link in bio!",
+    "instagram": "Did that final 9-pendulum switch resync satisfy your brain from 1 to 10? Full HD on YouTube (@velosim) — link in bio!",
+    "facebook": "Did that final 9-pendulum switch resync satisfy your brain from 1 to 10? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "How many folds to reach Pluto?",
-    "description": "How many folds to reach Pluto? Every fold doubles a 0.1 mm sheet. ▶ Watch full HD math & space simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #math #space #exponentialgrowth #science #satisfying #velosim",
-    "pinnedComment": "Guess before the zoom speeds up: How many folds to reach Pluto? Full HD STEM archive on YouTube (@velosim) — link in bio!"
+    "title": "Wait for the 24s phase split and final 9-switch resync!",
+    "description": "Wait for the 24s phase split and final 9-switch resync! 9 pendulums toggling glowing switches in harmonic phase. ▶ Watch full HD 3D ASMR simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #3danimation #asmr #oddlysatisfying #satisfying #physics #velosim",
+    "pinnedComment": "Did that final 9-pendulum switch resync satisfy your brain from 1 to 10? Full HD 3D archive on YouTube (@velosim) — link in bio!"
   }
 }

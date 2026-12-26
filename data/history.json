@@ -42,7 +42,8 @@
     "pop-planetary-prism-burst",
     "reveal-erupting-volcano",
     "maze-oval-emerald",
-    "v2auto-remix-scale-cards-pluto-crimson-20261214-2"
+    "v2auto-remix-scale-cards-pluto-crimson-20261214-2",
+    "pendulum-sapphire-octa-9"
   ],
   "jobs": [
     {
@@ -683,6 +684,21 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/oMLDxDXtIzo"
+    },
+    {
+      "jobId": "20261226-043-pendulum-sapphire-octa-9",
+      "matchupId": "pendulum-sapphire-octa-9",
+      "template": "pendulum-wave-3d",
+      "signature": "pendulum-wave-3d:pendulum-sapphire-octa-9",
+      "createdAt": "2026-12-26T06:45:39.485Z",
+      "winner": "synced",
+      "durationSec": 50.2,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/tkKe62OTLZE"
     }
   ]
 }
