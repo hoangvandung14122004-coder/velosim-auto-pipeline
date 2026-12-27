@@ -1,40 +1,40 @@
 {
-  "requestId": "cron-52069986256",
+  "requestId": "cron-52153532913",
   "status": "completed",
-  "completedAt": "2026-12-27T07:01:26.221Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/52069986256",
-  "jobId": "20261227-045-5n-vs-n-factorial",
-  "template": "math-race-3d",
-  "matchupId": "5n-vs-n-factorial",
-  "title": "5ⁿ Explosion vs n!",
-  "formulaVs": "5^n vs n!",
-  "winner": "left",
-  "durationSec": 50.05,
+  "completedAt": "2026-12-27T19:17:31.079Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/52153532913",
+  "jobId": "20261227-046-v2auto-remix-pendulum-ember-prisms-20261215-2",
+  "template": "physics-pop",
+  "matchupId": "v2auto-remix-pendulum-ember-prisms-20261215-2",
+  "title": "Chaotic Double Pendulum Shatters 84 Prisms #3",
+  "formulaVs": "[physics-pop] Chaotic Double Pendulum Shatters 84 Prisms #3",
+  "winner": "shatter",
+  "durationSec": 47.417,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/ZjT5hR5zGKE",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261227-045-5n-vs-n-factorial-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261227-045-5n-vs-n-factorial-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/lU-sIOHusLk",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261227-046-v2auto-remix-pendulum-ember-prisms-20261215-2-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261227-046-v2auto-remix-pendulum-ember-prisms-20261215-2-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "ZjT5hR5zGKE",
-      "url": "https://youtube.com/shorts/ZjT5hR5zGKE"
+      "id": "lU-sIOHusLk",
+      "url": "https://youtube.com/shorts/lU-sIOHusLk"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "18187949590436824"
+      "id": "18125452442332757"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1888498828836497"
+      "id": "4464108790569654"
     },
     {
       "platform": "tiktok",
       "status": "published",
-      "id": "v_inbox_file~v2.7723875279776729108",
+      "id": "v_inbox_file~v2.7724064557496895509",
       "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
     },
     {
@@ -44,14 +44,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Be honest: which side did you pick before Level 5 — 5^n or n!? Subscribe & comment tomorrow's matchup!",
-    "tiktok": "Team 5^n or Team n!? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!",
-    "instagram": "Did you expect that ending? Comment your guess & watch the full HD archive on YouTube (@velosim) — link in bio!",
-    "facebook": "Which side are you on: 5ⁿ Balls or n! Power? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "At what ball count did you think it would shatter? Subscribe & comment your next physics experiment idea!",
+    "tiktok": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!",
+    "instagram": "At what % pressure did you know it was over? Full HD archive on YouTube (@velosim) — link in bio!",
+    "facebook": "How many balls did it take before breaking? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "5^n vs n! Math Simulation — Who wins?",
-    "description": "5^n vs n! 3D Math Race (5ⁿ Explosion vs n!). Wait for the Level 9 finish… Who did you bet on before Level 5? ▶ Watch full HD series & request tomorrow's battle on YouTube: search \"VeloSim\" (@velosim) — link in bio! #math #simulation #oddlysatisfying #physics #mathquiz #velosim",
-    "pinnedComment": "Team 5^n or Team n!? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!"
+    "title": "What happens when balls keep multiplying? Chaotic Double Pendulum Shatters 84 Prisms #3",
+    "description": "What happens when the balls keep multiplying? (Chaotic Double Pendulum Shatters 84 Prisms #3) Wait until pressure hits 100%… At what count did you think it would break? ▶ Watch full HD series & suggest tomorrow's simulation on YouTube: search \"VeloSim\" (@velosim) — link in bio! #physics #satisfying #oddlysatisfying #simulation #asmr #velosim",
+    "pinnedComment": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!"
   }
 }
