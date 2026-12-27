@@ -1,40 +1,41 @@
 {
-  "requestId": "cron-51989706316",
+  "requestId": "cron-52069986256",
   "status": "completed",
-  "completedAt": "2026-12-26T18:42:29.690Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/51989706316",
-  "jobId": "20261226-044-v2auto-remix-helix-obsidian-gold-20261215-3",
-  "template": "kinetic-helix-3d",
-  "matchupId": "v2auto-remix-helix-obsidian-gold-20261215-3",
-  "title": "Hexagonal Helix Precision Lock (3D ASMR) #4",
-  "formulaVs": "[kinetic-helix-3d] Hexagonal Helix Precision Lock (3D ASMR) #4",
-  "winner": "locked",
-  "durationSec": 46.5,
+  "completedAt": "2026-12-27T07:01:26.221Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/52069986256",
+  "jobId": "20261227-045-5n-vs-n-factorial",
+  "template": "math-race-3d",
+  "matchupId": "5n-vs-n-factorial",
+  "title": "5ⁿ Explosion vs n!",
+  "formulaVs": "5^n vs n!",
+  "winner": "left",
+  "durationSec": 50.05,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/er6oSjGpCbk",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261226-044-v2auto-remix-helix-obsidian-gold-20261215-3-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261226-044-v2auto-remix-helix-obsidian-gold-20261215-3-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/ZjT5hR5zGKE",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261227-045-5n-vs-n-factorial-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261227-045-5n-vs-n-factorial-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "er6oSjGpCbk",
-      "url": "https://youtube.com/shorts/er6oSjGpCbk"
+      "id": "ZjT5hR5zGKE",
+      "url": "https://youtube.com/shorts/ZjT5hR5zGKE"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "18498505873128623"
+      "id": "18187949590436824"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1496467918590693"
+      "id": "1888498828836497"
     },
     {
       "platform": "tiktok",
-      "status": "failed",
-      "reason": "TikTok init failed (400): {\"error\":{\"code\":\"invalid_params\",\"message\":\"The chunk size is invalid\",\"log_id\":\"20261227024229CD03E5DCFBE9A3F25AD9\"}}"
+      "status": "published",
+      "id": "v_inbox_file~v2.7723875279776729108",
+      "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
     },
     {
       "platform": "pinterest",
@@ -43,14 +44,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Rate the final screw lock from 1 to 10! Subscribe to VeloSim for daily 3D simulations!",
-    "tiktok": "How satisfying was that 3-flute core lock from 1 to 10? Full HD 3D archive on YouTube (@velosim) — link in bio!",
-    "instagram": "How satisfying was that 3-flute core lock from 1 to 10? Full HD on YouTube (@velosim) — link in bio!",
-    "facebook": "How satisfying was that 3-flute core lock from 1 to 10? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "Be honest: which side did you pick before Level 5 — 5^n or n!? Subscribe & comment tomorrow's matchup!",
+    "tiktok": "Team 5^n or Team n!? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!",
+    "instagram": "Did you expect that ending? Comment your guess & watch the full HD archive on YouTube (@velosim) — link in bio!",
+    "facebook": "Which side are you on: 5ⁿ Balls or n! Power? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "Watch 12 8-sided helix slices and a 3-flute core lock flush!",
-    "description": "Watch 12 8-sided helix slices and a 3-flute core lock flush! 12 helical slices + 3-flute precision screw lock. ▶ Watch full HD 3D ASMR simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #3danimation #asmr #oddlysatisfying #satisfying #physics #velosim",
-    "pinnedComment": "How satisfying was that 3-flute core lock from 1 to 10? Full HD 3D archive on YouTube (@velosim) — link in bio!"
+    "title": "5^n vs n! Math Simulation — Who wins?",
+    "description": "5^n vs n! 3D Math Race (5ⁿ Explosion vs n!). Wait for the Level 9 finish… Who did you bet on before Level 5? ▶ Watch full HD series & request tomorrow's battle on YouTube: search \"VeloSim\" (@velosim) — link in bio! #math #simulation #oddlysatisfying #physics #mathquiz #velosim",
+    "pinnedComment": "Team 5^n or Team n!? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!"
   }
 }

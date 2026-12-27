@@ -44,7 +44,8 @@
     "maze-oval-emerald",
     "v2auto-remix-scale-cards-pluto-crimson-20261214-2",
     "pendulum-sapphire-octa-9",
-    "v2auto-remix-helix-obsidian-gold-20261215-3"
+    "v2auto-remix-helix-obsidian-gold-20261215-3",
+    "5n-vs-n-factorial"
   ],
   "jobs": [
     {
@@ -715,6 +716,22 @@
         "facebook"
       ],
       "youtubeUrl": "https://youtube.com/shorts/er6oSjGpCbk"
+    },
+    {
+      "jobId": "20261227-045-5n-vs-n-factorial",
+      "matchupId": "5n-vs-n-factorial",
+      "template": "math-race-3d",
+      "signature": "pow_5_n:const_1|const_1:factorial_n",
+      "createdAt": "2026-12-27T06:39:52.223Z",
+      "winner": "left",
+      "durationSec": 50.05,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/ZjT5hR5zGKE"
     }
   ]
 }
