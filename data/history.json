@@ -46,7 +46,8 @@
     "pendulum-sapphire-octa-9",
     "v2auto-remix-helix-obsidian-gold-20261215-3",
     "5n-vs-n-factorial",
-    "v2auto-remix-pendulum-ember-prisms-20261215-2"
+    "v2auto-remix-pendulum-ember-prisms-20261215-2",
+    "reveal-sakura-bonsai"
   ],
   "jobs": [
     {
@@ -749,6 +750,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/lU-sIOHusLk"
+    },
+    {
+      "jobId": "20261228-047-reveal-sakura-bonsai",
+      "matchupId": "reveal-sakura-bonsai",
+      "template": "wrecking-reveal-3d",
+      "signature": "wrecking-reveal-3d:reveal-sakura-bonsai",
+      "createdAt": "2026-12-28T07:29:02.547Z",
+      "winner": "revealed",
+      "durationSec": 58.85,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/1fN2H9STYvg"
     }
   ]
 }
