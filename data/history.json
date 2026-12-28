@@ -47,7 +47,8 @@
     "v2auto-remix-helix-obsidian-gold-20261215-3",
     "5n-vs-n-factorial",
     "v2auto-remix-pendulum-ember-prisms-20261215-2",
-    "reveal-sakura-bonsai"
+    "reveal-sakura-bonsai",
+    "maze-oval-sapphire"
   ],
   "jobs": [
     {
@@ -766,6 +767,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/1fN2H9STYvg"
+    },
+    {
+      "jobId": "20261228-048-maze-oval-sapphire",
+      "matchupId": "maze-oval-sapphire",
+      "template": "maze-fill",
+      "signature": "maze-fill:maze-oval-sapphire",
+      "createdAt": "2026-12-28T23:32:40.610Z",
+      "winner": "filled",
+      "durationSec": 62,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/5idokrXtFfI"
     }
   ]
 }
