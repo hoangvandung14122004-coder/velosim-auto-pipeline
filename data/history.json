@@ -48,7 +48,8 @@
     "5n-vs-n-factorial",
     "v2auto-remix-pendulum-ember-prisms-20261215-2",
     "reveal-sakura-bonsai",
-    "maze-oval-sapphire"
+    "maze-oval-sapphire",
+    "scale-fold-saturn-obsidian"
   ],
   "jobs": [
     {
@@ -783,6 +784,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/5idokrXtFfI"
+    },
+    {
+      "jobId": "20261229-049-scale-fold-saturn-obsidian",
+      "matchupId": "scale-fold-saturn-obsidian",
+      "template": "scale-zoom",
+      "signature": "scale-zoom:scale-fold-saturn-obsidian",
+      "createdAt": "2026-12-29T07:43:20.502Z",
+      "winner": "universe",
+      "durationSec": 39.317,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/4NPklkYfjH8"
     }
   ]
 }

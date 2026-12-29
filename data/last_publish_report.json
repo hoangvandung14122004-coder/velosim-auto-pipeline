@@ -1,40 +1,40 @@
 {
-  "requestId": "cron-52409021578",
+  "requestId": "cron-52475054897",
   "status": "completed",
-  "completedAt": "2026-12-28T23:47:06.419Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/52409021578",
-  "jobId": "20261228-048-maze-oval-sapphire",
-  "template": "maze-fill",
-  "matchupId": "maze-oval-sapphire",
-  "title": "Maze fill",
-  "formulaVs": "[maze-fill] Maze fill",
-  "winner": "filled",
-  "durationSec": 62,
+  "completedAt": "2026-12-29T08:04:14.707Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/52475054897",
+  "jobId": "20261229-049-scale-fold-saturn-obsidian",
+  "template": "scale-zoom",
+  "matchupId": "scale-fold-saturn-obsidian",
+  "title": "How Many Folds to Saturn?",
+  "formulaVs": "[scale-zoom] How Many Folds to Saturn?",
+  "winner": "universe",
+  "durationSec": 39.317,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/5idokrXtFfI",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261228-048-maze-oval-sapphire-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261228-048-maze-oval-sapphire-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/4NPklkYfjH8",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261229-049-scale-fold-saturn-obsidian-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261229-049-scale-fold-saturn-obsidian-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "5idokrXtFfI",
-      "url": "https://youtube.com/shorts/5idokrXtFfI"
+      "id": "4NPklkYfjH8",
+      "url": "https://youtube.com/shorts/4NPklkYfjH8"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "18135590590845659"
+      "id": "18141731929806011"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1929867005048927"
+      "id": "1504875331793896"
     },
     {
       "platform": "tiktok",
       "status": "published",
-      "id": "v_inbox_file~v2.7724504554695313415",
+      "id": "v_inbox_file~v2.7724633641326086150",
       "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
     },
     {
@@ -44,14 +44,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Which dead end did you think would fill last? Subscribe to VeloSim for daily calm physics!",
-    "tiktok": "Which dead end did you think would fill last? Full HD calming archive on YouTube (@velosim) — link in bio!",
-    "instagram": "Which dead end did you think would fill last? Full HD on YouTube (@velosim) — link in bio!",
-    "facebook": "Which dead end did you think would fill last? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "Be honest: did you guess how many folds it takes before the zoom took off? Subscribe to VeloSim!",
+    "tiktok": "Guess before the zoom speeds up: How many folds to reach Saturn? Full HD STEM archive on YouTube (@velosim) — link in bio!",
+    "instagram": "Guess before the zoom speeds up: How many folds to reach Saturn? Full HD on YouTube (@velosim) — link in bio!",
+    "facebook": "Guess before the zoom speeds up: How many folds to reach Saturn? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "Maze fill — slow down and watch every dip fill",
-    "description": "Take a minute to slow down and breathe. Which dead end did you think would fill last? ▶ Watch full HD calming simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #maze #satisfying #relaxing #water #puzzle #velosim",
-    "pinnedComment": "Which dead end did you think would fill last? Full HD calming archive on YouTube (@velosim) — link in bio!"
+    "title": "How many folds to reach Saturn?",
+    "description": "How many folds to reach Saturn? Every fold doubles a 0.08 mm foil sheet. ▶ Watch full HD math & space simulations on YouTube: search \"VeloSim\" (@velosim) — link in bio! #math #space #exponentialgrowth #science #satisfying #velosim",
+    "pinnedComment": "Guess before the zoom speeds up: How many folds to reach Saturn? Full HD STEM archive on YouTube (@velosim) — link in bio!"
   }
 }
