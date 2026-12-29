@@ -49,7 +49,8 @@
     "v2auto-remix-pendulum-ember-prisms-20261215-2",
     "reveal-sakura-bonsai",
     "maze-oval-sapphire",
-    "scale-fold-saturn-obsidian"
+    "scale-fold-saturn-obsidian",
+    "v2auto-remix-pendulum-wave-sapphire-9-20261218-3"
   ],
   "jobs": [
     {
@@ -800,6 +801,21 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/4NPklkYfjH8"
+    },
+    {
+      "jobId": "20261229-050-v2auto-remix-pendulum-wave-sapphire-9-20261218-3",
+      "matchupId": "v2auto-remix-pendulum-wave-sapphire-9-20261218-3",
+      "template": "pendulum-wave-3d",
+      "signature": "pendulum-wave-3d:v2auto-remix-pendulum-wave-sapphire-9-20261218-3",
+      "createdAt": "2026-12-29T20:59:14.749Z",
+      "winner": "synced",
+      "durationSec": 54.217,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/Dl9tDYYUWMc"
     }
   ]
 }
