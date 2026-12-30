@@ -50,7 +50,8 @@
     "reveal-sakura-bonsai",
     "maze-oval-sapphire",
     "scale-fold-saturn-obsidian",
-    "v2auto-remix-pendulum-wave-sapphire-9-20261218-3"
+    "v2auto-remix-pendulum-wave-sapphire-9-20261218-3",
+    "helix-cobalt-copper-oct"
   ],
   "jobs": [
     {
@@ -816,6 +817,21 @@
         "facebook"
       ],
       "youtubeUrl": "https://youtube.com/shorts/Dl9tDYYUWMc"
+    },
+    {
+      "jobId": "20261230-051-helix-cobalt-copper-oct",
+      "matchupId": "helix-cobalt-copper-oct",
+      "template": "kinetic-helix-3d",
+      "signature": "kinetic-helix-3d:helix-cobalt-copper-oct",
+      "createdAt": "2026-12-30T07:22:21.930Z",
+      "winner": "locked",
+      "durationSec": 46.5,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/PxPTCzWHPLQ"
     }
   ]
 }
