@@ -53,7 +53,8 @@
     "v2auto-remix-pendulum-wave-sapphire-9-20261218-3",
     "helix-cobalt-copper-oct",
     "n2-vs-1_8n",
-    "pop-planetary-cyber-mint"
+    "pop-planetary-cyber-mint",
+    "reveal-retro-robot"
   ],
   "jobs": [
     {
@@ -865,6 +866,22 @@
         "facebook"
       ],
       "youtubeUrl": "https://youtube.com/shorts/6pYEQZr-Nqk"
+    },
+    {
+      "jobId": "20261231-054-reveal-retro-robot",
+      "matchupId": "reveal-retro-robot",
+      "template": "wrecking-reveal-3d",
+      "signature": "wrecking-reveal-3d:reveal-retro-robot",
+      "createdAt": "2026-12-31T20:43:41.200Z",
+      "winner": "revealed",
+      "durationSec": 58.85,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/5EGl2cNlpXI"
     }
   ]
 }
