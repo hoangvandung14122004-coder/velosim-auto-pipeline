@@ -52,7 +52,8 @@
     "scale-fold-saturn-obsidian",
     "v2auto-remix-pendulum-wave-sapphire-9-20261218-3",
     "helix-cobalt-copper-oct",
-    "n2-vs-1_8n"
+    "n2-vs-1_8n",
+    "pop-planetary-cyber-mint"
   ],
   "jobs": [
     {
@@ -849,6 +850,21 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/tlQ0O1eBJjA"
+    },
+    {
+      "jobId": "20261231-053-pop-planetary-cyber-mint",
+      "matchupId": "pop-planetary-cyber-mint",
+      "template": "physics-pop",
+      "signature": "physics-pop:pop-planetary-cyber-mint",
+      "createdAt": "2026-12-31T07:27:47.885Z",
+      "winner": "shatter",
+      "durationSec": 59.217,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/6pYEQZr-Nqk"
     }
   ]
 }

@@ -1,41 +1,40 @@
 {
-  "requestId": "cron-52833510715",
+  "requestId": "cron-52923470607",
   "status": "completed",
-  "completedAt": "2026-12-31T00:03:24.759Z",
-  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/52833510715",
-  "jobId": "20261230-052-n2-vs-1_8n",
-  "template": "math-race-3d",
-  "matchupId": "n2-vs-1_8n",
-  "title": "Quadratic vs 1.8ⁿ",
-  "formulaVs": "1.8^n vs n^2",
-  "winner": "left",
-  "durationSec": 59.417,
+  "completedAt": "2026-12-31T07:43:00.604Z",
+  "runUrl": "https://github.com/hoangvandung14122004-coder/velosim-auto-pipeline/actions/runs/52923470607",
+  "jobId": "20261231-053-pop-planetary-cyber-mint",
+  "template": "physics-pop",
+  "matchupId": "pop-planetary-cyber-mint",
+  "title": "Cyber Gear Pop",
+  "formulaVs": "[physics-pop] Cyber Gear Pop",
+  "winner": "shatter",
+  "durationSec": 59.217,
   "dryRun": false,
-  "youtubeFunnelUrl": "https://youtube.com/shorts/tlQ0O1eBJjA",
-  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261230-052-n2-vs-1_8n-final.mp4",
-  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261230-052-n2-vs-1_8n-thumbnail.jpg",
+  "youtubeFunnelUrl": "https://youtube.com/shorts/6pYEQZr-Nqk",
+  "publicVideoUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261231-053-pop-planetary-cyber-mint-final.mp4",
+  "publicThumbUrl": "https://github.com/hoangvandung14122004-coder/velosim-site/releases/download/media-cache/20261231-053-pop-planetary-cyber-mint-thumbnail.jpg",
   "results": [
     {
       "platform": "youtube",
       "status": "published",
-      "id": "tlQ0O1eBJjA",
-      "url": "https://youtube.com/shorts/tlQ0O1eBJjA"
+      "id": "6pYEQZr-Nqk",
+      "url": "https://youtube.com/shorts/6pYEQZr-Nqk"
     },
     {
       "platform": "instagram",
       "status": "published",
-      "id": "17954615073365078"
+      "id": "17889297000652012"
     },
     {
       "platform": "facebook",
       "status": "published",
-      "id": "1577848315410532"
+      "id": "1179086795088670"
     },
     {
       "platform": "tiktok",
-      "status": "published",
-      "id": "v_inbox_file~v2.7725251969056589845",
-      "reason": "Uploaded to TikTok Inbox as draft (open TikTok app Inbox to publish publicly)"
+      "status": "failed",
+      "reason": "TikTok init failed (400): {\"error\":{\"code\":\"invalid_params\",\"message\":\"The chunk size is invalid\",\"log_id\":\"20261231154300D3051F2CDC7C1D1FA300\"}}"
     },
     {
       "platform": "pinterest",
@@ -44,14 +43,14 @@
     }
   ],
   "pinnedComments": {
-    "youtube": "Be honest: which side did you pick before Level 5 — 1.8^n or n^2? Subscribe & comment tomorrow's matchup!",
-    "tiktok": "Team 1.8^n or Team n^2? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!",
-    "instagram": "Did you expect that ending? Comment your guess & watch the full HD archive on YouTube (@velosim) — link in bio!",
-    "facebook": "Which side are you on: 1.8ⁿ Balls or n² Power? Watch full HD on YouTube: https://www.youtube.com/@velosim"
+    "youtube": "At what ball count did you think it would shatter? Subscribe & comment your next physics experiment idea!",
+    "tiktok": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!",
+    "instagram": "At what % pressure did you know it was over? Full HD archive on YouTube (@velosim) — link in bio!",
+    "facebook": "How many balls did it take before breaking? Watch full HD on YouTube: https://www.youtube.com/@velosim"
   },
   "tiktokDraft": {
-    "title": "1.8^n vs n^2 Math Simulation — Who wins?",
-    "description": "1.8^n vs n^2 3D Math Race (Quadratic vs 1.8ⁿ). Wait for Level 2… Who did you bet on before Level 5? ▶ Watch full HD series & request tomorrow's battle on YouTube: search \"VeloSim\" (@velosim) — link in bio! #math #simulation #oddlysatisfying #physics #mathquiz #velosim",
-    "pinnedComment": "Team 1.8^n or Team n^2? Full HD library & tomorrow's vote on YouTube (@velosim) — link in bio!"
+    "title": "What happens when balls keep multiplying? Cyber Gear Pop",
+    "description": "What happens when the balls keep multiplying? (Cyber Gear Pop) Wait until pressure hits 100%… At what count did you think it would break? ▶ Watch full HD series & suggest tomorrow's simulation on YouTube: search \"VeloSim\" (@velosim) — link in bio! #physics #satisfying #oddlysatisfying #simulation #asmr #velosim",
+    "pinnedComment": "Did you expect it to break that fast? Full HD library on YouTube (@velosim) — link in bio!"
   }
 }
