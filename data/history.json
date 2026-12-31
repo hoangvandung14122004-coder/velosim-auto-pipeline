@@ -51,7 +51,8 @@
     "maze-oval-sapphire",
     "scale-fold-saturn-obsidian",
     "v2auto-remix-pendulum-wave-sapphire-9-20261218-3",
-    "helix-cobalt-copper-oct"
+    "helix-cobalt-copper-oct",
+    "n2-vs-1_8n"
   ],
   "jobs": [
     {
@@ -832,6 +833,22 @@
         "facebook"
       ],
       "youtubeUrl": "https://youtube.com/shorts/PxPTCzWHPLQ"
+    },
+    {
+      "jobId": "20261230-052-n2-vs-1_8n",
+      "matchupId": "n2-vs-1_8n",
+      "template": "math-race-3d",
+      "signature": "pow_1_8_n:const_1|const_1:square_n",
+      "createdAt": "2026-12-30T23:41:42.796Z",
+      "winner": "left",
+      "durationSec": 59.417,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/tlQ0O1eBJjA"
     }
   ]
 }
