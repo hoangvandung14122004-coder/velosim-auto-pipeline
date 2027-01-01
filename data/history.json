@@ -54,7 +54,8 @@
     "helix-cobalt-copper-oct",
     "n2-vs-1_8n",
     "pop-planetary-cyber-mint",
-    "reveal-retro-robot"
+    "reveal-retro-robot",
+    "maze-oval-violet"
   ],
   "jobs": [
     {
@@ -882,6 +883,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/5EGl2cNlpXI"
+    },
+    {
+      "jobId": "20270101-055-maze-oval-violet",
+      "matchupId": "maze-oval-violet",
+      "template": "maze-fill",
+      "signature": "maze-fill:maze-oval-violet",
+      "createdAt": "2027-01-01T07:42:35.692Z",
+      "winner": "filled",
+      "durationSec": 58,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/foX5BLNPqFw"
     }
   ]
 }
