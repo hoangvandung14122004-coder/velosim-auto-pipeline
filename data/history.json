@@ -55,7 +55,8 @@
     "n2-vs-1_8n",
     "pop-planetary-cyber-mint",
     "reveal-retro-robot",
-    "maze-oval-violet"
+    "maze-oval-violet",
+    "v2auto-remix-scale-centauri-emerald-20261215-2"
   ],
   "jobs": [
     {
@@ -899,6 +900,22 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/foX5BLNPqFw"
+    },
+    {
+      "jobId": "20270101-056-v2auto-remix-scale-centauri-emerald-20261215-2",
+      "matchupId": "v2auto-remix-scale-centauri-emerald-20261215-2",
+      "template": "scale-zoom",
+      "signature": "scale-zoom:v2auto-remix-scale-centauri-emerald-20261215-2",
+      "createdAt": "2027-01-01T21:02:31.376Z",
+      "winner": "universe",
+      "durationSec": 39.317,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook",
+        "tiktok"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/rjs-EY-fuZ4"
     }
   ]
 }
