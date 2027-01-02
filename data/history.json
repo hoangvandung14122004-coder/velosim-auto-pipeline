@@ -56,7 +56,8 @@
     "pop-planetary-cyber-mint",
     "reveal-retro-robot",
     "maze-oval-violet",
-    "v2auto-remix-scale-centauri-emerald-20261215-2"
+    "v2auto-remix-scale-centauri-emerald-20261215-2",
+    "pendulum-emerald-icosa-10"
   ],
   "jobs": [
     {
@@ -916,6 +917,21 @@
         "tiktok"
       ],
       "youtubeUrl": "https://youtube.com/shorts/rjs-EY-fuZ4"
+    },
+    {
+      "jobId": "20270102-057-pendulum-emerald-icosa-10",
+      "matchupId": "pendulum-emerald-icosa-10",
+      "template": "pendulum-wave-3d",
+      "signature": "pendulum-wave-3d:pendulum-emerald-icosa-10",
+      "createdAt": "2027-01-02T07:14:58.041Z",
+      "winner": "synced",
+      "durationSec": 52.217,
+      "publishedPlatforms": [
+        "youtube",
+        "instagram",
+        "facebook"
+      ],
+      "youtubeUrl": "https://youtube.com/shorts/TrlQ4Ux2O8A"
     }
   ]
 }
